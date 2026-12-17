@@ -131,9 +131,12 @@ struct brazo_popup {
     struct brazo_xdg_surface *xdg;
 };
 
+struct brazo_display;
+
 struct brazo_pointer {
     struct wl_resource *res;
     struct wl_list link;
+    struct brazo_display *state;
 };
 
 struct brazo_keyboard {
@@ -766,6 +769,17 @@ static void release_surface_buffer(struct brazo_display *st,
     buffer_unref(b);
 }
 
+/* Drop a surface's current buffer without sending wl_buffer.release.  Safe
+ * during wl_resource_destroy / wl_client_destroy, where posting events to a
+ * dying client's resources is not permitted. */
+static void discard_surface_buffer(struct brazo_surface *s) {
+    struct brazo_buffer *b = s->current_buffer;
+    if (!b) return;
+    s->current_buffer = NULL;
+    b->released = true;
+    buffer_unref(b);
+}
+
 static void fire_frame_callbacks(struct brazo_display *st,
                                  struct brazo_surface *s, uint32_t time_ms) {
     (void)st;
@@ -1128,16 +1142,21 @@ static void surface_resource_destroy(struct wl_resource *resource) {
     struct brazo_surface *s = wl_resource_get_user_data(resource);
     if (!s) return;
     struct brazo_display *st = s->state;
+    /* This destructor also runs from wl_client_destroy when a client
+     * disconnects (for example Hyprland/Aquamarine exiting).  Never post
+     * keyboard/pointer/buffer events from a destroy path: sibling resources
+     * may already be mid-destruction.  Just forget the focus/buffer state. */
     if (st->main_surface == s) {
-        keyboard_send_leave(st, s);
-        if (st->pointer_focus == s) pointer_send_leave(st, s);
         st->main_surface = NULL;
         st->dirty = false;
     }
-    if (st->pointer_focus == s) st->pointer_focus = NULL;
+    if (st->pointer_focus == s) {
+        st->pointer_focus = NULL;
+        st->pointer_entered = false;
+    }
     if (st->cursor_surface == s) st->cursor_surface = NULL;
     if (s->xdg) s->xdg->surface = NULL;
-    release_surface_buffer(st, s);
+    discard_surface_buffer(s);
     if (s->pending_buffer) {
         buffer_unref(s->pending_buffer);
         s->pending_buffer = NULL;
@@ -1782,7 +1801,8 @@ static void pointer_set_cursor(struct wl_client *client,
     (void)serial;
     (void)hotspot_x;
     (void)hotspot_y;
-    struct brazo_display *st = wl_resource_get_user_data(resource);
+    struct brazo_pointer *p = wl_resource_get_user_data(resource);
+    struct brazo_display *st = p ? p->state : NULL;
     if (!st) return;
     st->cursor_surface = surface ? wl_resource_get_user_data(surface) : NULL;
 }
@@ -1826,9 +1846,10 @@ static void seat_get_pointer(struct wl_client *client,
         free(p);
         return;
     }
+    p->state = st;
     wl_list_init(&p->link);
     wl_list_insert(st->pointers.prev, &p->link);
-    wl_resource_set_implementation(p->res, &pointer_impl, st,
+    wl_resource_set_implementation(p->res, &pointer_impl, p,
                                    pointer_resource_destroy);
     if (st->main_surface) pointer_send_enter(st, st->main_surface);
 }
