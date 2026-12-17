@@ -59,7 +59,7 @@ cp -a "$STAGE/opt/brazo/mesa" "$R/opt/brazo/"
 echo "==> Building Wayland host protocol smoke client"
 "$ROOT/image/gate2/build-smoke-client.sh"
 mkdir -p "$R/usr/local/bin"
-cp -f "$OUT/brazo-wayland-smoke" "$R/usr/local/bin/brazo-wayland-smoke"
+cp -f "$OUT/native/brazo-wayland-smoke" "$R/usr/local/bin/brazo-wayland-smoke"
 chmod 0755 "$R/usr/local/bin/brazo-wayland-smoke"
 # Development-only files in the Mesa prefix are not part of the runtime image.
 rm -rf "$R/opt/brazo/mesa/include" "$R/opt/brazo/mesa/share/doc" \
