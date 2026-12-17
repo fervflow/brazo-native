@@ -1,0 +1,86 @@
+--------- beginning of events
+         1797541043.348  2410  4021 I wm_task_created: 4328
+         1797541043.349  2410  4021 I wm_task_windowing_mode_changed: [4328,0,1]
+         1797541043.354  2410  4021 I wm_task_moved: [4328,4328,0,1,3]
+         1797541043.354  2410  4021 I wm_task_to_front: [0,4328,0]
+         1797541043.355  2410  4021 I wm_create_task: [0,4328,4328,0]
+         1797541043.355  2410  4021 I wm_create_activity: [0,268159931,4328,dev.fervflow.brazonative/.MainActivity,NULL,NULL,NULL,268435456]
+         1797541043.355  2410  4021 I wm_task_moved: [4328,4328,0,1,3]
+         1797541043.357  2410  4021 I wm_pause_activity: [0,55632321,com.miui.home/.launcher.Launcher,userLeaving=true,pauseBackTasks]
+         1797541043.359  2410  4021 I wm_task_removed_from_tasklist: [4327,4327,-1,removedForAddTask]
+         1797541043.366  2410  2641 I dvm_lock_sample: [system_server,1,android.display,15,RootWindowContainer.java,4316,void com.android.server.wm.RootWindowContainer$RankTaskLayersRunnable.run(),WindowManagerService.java,1783,android.view.SurfaceControl com.android.server.wm.WindowManagerService.lambda$new$1(int),3]
+         1797541043.369  2410  2641 I am_uid_running: 10337
+         1797541043.369  4215  4215 I wm_on_top_resumed_lost_called: [55632321,com.miui.home.launcher.Launcher,topStateChangedWhenResumed]
+         1797541043.372  4215  4215 I wm_on_paused_called: [0,55632321,com.miui.home.launcher.Launcher,performPause,1]
+         1797541043.377  2410  3140 I wm_add_to_stopping: [0,55632321,com.miui.home/.launcher.Launcher,makeInvisible]
+         1797541043.379  2410  2453 I sysui_multi_action: [757,803,799,window_time_0,802,7]
+         1797541043.402  2410  4835 I input_focus: [At display 0,ignore set focus to ea42ad3 com.miui.home/com.miui.home.launcher.Launcher,because NO_WINDOW,from setInputWindows.]
+         1797541043.402  2410  3208 I input_focus: [Focus leaving ea42ad3 com.miui.home/com.miui.home.launcher.Launcher,reason=NO_WINDOW]
+         1797541043.418  4215  4215 I input_focus: handleWindowFocusChanged:com.miui.home/com.miui.home.launcher.Launcher mView:com.android.internal.policy.DecorView{5868de V.ED..... R....... 0,0-2560,1600 aid=0}[Launcher]
+         1797541043.437  4157  4495 I viewroot_draw_event: [VRI[brazonative],reportDrawFinished seqId=0]
+         1797541043.432  2410  2410 I auditd  : type=1400 audit(0.0:1593477): avc:  denied  { setsched } for  comm="ScenarioManager" scontext=u:r:system_server:s0 tcontext=u:r:zygote:s0 tclass=process permissive=0 bug=b/77856826
+         1797541043.445  2410  2783 I am_proc_start: [0,17972,10337,dev.fervflow.brazonative,next-top-activity,{dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity}]
+         1797541043.479  4157  4387 I viewroot_draw_event: [VRI[Miui Caption of Task=4328],Canceling draw. cancelDueToPreDrawListener=true cancelDueToSync=false]
+         1797541043.495  4157  4387 I viewroot_draw_event: [VRI[Miui Caption of Task=4328],Draw frame after cancel]
+         1797541043.503  2410  4184 I am_proc_bound: [0,17972,dev.fervflow.brazonative]
+         1797541043.510  2410  4184 I am_uid_active: 10337
+         1797541043.517  2410  2782 I am_uid_running: 10255
+         1797541043.545  2410  2783 I am_proc_start: [0,17989,10255,com.qualcomm.qti.workloadclassifier,broadcast,{com.qualcomm.qti.workloadclassifier/com.qualcomm.qti.workloadclassifier.WLCReceiver}]
+         1797541043.598  2410  4184 I am_proc_bound: [0,17989,com.qualcomm.qti.workloadclassifier]
+         1797541043.608  2410  4976 I wm_restart_activity: [0,268159931,4328,dev.fervflow.brazonative/.MainActivity]
+         1797541043.620  2410  4976 I input_focus: displayId :0, focusApplication has changed to ActivityRecord{268159931 u0 dev.fervflow.brazonative/.MainActivity t4328}
+         1797541043.620  2410  4976 I wm_set_resumed_activity: [0,dev.fervflow.brazonative/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+         1797541043.641  2410  3431 I dvm_lock_sample: [system_server,0,Thread-21,8,Message.java,200,android.os.Message android.os.Message.obtain(),-,207,android.os.Message android.os.Message.obtain(),1]
+         1797541043.688 17972 17972 I auditd  : type=1400 audit(0.0:1593478): avc:  denied  { read } for  comm="low.brazonative" name="u:object_r:vendor_displayfeature_prop:s0" dev="tmpfs" ino=497 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:vendor_displayfeature_prop:s0 tclass=file permissive=0 app=dev.fervflow.brazonative
+         1797541043.716   869   869 I auditd  : avc:  denied  { find } for pid=17989 uid=10255 name=HyperOSCustFeatureResolve scontext=u:r:vendor_wlc_app:s0:c255,c256,c512,c768 tcontext=u:object_r:hyperos_cust_feature_resolve_service:s0 tclass=service_manager permissive=0
+         1797541043.716   869   869 I auditd  : avc:  denied  { find } for pid=17989 uid=10255 name=HyperOSCustFeatureResolve scontext=u:r:vendor_wlc_app:s0:c255,c256,c512,c768 tcontext=u:object_r:hyperos_cust_feature_resolve_service:s0 tclass=service_manager permissive=0
+         1797541043.815  2410  2782 I am_wtf  : [0,2410,system_server,-1,ActivityManager,Background started FGS: Allowed [callingPackage: dev.fervflow.brazonative; callingUid: 10337; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=dev.fervflow.brazonative/.SessionService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]]
+         1797541043.848 18037 18037 I auditd  : type=1400 audit(0.0:1593479): avc:  granted  { execute } for  comm="libdexec.so" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" dev="dm-61" ino=1334013 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541043.848 18037 18037 I auditd  : type=1400 audit(0.0:1593480): avc:  granted  { execute } for  comm="libdexec.so" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/bash" dev="dm-61" ino=1331778 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541043.856 17972 17972 I wm_on_create_called: [0,268159931,dev.fervflow.brazonative.MainActivity,performCreate,211]
+         1797541043.857 17972 17972 I wm_on_start_called: [0,268159931,dev.fervflow.brazonative.MainActivity,handleStartActivity,0]
+         1797541043.863 17972 17972 I wm_on_resume_called: [0,268159931,dev.fervflow.brazonative.MainActivity,RESUME_ACTIVITY,6]
+         1797541043.890  2410  4021 I am_proc_died: [0,17989,com.qualcomm.qti.workloadclassifier,905,19]
+         1797541043.895  2410  4021 I am_uid_stopped: 10255
+         1797541043.942  2410  2643 I input_focus: [Focus request 355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,reason=UpdateInputWindows]
+         1797541043.944  2106  2192 I input_focus: sf.setTransactionState transactionId:10350871267112 focusRequests:355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity
+         1797541043.952  2106  2500 I input_focus: sf.updateInputFlinger focusRequest:355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity
+         1797541043.952  2410  4835 I input_focus: [displayId :0, Focus receive :355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,reason=setFocusedWindow]
+         1797541043.952  2410  4835 I input_focus: [At display 0,ignore set focus to 355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,because NO_WINDOW,from setFocusedWindow.]
+         1797541043.953  2410  4836 I input_focus: [At display 0,ignore set focus to 355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,because NOT_VISIBLE,from setInputWindows.]
+         1797541043.956 17972 17972 I surfaceview_layout: [SV[88211308 MainActivity],4,2560,1408,-2,layout,1,0,1]
+         1797541043.960 17972 17972 I surfaceview_callback: [SV[88211308 MainActivity],surfaceCreated]
+         1797541043.961 17972 17972 I surfaceview_callback: [SV[88211308 MainActivity],surfaceChanged -- format=4 w=2560 h=1408]
+         1797541043.961 17972 17972 I surfaceview_callback: [SV[88211308 MainActivity],surfaceRedrawNeeded]
+         1797541043.997 17972 17972 I viewroot_draw_event: [VRI[MainActivity],reportDrawFinished seqId=0]
+         1797541044.008 17972 17972 I wm_on_top_resumed_gained_called: [268159931,dev.fervflow.brazonative.MainActivity,topStateChangedWhenResumed]
+         1797541044.021  2410  2453 I sysui_multi_action: [319,42,321,106,322,673,325,118423,757,761,758,7,759,1,806,dev.fervflow.brazonative,871,dev.fervflow.brazonative.MainActivity,904,com.android.shell,905,0,945,163,1320,12,1321,1]
+         1797541044.023  2410  2453 I wm_activity_launch_time: [0,268159931,dev.fervflow.brazonative/.MainActivity,673]
+         1797541044.047  2410  4835 I dvm_lock_sample: [system_server,1,binder:2410_16,33,ActivityTaskManagerService.java,8368,int com.android.server.wm.ActivityTaskManagerService$LocalService.getTaskToShowPermissionDialogOn(java.lang.String, int),WindowSurfacePlacer.java,55,void com.android.server.wm.WindowSurfacePlacer$Traverser.run(),6]
+         1797541044.051  2410  4835 I am_foreground_service_start: [0,dev.fervflow.brazonative/.SessionService,1,PROC_STATE_TOP,36,36,0,0,0,1,UNKNOWN,1073741824]
+         1797541044.052  2410  2641 I dvm_lock_sample: [system_server,1,android.display,29,WindowManagerService.java,6880,void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message),WindowSurfacePlacer.java,55,void com.android.server.wm.WindowSurfacePlacer$Traverser.run(),5]
+         1797541044.062  2410  4836 I input_focus: [At display 0,focus update to 355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,from setInputWindows.]
+         1797541044.062  2410  3208 I input_focus: [Focus entering 355cb6c dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+         1797541044.065  2410  2641 I dvm_lock_sample: [system_server,1,android.display,11,ActivityTaskSupervisor.java,2911,void com.android.server.wm.ActivityTaskSupervisor$ActivityTaskSupervisorHandler.handleMessage(android.os.Message),WindowManagerService.java,2722,void com.android.server.wm.WindowManagerService.removeClientToken(com.android.server.wm.Session, android.os.IBinder),2]
+         1797541044.095 17972 17972 I input_focus: handleWindowFocusChanged:dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity mView:com.android.internal.policy.DecorView{2d926a3 V.E...... R....... 0,0-2560,1600}[MainActivity]
+         1797541044.102  2410  2643 I wm_wallpaper_surface: [0,0,Window{ea42ad3 u0 com.miui.home/com.miui.home.launcher.Launcher}]
+         1797541044.109  2410  2641 I wm_stop_activity: [0,55632321,com.miui.home/.launcher.Launcher]
+         1797541044.135  2410  3235 I dvm_lock_sample: [system_server,1,android.imms,29,WindowManagerService.java,9520,int com.android.server.wm.WindowManagerService$LocalService.hasInputMethodClientFocus(android.os.IBinder, int, int, int),,0,null,5]
+         1797541044.136  4215  4215 I viewroot_draw_event: [VRI[Launcher],Not drawing due to not visible. Reason=!mAppVisible && !mForceDecorViewVisibility]
+         1797541044.145  4215  4215 I wm_on_stop_called: [0,55632321,com.miui.home.launcher.Launcher,STOP_ACTIVITY_ITEM,8]
+         1797541044.145  2410  3140 I dvm_lock_sample: [system_server,1,binder:2410_5,32,ActivityTaskManagerService.java,2302,android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo(),,0,null,6]
+         1797541044.158 17972 17972 I wm_on_idle_called: dev.fervflow.brazonative.MainActivity
+         1797541044.156 18081 18081 I auditd  : type=1400 audit(0.0:1593986): avc:  granted  { execute } for  comm="libdexec.so" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" dev="dm-61" ino=1334013 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541044.156 18081 18081 I auditd  : type=1400 audit(0.0:1593987): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/Hyprland" dev="dm-61" ino=1331781 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541044.156 18081 18081 I auditd  : type=1400 audit(0.0:1593988): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/libbrazo-hook.so" dev="dm-61" ino=1274827 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541044.156 18081 18081 I auditd  : type=1400 audit(0.0:1593989): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/libxcb-icccm.so.4.0.0" dev="dm-61" ino=1345234 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541044.156 18081 18081 I auditd  : type=1400 audit(0.0:1593990): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/libxcb-icccm.so.4.0.0" dev="dm-61" ino=1345234 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541044.187 26198 26198 I viewroot_draw_event: [VRI[GoogleDiscoverWindow],Not drawing due to not visible. Reason=!mAppVisible && !mForceDecorViewVisibility]
+         1797541044.213  4157  4157 I event_statusbar_state: 256
+         1797541044.449 17972 18100 I jank_cuj_events_end_request: [81,1797541044448737000,337437369680589,118424700428622]
+         1797541045.284 18205 18205 I auditd  : type=1400 audit(0.0:1596674): avc:  granted  { execute } for  comm="libdexec.so" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" dev="dm-61" ino=1334013 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541045.284 18205 18205 I auditd  : type=1400 audit(0.0:1596675): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnusleep" dev="dm-61" ino=1332116 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541045.284 18205 18205 I auditd  : type=1400 audit(0.0:1596676): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnusleep" dev="dm-61" ino=1332116 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541045.288 18205 18205 I auditd  : type=1400 audit(0.0:1596677): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnusleep" dev="dm-61" ino=1332116 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541045.288 18205 18205 I auditd  : type=1400 audit(0.0:1596678): avc:  granted  { execute } for  comm="ld-linux-aarch6" path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/libbrazo-hook.so" dev="dm-61" ino=1274827 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541045.606  2410  3021 I commit_sys_config_file: [package-user-0,22]

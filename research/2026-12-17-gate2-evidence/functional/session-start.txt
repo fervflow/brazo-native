@@ -1,0 +1,1 @@
+SESSION_STARTED command=/usr/local/bin/brazo-session log=/storage/emulated/0/Android/data/dev.fervflow.brazonative/files/session.log

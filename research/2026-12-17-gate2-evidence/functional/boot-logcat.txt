@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797544397.117  2273  2485 I BrazoDisplay: Wayland server listening at /data/user/0/dev.fervflow.brazonative/files/run/wayland-0 (output 2560x1600 @ 120Hz)
+         1797544397.326  2273  2273 I BrazoDisplay: attached SurfaceView surface 2560x1408
+         1797544397.754  2273  2485 I BrazoDisplay: toplevel title: aquamarine - WAYLAND-1
+         1797544397.754  2273  2485 I BrazoDisplay: toplevel app_id: aquamarine
+         1797544397.799  2273  2485 I BrazoDisplay: main surface mapped, output 2560x1408
+         1797544397.831  2273  2485 I BrazoDisplay: presented frame 1 (2560x1408 buffer 2560x1408 -> window 2560x1408 stride 2816)

@@ -1,0 +1,2 @@
+active_class_after_tap_kitty=kitty
+kitty_geom=5 5 1272 1398

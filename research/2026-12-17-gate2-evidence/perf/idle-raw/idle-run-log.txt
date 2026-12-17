@@ -1,0 +1,44 @@
+idle: session ready, settling 10s
+idle: start pss host=75597k hypr=97143k kitty=69950k xwayland=10523k total=186168k
+idle: t=2s battery=70% temp=30.0C skin=32.401C cpu=36.0C pss_total=186168kB alive=True
+idle: t=32s battery=70% temp=30.0C skin=32.058C cpu=36.0C pss_total=185934kB alive=True
+idle: 59.5s window system_busy=6.52% host_cpu=0.76% session_cpu=1.81%
+idle: t=61s battery=70% temp=30.0C skin=31.691C cpu=35.2C pss_total=185942kB alive=True
+idle: t=91s battery=70% temp=29.0C skin=31.538C cpu=35.2C pss_total=185934kB alive=True
+idle: t=122s battery=70% temp=29.0C skin=31.549C cpu=35.2C pss_total=186593kB alive=True
+idle: t=151s battery=69% temp=29.0C skin=31.417C cpu=34.8C pss_total=186628kB alive=True
+idle: t=182s battery=69% temp=29.0C skin=31.317C cpu=35.2C pss_total=186374kB alive=True
+idle: t=211s battery=69% temp=29.0C skin=31.245C cpu=38.8C pss_total=186362kB alive=True
+idle: t=241s battery=69% temp=29.0C skin=31.301C cpu=37.6C pss_total=186422kB alive=True
+idle: t=272s battery=69% temp=29.0C skin=31.256C cpu=34.8C pss_total=186431kB alive=True
+idle: t=302s battery=69% temp=29.0C skin=31.262C cpu=34.8C pss_total=185882kB alive=True
+idle: t=331s battery=69% temp=29.0C skin=31.162C cpu=35.2C pss_total=185893kB alive=True
+idle: t=362s battery=69% temp=29.0C skin=31.073C cpu=34.0C pss_total=186000kB alive=True
+idle: t=391s battery=69% temp=29.0C skin=31.033C cpu=41.6C pss_total=186004kB alive=True
+Traceback (most recent call last):
+  File "/run/media/fer/Sources/linux_on_arm/brazo-native/tools/device-gate2-measure.py", line 734, in <module>
+    raw = p.stdout
+    ^^^^^^
+  File "/run/media/fer/Sources/linux_on_arm/brazo-native/tools/device-gate2-measure.py", line 730, in main
+    f"crop={w}:{h}:{x}:{y},format=gray", "-fps_mode", "passthrough",
+    ^^^^^^^^^^
+  File "/run/media/fer/Sources/linux_on_arm/brazo-native/tools/device-gate2-measure.py", line 581, in cmd_idle
+    procs = collect_processes()
+  File "/run/media/fer/Sources/linux_on_arm/brazo-native/tools/device-gate2-measure.py", line 410, in collect_processes
+    p = subprocess.run(["adb", "exec-out", cmdstr], text=True, capture_output=True,
+                       timeout=timeout, stdin=subprocess.DEVNULL)
+  File "/usr/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['adb', 'exec-out', 'run-as dev.fervflow.brazonative sh -c \'\nuid=$(id -u)\nfor p in /proc/[0-9]*; do\n  [ -r "$p/status" ] || continue\n  u=""\n  { while IFS= read -r line; do case "$line" in Uid:*) rest=${line#Uid:}; set -- $rest; u=$1; break;; esac; done; } < "$p/status" 2>/dev/null\n  [ "$u" = "$uid" ] || continue\n  line=""; { read -r line; } < "$p/stat" 2>/dev/null || continue\n  rest=${line##*) }\n  set -- $rest\n  ticks=$(( ${12} + ${13} ))\n  pss=0; rss=0\n  { while IFS= read -r l; do\n      case "$l" in\n        Pss:*) set -- $l; pss=$2;;\n        Rss:*) set -- $l; rss=$2;;\n      esac\n      [ "$pss" != 0 ] && [ "$rss" != 0 ] && break\n    done; } < "$p/smaps_rollup" 2>/dev/null\n  comm=""; { read -r comm; } < "$p/comm" 2>/dev/null\n  cmd=$(tr \'"\'"\'\\0\'"\'"\' \'"\'"\' \'"\'"\' < "$p/cmdline" 2>/dev/null)\n  printf \'"\'"\'%s|%s|%s|%s|%s|%s\\n\'"\'"\' "${p#/proc/}" "$pss" "$rss" "$ticks" "$comm" "$cmd"\ndone\n\'']' timed out after 15.0 seconds
+IDLE_EXIT=1

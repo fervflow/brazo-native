@@ -1,0 +1,12 @@
+/tmp/opencode/brazo-g2-cmd.jwf8Pk: 1 file pushed, 0 skipped. 5.0 MB/s (211 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+Monitor WAYLAND-1 (ID 0):
+	2560x1408@60.00000 at 0x0
+	description: 
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

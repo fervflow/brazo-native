@@ -1,0 +1,2 @@
+-rw------- 1 brazo brazo 0 Dec 17 21:53 /tmp/g2-x11-key
+GATE2_X11_INPUT_OK

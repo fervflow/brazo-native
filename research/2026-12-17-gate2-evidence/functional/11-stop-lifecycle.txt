@@ -1,0 +1,3 @@
+pid_before_stop=2273
+pid_after_stop=2273
+native_crash_lines=0

@@ -1,0 +1,10 @@
+/tmp/opencode/brazo-g2-cmd.zCvqXV: 1 file pushed, 0 skipped. 5.9 MB/s (232 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+guest_paste=G2_FUNC_FROM_GUEST
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

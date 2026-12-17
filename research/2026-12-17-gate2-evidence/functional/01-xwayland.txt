@@ -1,0 +1,13 @@
+/tmp/opencode/brazo-g2-cmd.Rt6dBy: 1 file pushed, 0 skipped. 2.0 MB/s (88 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+total 0
+srw-rw-rw- 1 root root 0 Dec 17 21:53 X0
+srw-rw-rw- 1 root root 0 Dec 17 21:53 X0_
+X_SOCKET_COUNT=2
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

@@ -1,0 +1,2 @@
+screenshot_diff_pixels=12378.1
+screenshot_diff_pixels=19614.4
