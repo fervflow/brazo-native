@@ -25,6 +25,7 @@ modified by this workspace.
 | [`SETUP.md`](SETUP.md) | Verified host/tablet state, approved provisioning, and setup still needing the owner |
 | [`decisions/gate-0.md`](decisions/gate-0.md) | Confirmed decisions and deferred items |
 | [`spikes/gate-1-and-gate-2.md`](spikes/gate-1-and-gate-2.md) | Acceptance tests and benchmark protocol for the first two spikes |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Conventional Commits (mandatory), gate/feature branches and squash-merge workflow |
 
 ## Confirmed v1 stack
 
