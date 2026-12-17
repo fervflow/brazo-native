@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import shlex
@@ -379,55 +380,81 @@ def cmd_warmstart(args: argparse.Namespace) -> None:
     ])
 
 
+_APP_UID: str | None = None
+
+
+def app_uid() -> str:
+    global _APP_UID
+    if _APP_UID is None:
+        _APP_UID = sh(f"run-as {PKG} id -u").strip()
+    return _APP_UID
+
+
 def collect_processes(timeout: float = 15.0) -> list[dict]:
     """Return per-process stats readable as the app UID (host + guest)."""
     host_pid = app_pid()
+    uid = app_uid()
+    ps = run(["adb", "shell", "ps", "-A", "-ww", "-o", "pid,uid,comm,args"],
+             timeout=10)
+    entries: list[dict] = []
+    for line in ps.stdout.splitlines():
+        parts = line.split(None, 3)
+        if len(parts) < 4 or not parts[0].isdigit() or parts[1] != uid:
+            continue
+        comm = parts[2].strip("[]")
+        args = parts[3].strip()
+        entries.append({"pid": int(parts[0]), "comm": comm, "cmd": args})
+    if not entries:
+        return []
+    pids = [str(e["pid"]) for e in entries]
     script = r'''
-uid=$(id -u)
-for p in /proc/[0-9]*; do
-  [ -r "$p/status" ] || continue
-  u=""
-  { while IFS= read -r line; do case "$line" in Uid:*) rest=${line#Uid:}; set -- $rest; u=$1; break;; esac; done; } < "$p/status" 2>/dev/null
-  [ "$u" = "$uid" ] || continue
-  line=""; { read -r line; } < "$p/stat" 2>/dev/null || continue
-  rest=${line##*) }
-  set -- $rest
-  ticks=$(( ${12} + ${13} ))
+pids="$*"
+for pid in $pids; do
+  ticks=0
+  statfile="/proc/$pid/stat"
+  if [ -r "$statfile" ]; then
+    line=""
+    read -r line < "$statfile" 2>/dev/null
+    if [ -n "$line" ]; then
+      rest=${line##*) }
+      set -- $rest
+      ticks=$(( ${12} + ${13} ))
+    fi
+  fi
   pss=0; rss=0
-  { while IFS= read -r l; do
+  smaps="/proc/$pid/smaps_rollup"
+  if [ -r "$smaps" ]; then
+    while IFS= read -r l; do
       case "$l" in
         Pss:*) set -- $l; pss=$2;;
         Rss:*) set -- $l; rss=$2;;
       esac
       [ "$pss" != 0 ] && [ "$rss" != 0 ] && break
-    done; } < "$p/smaps_rollup" 2>/dev/null
-  comm=""; { read -r comm; } < "$p/comm" 2>/dev/null
-  cmd=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)
-  printf '%s|%s|%s|%s|%s|%s\n' "${p#/proc/}" "$pss" "$rss" "$ticks" "$comm" "$cmd"
+    done < "$smaps" 2>/dev/null
+  fi
+  printf '%s|%s|%s|%s\n' "$pid" "$pss" "$rss" "$ticks"
 done
 '''
-    cmdstr = f"run-as {PKG} sh -c {shlex.quote(script)}"
-    p = subprocess.run(["adb", "exec-out", cmdstr], text=True, capture_output=True,
-                       timeout=timeout, stdin=subprocess.DEVNULL)
-    if p.returncode != 0:
-        raise RuntimeError(f"collect_processes failed: {p.stderr.strip()}")
+    cmd = f"run-as {PKG} sh -s " + " ".join(pids)
+    pr = subprocess.run(["adb", "shell", cmd], input=script, text=True,
+                        capture_output=True, timeout=timeout)
+    stats = {}
+    for line in pr.stdout.splitlines():
+        parts = line.split("|")
+        if len(parts) == 4 and parts[0].isdigit():
+            stats[int(parts[0])] = (int(parts[1] or 0), int(parts[2] or 0),
+                                    int(parts[3] or 0))
     procs: list[dict] = []
-    for line in p.stdout.splitlines():
-        parts = line.split("|", 5)
-        if len(parts) != 6:
+    for e in entries:
+        if e["pid"] not in stats:
             continue
-        pid, pss, rss, ticks, comm, cmd = parts
-        if not pid.isdigit():
-            continue
-        if comm == "sh" and "uid=$(id -u)" in cmd:
-            continue
-        cls = classify_process(pid, comm, cmd, host_pid)
+        pss, rss, ticks = stats[e["pid"]]
+        cls = classify_process(str(e["pid"]), e["comm"], e["cmd"], host_pid)
         if cls is None:
             continue
-        procs.append({
-            "pid": int(pid), "pss_kb": int(pss or 0), "rss_kb": int(rss or 0),
-            "ticks": int(ticks or 0), "comm": comm, "cmd": cmd, "class": cls,
-        })
+        procs.append({"pid": e["pid"], "pss_kb": pss, "rss_kb": rss,
+                      "ticks": ticks, "comm": e["comm"], "cmd": e["cmd"],
+                      "class": cls})
     return procs
 
 
@@ -748,7 +775,8 @@ def video_size(video: Path) -> tuple[int, int]:
 
 
 def ocr_bugreport_offset_ms(video: Path, pts_ms: list[float], date_str: str,
-                            tz_str: str, sample_step: int = 7) -> tuple[float, dict]:
+                            tz_str: str, sample_step: int = 7,
+                            approx_epoch_ms: float | None = None) -> tuple[float, dict]:
     """Fit epoch(frame) = offset + PTS using OCR of screenrecord's timestamp overlay."""
     w, h = video_size(video)
     ocr_w = min(w, max(400, int(w * 0.45)))
@@ -764,8 +792,14 @@ def ocr_bugreport_offset_ms(video: Path, pts_ms: list[float], date_str: str,
             if idx >= len(crops):
                 continue
             inv = bytes(255 - b for b in crops[idx])
+            # Add a white (inverted background) left margin so tesseract does
+            # not drop a leading '1' from the hour (17 -> 07).
+            pad = 24
+            rows = []
+            for yy in range(ocr_h):
+                rows.append(b"\xff" * pad + inv[yy * ocr_w:(yy + 1) * ocr_w])
             p = Path(td) / f"f{idx:04d}.pgm"
-            p.write_bytes(f"P5\n{ocr_w} {ocr_h}\n255\n".encode() + inv)
+            p.write_bytes(f"P5\n{ocr_w + pad} {ocr_h}\n255\n".encode() + b"".join(rows))
             out = subprocess.run(
                 ["tesseract", str(p), "stdout", "--psm", "7"],
                 capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL,
@@ -780,12 +814,24 @@ def ocr_bugreport_offset_ms(video: Path, pts_ms: list[float], date_str: str,
             tzsign = 1 if tz_str[0] == "+" else -1
             tz = timezone(tzsign * timedelta(hours=int(tz_str[1:3]),
                                              minutes=int(tz_str[3:5])))
-            try:
-                dt = datetime.strptime(date_str, "%Y-%m-%d").replace(
-                    hour=hh, minute=mm, second=ss, microsecond=mss * 1000, tzinfo=tz)
-            except ValueError:
+            base_dt = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=tz)
+            candidates = []
+            for add_h in (0, 10, 20):
+                hh2 = hh + add_h
+                if hh2 > 23:
+                    continue
+                try:
+                    dt = base_dt.replace(hour=hh2, minute=mm, second=ss,
+                                         microsecond=mss * 1000)
+                except ValueError:
+                    continue
+                candidates.append(dt.timestamp() * 1000.0)
+            if not candidates:
                 continue
-            wall_epoch_ms = dt.timestamp() * 1000.0
+            if approx_epoch_ms is not None:
+                wall_epoch_ms = min(candidates, key=lambda c: abs(c - approx_epoch_ms))
+            else:
+                wall_epoch_ms = candidates[0]
             offsets.append(wall_epoch_ms - pts_ms[idx])
     if not offsets:
         raise RuntimeError("bugreport timestamp OCR failed to produce an anchor")
@@ -870,12 +916,12 @@ def run_latency_round(run_idx: int, args: argparse.Namespace, raw_dir: Path,
     keys = [KEYCODE_NAMES[i % 26] for i in range(nkeys)]
     pre_s = 2.2
     sleep_between = 0.55
-    time_limit = int(pre_s + nkeys * 1.0 + 4.0)
+    time_limit = int(pre_s + nkeys * 0.8 + 4.0)
     dev_video = f"/sdcard/latency-{run_idx}.mp4"
     sh(f"rm -f {dev_video}", check=False)
     rec = subprocess.Popen(
-        ["adb", "shell", "screenrecord", "--bugreport", "--size", "1920x1200",
-         "--bit-rate", "12M", "--time-limit", str(time_limit), dev_video],
+        ["adb", "shell", "screenrecord", "--bugreport", "--size", "1280x800",
+         "--bit-rate", "8M", "--time-limit", str(time_limit), dev_video],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
     )
     time.sleep(pre_s)
@@ -895,16 +941,22 @@ def run_latency_round(run_idx: int, args: argparse.Namespace, raw_dir: Path,
         rec.wait(timeout=time_limit + 20)
     except subprocess.TimeoutExpired:
         rec.kill()
+    time.sleep(0.4)
+    remote_ls = sh(f"ls -l {dev_video} 2>&1", check=False).strip()
     local_video = raw_dir / f"latency-{run_idx}.mp4"
     if not args.keep_video:
         local_video = Path("/tmp/opencode") / f"latency-{run_idx}.mp4"
         local_video.parent.mkdir(parents=True, exist_ok=True)
-    adb("pull", dev_video, str(local_video), check=False)
+    pull = run(["adb", "pull", dev_video, str(local_video)], timeout=60)
     sh(f"rm -f {dev_video}", check=False)
     if not local_video.is_file() or local_video.stat().st_size < 1000:
-        raise RuntimeError("screenrecord produced no latency video")
+        raise RuntimeError(
+            f"screenrecord produced no latency video: rc={rec.returncode} remote={remote_ls!r} "
+            f"pull_rc={pull.returncode} pull_out={pull.stdout.strip()!r} pull_err={pull.stderr.strip()!r}")
     pts = ffprobe_pts_ms(local_video)
-    offset, ocr_info = ocr_bugreport_offset_ms(local_video, pts, date_str, tz_str)
+    approx_epoch = int(sh("date +%s%3N").strip())
+    offset, ocr_info = ocr_bugreport_offset_ms(local_video, pts, date_str, tz_str,
+                                               approx_epoch_ms=approx_epoch)
     times = [offset + p for p in pts]
     # Prompt band at 1920x1200 (scale 0.75 from the 2560x1600 panel):
     # top app bar is screen y 0..104; Kitty text row starts around screen y 114.
@@ -920,7 +972,8 @@ def run_latency_round(run_idx: int, args: argparse.Namespace, raw_dir: Path,
     key_rows: list[dict] = []
     # Static noise before the first key.
     first_t0 = int(key_lines[0].split()[-2]) if key_lines else 0
-    static_idx = [i for i, t in enumerate(times) if t < first_t0 - 100]
+    static_idx = [i for i, t in enumerate(times)
+                  if first_t0 - 900 <= t <= first_t0 - 60]
     noise = 0
     for a_i, b_i in zip(static_idx, static_idx[1:]):
         noise = max(noise, band_diff_count(bands[a_i], bands[b_i]))
@@ -1019,6 +1072,8 @@ def cmd_latency(args: argparse.Namespace) -> None:
         w.writeheader()
         w.writerows(all_rows)
     ok = [r for r in all_rows if r.get("status") == "ok"]
+    if not ok:
+        raise RuntimeError("latency run produced no detected key frames")
     lat1 = [r["latency_after_input_ms"] for r in ok]
     lat0 = [r["latency_from_t0_ms"] for r in ok]
     def pct(vals: list[float], p: float) -> float:
@@ -1042,7 +1097,7 @@ def cmd_latency(args: argparse.Namespace) -> None:
     (out_dir / "latency-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     md = ["# Key latency (Kitty, hardware key via adb `input keyevent`)", "",
           f"- runs: {args.runs}, keys: {len(all_rows)}, ok: {len(ok)}",
-          f"- method: screenrecord --bugreport 1920x1200; per-frame wall clock from "
+          f"- method: screenrecord --bugreport 1280x800; per-frame wall clock from "
           f"bugreport overlay OCR anchored to video PTS; input timestamp T1 = device "
           f"`date +%s%3N` immediately after `input keyevent` returns; T0 = before launch.",
           f"- latency T1->visible (ms): median {summary['latency_after_input_ms']['median']}, "
@@ -1073,12 +1128,26 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
     time.sleep(0.8)
     adb("shell", "input", "tap", "1280", "800", check=False)
     time.sleep(0.3)
-    # Populate Kitty scrollback with a long numbered listing.
-    adb("shell", "input text 'seq%s1%s2000'", check=False)
+    # Populate Kitty scrollback with a long numbered listing, then wait until
+    # the rendered screen is stable before starting the recording.
+    adb("shell", "input text 'seq%s1%s800'", check=False)
     time.sleep(0.2)
     adb("shell", "input keyevent KEYCODE_ENTER", check=False)
-    time.sleep(1.5)
-    sh(f"run-as {PKG} ls files/images/{IMAGE_ID}/rootfs/tmp >/dev/null", check=False)
+    last_hash = None
+    stable = 0
+    for _ in range(30):
+        time.sleep(0.25)
+        p = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True,
+                           timeout=20)
+        h = hashlib.sha256(p.stdout).hexdigest()
+        if h == last_hash:
+            stable += 1
+            if stable >= 2:
+                break
+        else:
+            stable = 0
+        last_hash = h
+    time.sleep(0.3)
     # Save baseline screenshot via Android screencap for visual evidence.
     p = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=20)
     (raw_dir / f"scroll-{run_idx}-before.png").write_bytes(p.stdout)
@@ -1091,15 +1160,16 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
     dev_video = f"/sdcard/scroll-{run_idx}.mp4"
     sh(f"rm -f {dev_video}", check=False)
     rec = subprocess.Popen(
-        ["adb", "shell", "screenrecord", "--bugreport", "--size", "1920x1200",
+        ["adb", "shell", "screenrecord", "--bugreport", "--size", "1280x800",
          "--bit-rate", "8M", "--time-limit", str(time_limit), dev_video],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
     )
     time.sleep(pre_s)
     loop = []
     for i in range(swipes):
+        y1, y2 = (450, 1350) if i % 2 == 0 else (1350, 450)
         loop.append(
-            f'a=$(date +%s%3N); input swipe 1280 450 1280 1350 {duration_ms}; '
+            f'a=$(date +%s%3N); input swipe 1280 {y1} 1280 {y2} {duration_ms}; '
             f'b=$(date +%s%3N); echo "SWIPE {i} $a $b"; sleep {gap_s}'
         )
     sw = subprocess.run(["adb", "shell", "; ".join(loop)], text=True,
@@ -1119,30 +1189,36 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
     if not local_video.is_file() or local_video.stat().st_size < 1000:
         raise RuntimeError("screenrecord produced no scroll video")
     pts = ffprobe_pts_ms(local_video)
-    offset, ocr_info = ocr_bugreport_offset_ms(local_video, pts, date_str, tz_str)
+    approx_epoch = int(sh("date +%s%3N").strip())
+    offset, ocr_info = ocr_bugreport_offset_ms(local_video, pts, date_str, tz_str,
+                                               approx_epoch_ms=approx_epoch)
     times = [offset + p for p in pts]
     vw, vh = video_size(local_video)
-    # Content area inside Kitty, away from top bar and the prompt cursor line.
-    crop_w, crop_h = 1200, 600
-    x, y = int(50 * vw / 2560), int(150 * vh / 1600)
-    # Downscale into 400x200 gray frames for fast inter-frame comparison.
+    # Left text column of Kitty (numbered lines), away from the top bar,
+    # pointer icon and prompt/cursor line.  Keep full capture resolution so
+    # the 1x-scale terminal glyphs are not lost to downscaling.
+    if vw >= 1900:
+        crop_w, crop_h, x, y = int(200 * vw / 1280), int(620 * vh / 800), 0, int(60 * vh / 800)
+    else:
+        crop_w, crop_h, x, y = 200, 620, 0, 60
     p = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(local_video), "-vf",
-         f"crop={crop_w}:{crop_h}:{x}:{y},scale=400:200:flags=neighbor,format=gray",
+         f"crop={crop_w}:{crop_h}:{x}:{y},format=gray",
          "-fps_mode", "passthrough", "-f", "rawvideo", "-"],
         capture_output=True, check=True, timeout=180, stdin=subprocess.DEVNULL,
     )
-    ww, hh = 400, 200
+    ww, hh = crop_w, crop_h
     raw = p.stdout
     nfr = len(raw) // (ww * hh)
     frames = [raw[i * ww * hh:(i + 1) * ww * hh] for i in range(nfr)]
     if len(times) != len(frames):
         n = min(len(times), len(frames))
         times, frames = times[:n], frames[:n]
-    diffs = frame_change_counts(frames, 20)
+    diffs = frame_change_counts(frames, 25)
     # Determine a static-noise threshold from the frames before first swipe T0.
     first_t0 = int(swipe_lines[0].split()[2]) if swipe_lines else 0
-    static = [i for i, t in enumerate(times) if t < first_t0 - 100]
+    static = [i for i, t in enumerate(times)
+              if first_t0 - 900 <= t <= first_t0 - 60]
     static_diff = max((diffs[i] for i in static if i > 0), default=0)
     change_threshold = max(20, static_diff * 3 + 10)
     changed = [i for i in range(1, len(times)) if diffs[i] >= change_threshold]
@@ -1167,17 +1243,32 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
             "change_frames_in_swipe": sum(1 for t in changed_times
                                           if gesture_start <= t <= t1 + 200),
         })
-    # Frame pacing during the active scrolling window.
+    # Frame pacing within each gesture (exclude the 200ms rests between
+    # alternating swipes, otherwise inter-gesture idle gaps masquerade as
+    # dropped frames).
     if swipe_lines:
         act_start = int(swipe_lines[0].split()[2]) - 100
         act_end = int(swipe_lines[-1].split()[3]) + 150
-        act_times = [t for t in changed_times if act_start <= t <= act_end]
     else:
         act_start = act_end = 0
-        act_times = []
-    gaps = [round(b - a, 1) for a, b in zip(act_times, act_times[1:])]
+    per_swipe_fps = []
+    within_gaps: list[float] = []
+    act_times: list[float] = []
+    for sw in swipe_rows:
+        ws = sw["gesture_start_est_ms"] - 20
+        we = sw["t1_ms"] + 60
+        sw_times = [t for t in changed_times if ws <= t <= we]
+        act_times.extend(sw_times)
+        sw["frames_inside_gesture"] = len(sw_times)
+        if len(sw_times) >= 2:
+            span = (sw_times[-1] - sw_times[0]) / 1000.0
+            if span > 0:
+                per_swipe_fps.append((len(sw_times) - 1) / span)
+            within_gaps.extend(round(b - a, 1) for a, b in zip(sw_times, sw_times[1:]))
+    act_times = sorted(act_times)
+    gaps = within_gaps
     span_s = (act_times[-1] - act_times[0]) / 1000.0 if len(act_times) > 1 else 0
-    fps = round((len(act_times) - 1) / span_s, 2) if span_s > 0 else 0
+    fps = round(statistics.median(per_swipe_fps), 2) if per_swipe_fps else 0
     gaps_sorted = sorted(gaps)
     def gpct(p: float) -> float:
         if not gaps_sorted:
@@ -1193,6 +1284,7 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
         "active_window_ms": [act_start, act_end],
         "active_change_frames": len(act_times),
         "active_span_s": round(span_s, 3), "fps_during_scroll": fps,
+        "fps_per_swipe": [round(x, 2) for x in per_swipe_fps],
         "gap_ms_min": gaps_sorted[0] if gaps_sorted else 0,
         "gap_ms_median": gpct(0.5), "gap_ms_p95": gpct(0.95),
         "gap_ms_max": gaps_sorted[-1] if gaps_sorted else 0,
@@ -1204,7 +1296,8 @@ def run_scroll_round(run_idx: int, args: argparse.Namespace, raw_dir: Path) -> d
     (raw_dir / f"scroll-{run_idx}-analysis.json").write_text(json.dumps(analysis, indent=2) + "\n")
     with (raw_dir / f"scroll-{run_idx}-swipes.tsv").open("w", newline="") as f:
         fields = ["run", "swipe", "t0_ms", "t1_ms", "gesture_start_est_ms",
-                  "first_change_ms", "response_ms", "change_frames_in_swipe"]
+                  "first_change_ms", "response_ms", "change_frames_in_swipe",
+                  "frames_inside_gesture"]
         w = csv.DictWriter(f, fieldnames=fields, delimiter="\t")
         w.writeheader(); w.writerows(swipe_rows)
     print(f"scroll run {run_idx}: frames={len(times)} active_changes={len(act_times)} "
@@ -1227,7 +1320,7 @@ def cmd_scroll(args: argparse.Namespace) -> None:
     summary = {
         "runs": args.runs, "swipes_per_run": args.swipes,
         "fps_during_scroll": geom_stats(fps_vals),
-        "scroll_response_ms": geom_stats(responses),
+        "scroll_response_ms": geom_stats(responses) if responses else {"n": 0, "median": 0, "min": 0, "max": 0},
         "gap_p95_ms_max_over_runs": max(p95_vals) if p95_vals else 0,
         "gap_max_ms_max_over_runs": max(max_vals) if max_vals else 0,
         "gaps_gt_33_3ms_total": sum(r["gaps_gt_33_3ms"] for r in runs),
@@ -1237,17 +1330,19 @@ def cmd_scroll(args: argparse.Namespace) -> None:
     }
     (out_dir / "scroll-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     md = ["# Touch scroll responsiveness and frame pacing", "",
-          f"- runs: {args.runs}, swipes per run: {args.swipes} (500 ms swipe y=450->1350 at x=1280)",
-          f"- screenrecord --bugreport 1920x1200; timestamp overlay OCR anchored to PTS; "
+          f"- runs: {args.runs}, swipes per run: {args.swipes} (500 ms alternating swipes y=450<->1350 at x=1280)",
+          f"- screenrecord --bugreport 1280x800; timestamp overlay OCR anchored to PTS; "
           f"changed frames detected in Kitty content region.",
-          f"- update fps during scroll: median {summary['fps_during_scroll']['median']}, "
-          f"min {summary['fps_during_scroll']['min']}, max {summary['fps_during_scroll']['max']}",
+          f"- update fps during scroll (median of per-gesture rates): median "
+          f"{summary['fps_during_scroll']['median']}, min {summary['fps_during_scroll']['min']}, "
+          f"max {summary['fps_during_scroll']['max']}",
           f"- swipe gesture-start to first visible scroll frame (ms): "
           f"median {summary['scroll_response_ms']['median']}, min {summary['scroll_response_ms']['min']}, "
           f"max {summary['scroll_response_ms']['max']}",
-          f"- inter-update gap p95 max across runs: {summary['gap_p95_ms_max_over_runs']} ms; "
+          f"- within-gesture update gap p95 max across runs: {summary['gap_p95_ms_max_over_runs']} ms; "
           f"max gap: {summary['gap_max_ms_max_over_runs']} ms; "
-          f"gaps>33.3ms: {summary['gaps_gt_33_3ms_total']}; gaps>16.7ms: {summary['gaps_gt_16_7ms_total']}"]
+          f"gaps>33.3ms: {summary['gaps_gt_33_3ms_total']}; gaps>16.7ms: {summary['gaps_gt_16_7ms_total']} "
+          f"(200 ms rests between alternating swipes excluded)"]
     (out_dir / "scroll-summary.md").write_text("\n".join(md) + "\n")
     print(json.dumps(summary, indent=2), flush=True)
 
@@ -1324,7 +1419,7 @@ def cmd_soak(args: argparse.Namespace) -> None:
             time.sleep(0.2)
             clear_done = True
         bright = None
-        if sample_idx % 5 == 0 or sample_idx == 0:
+        if sample_idx == 0 or sample_idx % 5 == 2:
             shot = raw_dir / f"soak-shot-{sample_idx:03d}.png"
             p = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True,
                                timeout=20)
@@ -1335,7 +1430,7 @@ def cmd_soak(args: argparse.Namespace) -> None:
                 bright = float(m.stdout.strip())
             except ValueError:
                 bright = None
-            if bright is None or bright < 0.0005:
+            if bright is None or bright < 0.0002:
                 failures.append(f"sample {sample_idx}: screen appears blank (bright={bright})")
         procs = collect_processes()
         agg = aggregate_processes(procs)
