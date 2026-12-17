@@ -68,11 +68,11 @@ EOF
 chmod +x "$BIN/meson"
 cat > "$BIN/aarch64-clang" <<EOF
 #!/bin/sh
-exec /usr/bin/clang --target=aarch64-linux-gnu --sysroot="$SYSROOT" --gcc-toolchain="$SYSROOT/usr" -fuse-ld=lld "\$@"
+exec /usr/bin/clang --target=aarch64-linux-gnu --sysroot="$SYSROOT" -fuse-ld=lld "\$@"
 EOF
 cat > "$BIN/aarch64-clang++" <<EOF
 #!/bin/sh
-exec /usr/bin/clang++ --target=aarch64-linux-gnu --sysroot="$SYSROOT" --gcc-toolchain="$SYSROOT/usr" -fuse-ld=lld "\$@"
+exec /usr/bin/clang++ --target=aarch64-linux-gnu --sysroot="$SYSROOT" -fuse-ld=lld "\$@"
 EOF
 cat > "$BIN/llvm-config" <<EOF
 #!/bin/sh
