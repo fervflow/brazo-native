@@ -188,6 +188,7 @@ enum inject_type {
     INJ_TOUCH_MOVE,
     INJ_TOUCH_UP,
     INJ_TOUCH_CANCEL,
+    INJ_REPAINT,
     INJ_STOP,
 };
 
@@ -231,6 +232,10 @@ struct brazo_display {
     bool timer_armed;
     bool dirty;
     uint64_t frames_presented;
+    uint32_t *last_frame;
+    int last_frame_w;
+    int last_frame_h;
+    int last_frame_stride;
 
     struct wl_list surfaces;
     struct wl_list outputs;
@@ -842,8 +847,27 @@ static void present_buffer_to_window(struct brazo_display *st,
         const uint8_t *src = (const uint8_t *)b->pool->data + b->offset;
         convert_and_copy(&out, src, b->width, b->height, b->stride,
                          (const uint8_t *)b->pool->data, b->offset);
+        /* Keep the last converted frame so a SurfaceView reattach can repaint
+         * without waiting for a damage-driven guest commit (the compositor may
+         * be idle while the activity is in the background). */
+        if (out.bits && out.width > 0 && out.height > 0 && out.stride > 0) {
+            size_t bytes = (size_t)out.stride * (size_t)out.height * 4;
+            if (st->last_frame_w != out.width || st->last_frame_h != out.height ||
+                st->last_frame_stride != out.stride || !st->last_frame) {
+                free(st->last_frame);
+                st->last_frame = malloc(bytes);
+                if (st->last_frame) {
+                    st->last_frame_w = out.width;
+                    st->last_frame_h = out.height;
+                    st->last_frame_stride = out.stride;
+                } else {
+                    st->last_frame_w = st->last_frame_h = st->last_frame_stride = 0;
+                }
+            }
+            if (st->last_frame) memcpy(st->last_frame, out.bits, bytes);
+        }
         st->frames_presented++;
-        if (st->frames_presented == 1 || (st->frames_presented % 300) == 0) {
+        if (st->frames_presented == 1 || (st->frames_presented % 600) == 0) {
             LOGI("presented frame %llu (%dx%d buffer %dx%d -> window %dx%d stride %d)",
                  (unsigned long long)st->frames_presented, st->width, st->height,
                  b->width, b->height, out.width, out.height, out.stride);
@@ -858,7 +882,34 @@ static void present_buffer_to_window(struct brazo_display *st,
             }
         }
     }
-    ANativeWindow_unlockAndPost(window);
+    if (ANativeWindow_unlockAndPost(window) != 0) {
+        LOGW("ANativeWindow_unlockAndPost failed");
+    }
+    pthread_mutex_unlock(&st->window_mutex);
+}
+
+static void repaint_last_frame(struct brazo_display *st) {
+    pthread_mutex_lock(&st->window_mutex);
+    ANativeWindow *window = st->window;
+    if (window && st->last_frame && st->last_frame_w > 0 && st->last_frame_h > 0) {
+        if (st->win_width != st->width || st->win_height != st->height) {
+            ANativeWindow_setBuffersGeometry(window, st->width, st->height,
+                                             ANATIVE_WINDOW_FORMAT_RGBA_8888);
+            st->win_width = st->width;
+            st->win_height = st->height;
+        }
+        ANativeWindow_Buffer out;
+        memset(&out, 0, sizeof(out));
+        if (ANativeWindow_lock(window, &out, NULL) == 0) {
+            if (out.bits && out.width == st->last_frame_w &&
+                out.height == st->last_frame_h &&
+                out.stride == st->last_frame_stride) {
+                memcpy(out.bits, st->last_frame,
+                       (size_t)out.stride * (size_t)out.height * 4);
+            }
+            ANativeWindow_unlockAndPost(window);
+        }
+    }
     pthread_mutex_unlock(&st->window_mutex);
 }
 
@@ -1957,6 +2008,9 @@ static int on_inject_fd(int fd, uint32_t mask, void *data) {
         case INJ_TOUCH_CANCEL:
             touch_cancel(st, ev->time_ms);
             break;
+        case INJ_REPAINT:
+            repaint_last_frame(st);
+            break;
         case INJ_STOP:
             wl_display_terminate(st->display);
             break;
@@ -2157,6 +2211,7 @@ Java_dev_fervflow_brazonative_DisplayServer_nativeStop(JNIEnv *env, jclass clazz
         free(ev);
         ev = next;
     }
+    free(st->last_frame);
     free(st);
     g_state = NULL;
 }
@@ -2183,6 +2238,11 @@ Java_dev_fervflow_brazonative_DisplayServer_nativeAttachSurface(
     st->win_width = width;
     st->win_height = height;
     pthread_mutex_unlock(&st->window_mutex);
+    struct inject_event *ev = calloc(1, sizeof(*ev));
+    if (ev) {
+        ev->type = INJ_REPAINT;
+        enqueue_inject(st, ev);
+    }
     LOGI("attached SurfaceView surface %dx%d", width, height);
     return JNI_TRUE;
 }

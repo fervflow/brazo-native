@@ -72,7 +72,7 @@ COPY licenses/ /usr/share/doc/brazo-native/
 RUN set -eux; \
     chmod 755 /usr/lib/libbrazo-hook.so /tmp/setup-rootfs.sh \
         /usr/local/bin/brazo-session /usr/local/bin/brazo-session-stop \
-        /usr/local/bin/brazo-clipboard-bridge; \
+        /usr/local/bin/brazo-clipboard-bridge /usr/local/bin/brazo-osk-toggle; \
     chmod 644 /etc/brazo/hypr/hyprland.lua /etc/brazo/vulkan/freedreno_icd.json; \
     bash /tmp/setup-rootfs.sh; \
     python3 /tmp/patch_loader_guard.py --root / \

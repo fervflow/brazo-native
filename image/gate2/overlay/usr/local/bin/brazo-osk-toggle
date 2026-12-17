@@ -1,0 +1,27 @@
+#!/bin/bash
+# Toggle the guest wvkbd on-screen keyboard: launch it on first use through
+# Hyprland, then use wvkbd's SIGRTMIN toggle (fallback SIGUSR1/2).
+set -u
+RT="${XDG_RUNTIME_DIR:-}"
+if [ -z "$RT" ] && [ -n "${BRAZO_ROOT:-}" ]; then
+    RT="$(cd "${BRAZO_ROOT}/../../.." 2>/dev/null && pwd)/run"
+fi
+[ -z "$RT" ] && exit 1
+export XDG_RUNTIME_DIR="$RT"
+pid=""
+for p in /proc/[0-9]*; do
+    [ -r "$p/cmdline" ] || continue
+    if tr '\0' '\n' < "$p/cmdline" 2>/dev/null | grep -qxE 'wvkbd-mobintl|/usr/bin/wvkbd-mobintl'; then
+        pid="${p#/proc/}"
+        break
+    fi
+done
+if [ -n "$pid" ]; then
+    kill -RTMIN "$pid" 2>/dev/null || kill -USR1 "$pid" 2>/dev/null
+    exit $?
+fi
+sig="$(ls -t "$RT/hypr" 2>/dev/null | head -1)"
+[ -z "$sig" ] && exit 1
+export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+hyprctl dispatch 'hl.dsp.exec_cmd("wvkbd-mobintl")' >/dev/null 2>&1 || exit 1
+exit 0

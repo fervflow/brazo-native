@@ -12,6 +12,13 @@ mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config" "$HOME/.cache" "$HOME/.local/state" 
     "$HOME/.local/share" "$XDG_RUNTIME_DIR/clipboard"
 printf '%s\n' "$$" > "$XDG_RUNTIME_DIR/brazo-session.pid"
 
+# Drop stale compositor/Xwayland runtime state left by an abruptly killed
+# previous run so Hyprland always gets wayland-1 and Xwayland display :0.
+rm -rf "$XDG_RUNTIME_DIR/hypr" 2>/dev/null || true
+rm -f "$XDG_RUNTIME_DIR"/wayland-[1-9]* 2>/dev/null || true
+rm -f /tmp/.X*-lock 2>/dev/null || true
+rm -f /tmp/.X11-unix/X* 2>/dev/null || true
+
 if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/brazo-env.sh" ]; then
     # shellcheck source=/dev/null
     . "${BRAZO_ROOT}/etc/brazo/brazo-env.sh"
@@ -37,4 +44,5 @@ if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua" 
     HYPR_CONFIG="${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua"
 fi
 # Run the session under a session D-Bus; there is no systemd in the guest.
-exec dbus-run-session -- /usr/bin/Hyprland --config "$HYPR_CONFIG"
+# start-hyprland wraps Hyprland with a watchdog as the upstream launcher does.
+exec dbus-run-session -- /usr/bin/start-hyprland --path /usr/bin/Hyprland -- --config "$HYPR_CONFIG"

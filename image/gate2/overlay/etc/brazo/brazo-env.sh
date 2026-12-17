@@ -33,6 +33,11 @@ if [ "${BRAZO_SOFTWARE:-0}" = 1 ]; then
 else
     export MESA_LOADER_DRIVER_OVERRIDE=kgsl
     export FD_KGSL_ENABLE_DMABUF=1
+    # Hyprland's Android-patched linux-dmabuf v3 path: accepts linear KGSL
+    # client buffers (Vulkan Wayland WSI, Chromium/ANGLE) without a DRM node.
+    # Aquamarine's nested output still presents to the host over SHM because
+    # the host advertises no linux-dmabuf global.
+    export HYPRLAND_ANDROID_DMABUF=1
 fi
 
 export AQ_NO_KMS_REQUIREMENT=1

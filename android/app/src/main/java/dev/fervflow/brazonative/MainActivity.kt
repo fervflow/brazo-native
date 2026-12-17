@@ -77,7 +77,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
     @Volatile private var clipboardPolling = true
     @Volatile private var lastAndroidClip: String? = null
-    @Volatile private var lastGuestClip: String? = null
+    @Volatile private var lastObservedGuestFile: String? = null
     private val maxClipboardChars = 1_000_000
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,7 +150,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
         val surfaceHolder = SurfaceView(this).also { surfaceView = it }.holder
         surfaceHolder.addCallback(this)
-        surfaceView.setBackgroundColor(Color.BLACK)
         surfaceView.setOnTouchListener { _, ev ->
             handleTouch(ev)
             true
@@ -199,6 +198,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         addTapKey(keysRow, "Del", KeyMap.KEY_DELETE)
         addTapKey(keysRow, "Bksp", KeyMap.KEY_BACKSPACE)
         addTapKey(keysRow, "Enter", KeyMap.KEY_ENTER)
+        val oskButton = makeKeyButton("OSK")
+        oskButton.setOnClickListener {
+            if (sessionRunning) {
+                worker.execute {
+                    GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
+                }
+            }
+        }
+        keysRow.addView(oskButton)
         addTapKey(keysRow, "F11", KeyMap.KEY_F11)
         keysBar.addView(keysRow)
         root.addView(keysBar, LinearLayout.LayoutParams(
@@ -403,6 +411,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             return
         }
         SessionService.start(this)
+        // Start each session with a clean clipboard bridge state and seed the
+        // guest clipboard with Android's current text.
+        try {
+            val cdir = clipboardDir()
+            cdir.listFiles()?.forEach { it.delete() }
+            lastObservedGuestFile = ""
+            currentAndroidClipboardText()?.let { text ->
+                lastAndroidClip = text
+                writeToGuestClipboard(text)
+            }
+        } catch (_: Exception) {}
         val logFile = File(manager.externalDir(), logName ?: "session.log")
         try {
             logFile.parentFile?.mkdirs()
@@ -466,9 +485,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 val cmd = if (stopScript.isFile) {
                     "exec /usr/local/bin/brazo-session-stop"
                 } else {
-                    "pkill -TERM -x Hyprland 2>/dev/null; pkill -TERM -x Xwayland 2>/dev/null; " +
-                        "pkill -TERM -x kitty 2>/dev/null; pkill -TERM -x fuzzel 2>/dev/null; " +
-                        "pkill -TERM -x wvkbd-mobintl 2>/dev/null; pkill -TERM -f brazo-session 2>/dev/null; true"
+                    "pkill -TERM -f /usr/bin/Hyprland 2>/dev/null; pkill -TERM -f /usr/bin/Xwayland 2>/dev/null; " +
+                        "pkill -TERM -f /usr/bin/kitty 2>/dev/null; pkill -TERM -f /usr/bin/fuzzel 2>/dev/null; " +
+                        "pkill -TERM -f /usr/bin/wvkbd-mobintl 2>/dev/null; " +
+                        "pkill -TERM -f brazo-clipboard-bridge 2>/dev/null; true"
                 }
                 GuestRunner.run(manager, cmd, 15_000L)
             }
@@ -493,9 +513,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 manager.activeImageId()?.let { id ->
                     GuestRunner.run(
                         manager,
-                        "pkill -TERM -x Hyprland 2>/dev/null; pkill -TERM -x Xwayland 2>/dev/null; " +
-                            "pkill -TERM -x kitty 2>/dev/null; pkill -TERM -x fuzzel 2>/dev/null; " +
-                            "pkill -TERM -x wvkbd-mobintl 2>/dev/null; pkill -TERM -f brazo-session 2>/dev/null; true",
+                        "pkill -TERM -f /usr/bin/Hyprland 2>/dev/null; pkill -TERM -f /usr/bin/Xwayland 2>/dev/null; " +
+                            "pkill -TERM -f /usr/bin/kitty 2>/dev/null; pkill -TERM -f /usr/bin/fuzzel 2>/dev/null; " +
+                            "pkill -TERM -f /usr/bin/wvkbd-mobintl 2>/dev/null; " +
+                            "pkill -TERM -f brazo-clipboard-bridge 2>/dev/null; true",
                         5_000L,
                     )
                 }
@@ -548,17 +569,23 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         return txt
     }
 
+    private fun readFromGuestFile(): String? {
+        val f = File(clipboardDir(), "from-guest.txt")
+        return if (f.isFile) try { f.readText() } catch (_: Exception) { null } else null
+    }
+
     private fun onAndroidClipboardChanged() {
         val text = currentAndroidClipboardText() ?: return
-        if (text == lastGuestClip || text == lastAndroidClip) return
+        if (text == lastAndroidClip) return
         lastAndroidClip = text
+        lastObservedGuestFile = readFromGuestFile()
         writeToGuestClipboard(text)
     }
 
     private fun setAndroidClipboardFromGuest(text: String) {
         val cm = clipboardManager ?: return
         try {
-            lastGuestClip = text
+            lastObservedGuestFile = text
             lastAndroidClip = text
             cm.setPrimaryClip(ClipData.newPlainText("Brazo Native", text))
             Log.i(ImageManager.TAG, "clipboard <- guest (${text.length} chars)")
@@ -571,7 +598,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val ok = text.isNotEmpty() && text.length <= maxClipboardChars
         if (ok) {
             val cm = clipboardManager
-            lastGuestClip = text
+            // Ignore whatever stale guest clipboard file existed before this push.
+            lastObservedGuestFile = readFromGuestFile()
             lastAndroidClip = text
             try {
                 cm?.setPrimaryClip(ClipData.newPlainText("Brazo Native", text))
@@ -604,8 +632,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     if (sessionRunning && fromGuest.isFile) {
                         val text = fromGuest.readText()
                         if (text.isNotEmpty() && text.length <= maxClipboardChars &&
-                            text != lastGuestClip) {
-                            setAndroidClipboardFromGuest(text)
+                            text != lastObservedGuestFile) {
+                            lastObservedGuestFile = text
+                            if (text != lastAndroidClip) {
+                                setAndroidClipboardFromGuest(text)
+                            }
                         }
                     }
                 } catch (_: Exception) {
@@ -635,6 +666,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (intent == null) return
         if (intent.getBooleanExtra("stop_session", false)) {
             stopSession()
+            return
+        }
+        if (intent.getBooleanExtra("osk_toggle", false)) {
+            if (sessionRunning) {
+                worker.execute {
+                    val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
+                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr}")
+                }
+            }
             return
         }
         if (intent.hasExtra("clipboard_set_file")) {
@@ -712,7 +752,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun runAndShow(command: String, timeoutMs: Long, resultFile: String?) {
-        setUi("Running guest command ...", "Running:\n$command\n")
+        if (sessionRunning) {
+            setOutput("Running:\n$command\n")
+        } else {
+            setUi("Running guest command ...", "Running:\n$command\n")
+        }
         val result = GuestRunner.run(manager, command, timeoutMs) { msg ->
             mainHandler.post { Log.i(ImageManager.TAG, msg) }
         }
@@ -761,7 +805,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 }
             }
             mainHandler.post {
-                if (!sessionRunning && sessionHandle == null) statusView.text = text
+                if (sessionRunning) {
+                    val id2 = manager.activeImageId()
+                    statusView.text = if (id2 != null) "Image $id2. Session running." else "Session running."
+                } else if (sessionHandle == null) {
+                    statusView.text = text
+                }
             }
         }
     }

@@ -2,11 +2,17 @@
 package dev.fervflow.brazonative
 
 import android.content.Context
+import android.system.Os
 import android.util.Base64
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.PublicKey
@@ -258,6 +264,16 @@ class ImageManager(private val context: Context) {
             return ImportResult(false, m.imageId,
                 "tar extraction failed (exit $tarCode): ${tarOut.toString().takeLast(500)}", "")
         }
+        // Toybox tar run as the app UID applies the app's umask (077) to every
+        // extracted file. Restore standard permissions so binaries/libraries are
+        // readable/executable by the guest tooling (e.g. Hyprland requires
+        // others-exec on Xwayland) while keeping the exec/non-exec distinction.
+        try {
+            normalizeExtractedPermissions(staging)
+        } catch (e: Exception) {
+            staging.deleteRecursively()
+            return ImportResult(false, m.imageId, "permission normalisation failed: ${e.message}", "")
+        }
 
         val tmpMf = File(dir, "$MANIFEST_NAME.tmp")
         val tmpSig = File(dir, "$SIGNATURE_NAME.tmp")
@@ -298,6 +314,25 @@ class ImageManager(private val context: Context) {
         activeImageFile().writeText(m.imageId)
         Log.i(TAG, "imported and verified image ${m.imageId}")
         return ImportResult(true, m.imageId, null, "imported and verified image ${m.imageId} (${archiveSize} bytes)")
+    }
+
+    private fun normalizeExtractedPermissions(root: File) {
+        val dirMode = "755".toInt(8)
+        val execMode = "755".toInt(8)
+        val fileMode = "644".toInt(8)
+        Files.walkFileTree(root.toPath(), object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+                Os.chmod(dir.toString(), dirMode)
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                if (attrs.isSymbolicLink || !attrs.isRegularFile) return FileVisitResult.CONTINUE
+                val mode = if (Files.isExecutable(file)) execMode else fileMode
+                Os.chmod(file.toString(), mode)
+                return FileVisitResult.CONTINUE
+            }
+        })
     }
 
     fun buildGuestEnv(imageId: String): Map<String, String> {
