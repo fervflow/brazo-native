@@ -69,3 +69,12 @@ libunwind-dev
 llvm-22-dev
 llvm-22
 llvm-22-tools
+libhyprlang-dev
+libseat-dev
+hwdata
+librsvg2-dev
+libzip-dev
+libpng-dev
+libxcb-composite0-dev
+libxcb-res0-dev
+libxml2-dev
