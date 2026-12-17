@@ -1,0 +1,146 @@
+--------- beginning of main
+         1797541077.232  4079  5520 W ServiceManagerCppClient: Waited one second for vendor.qti.data.txpwrservice.ITxPwrService/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541077.239   869 20785 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.txpwrservice.ITxPwrService/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+--------- beginning of system
+         1797541077.258  2410  3414 D GreezeManager: freezeUid uid=10392 return:WIDGET_APP|fgservice
+         1797541077.259  2410  3414 D ActionExecute: setPkgData uid = 10392 time=3000
+         1797541077.321  1991  2044 W ServiceManagerCppClient: Waited one second for vendor.qti.qhcp.IQHDC/default (is service started? Number of threads started in the threadpool: 2. Are binder threads started and available?)
+         1797541077.322  2632  2735 I factoryInterface_common: factoryInterface, is_usb_state_plugin(): usb state:DISCONNECT
+         1797541077.327 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-b' 'events' '-c''
+         1797541077.328   869 20786 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.qhcp.IQHDC/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541077.401 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:date +%s%3N'
+         1797541077.442  2410  4747 I NetworkAccelerateSwitchService: EVENT_RSSI_POLL. mRssiPoll=true
+         1797541077.442  2410  4747 I NetworkAccelerateSwitchService: checkWifiRssiAndLinkSpeed rssi:50
+         1797541077.442  2410  4747 I NetworkAccelerateSwitchService: checkWifiRssiAndLinkSpeed mWifiFastFade:false mWifiFastFadeAdjustThreshold:false
+         1797541077.442  2410  4747 I NetworkAccelerateSwitchService: getAverageWifiRssi:51
+         1797541077.444  2410  4747 D NetworkAccelerateSwitchService: checkIntervalModeChange mMovementState:false mIntervalMode:0 mIsBadLinkLayerQoE:false mBadLinkLayerQoETimes = 0
+         1797541077.445 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:am start -n dev.fervflow.brazonative/.MainActivity --ez start_session true --es session_log session.log --es result session-start.txt'
+         1797541077.490  2410  4184 E ActivityStarterImpl: checkDeviceGuardStartActivityPermission: request is null
+         1797541077.490  2410  4184 I SecurityManagerService: isVirtualDisplayActive, international rom, should not intercept
+         1797541077.490  2410  4184 W ActivityTaskManager: callingPackage for (uid=2000, pid=20858) has no WPC
+         1797541077.491  2410  4184 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+         1797541077.491  2410  4184 D CompatChangeReporter: Compat change id reported: 357141415; UID 10337; state: ENABLED
+         1797541077.492  2410  4184 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@b29a9017 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+         1797541077.492  2410  4184 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+         1797541077.492  2410  3460 E CamOpt_Service: Reserve pool file not found: /sys/kernel/reserve_pool/config
+         1797541077.492  2410  4184 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+         1797541077.493  2410  4184 D BLASTSyncEngine: [DH_DEBUG]scheduleTimeout #1332 success=true timeoutMs=5000 callback=com.android.server.wm.BLASTSyncEngine$SyncGroup$$ExternalSyntheticLambda2@a7ceb79
+         1797541077.493  2410  4184 I ActivityStarterImpl: isKeyguardEditor: false, newTransition: TransitionRecord{f8550be id=1332 type=OPEN flags=0x0}
+         1797541077.493  2410  4184 D WindowManager: Collecting in transition 1332: ActivityRecord{189887775 u0 dev.fervflow.brazonative/.MainActivity t-1} init visibleRequested:false dc:null
+         1797541077.493  2410  4184 I ActivityStarterImpl: boost warm start activity for dev.fervflow.brazonative
+         1797541077.494  2410  4184 D MiuiFreeformServiceImpl: addLaunchFreeformActivityOptionIfNeed skip due to not find sourceTask: null sourceFfas: null sourceFreeFormActivity: null
+         1797541077.495  2410  4184 D Transition: setReady 1332 wc=Display{#0 state=ON size=2560x1600 ROTATION_90} ready=true
+         1797541077.496  2410  4184 D Transition: setReady 1332 wc=Display{#0 state=ON size=2560x1600 ROTATION_90} ready=true
+         1797541077.496  2410  4184 D MiuiFreeFormManagerService: onStartActivityInner as = Task{d6973c7 #4331 type=standard A=10337:dev.fervflow.brazonative} op = null
+         1797541077.496  2410  4184 D ActivityTaskManager: handleStartResult transition.abort(),  mTargetRootTask = Task{d6973c7 #4331 type=standard A=10337:dev.fervflow.brazonative}
+         1797541077.496  2410  4184 D TransitionImpl: abort TransitionRecord{f8550be id=1332 type=OPEN flags=0x0 c=[
+         1797541077.496  2410  4184 D TransitionImpl:    ChangeInfo{457c635 container=ActivityRecord{189887775 u0 dev.fervflow.brazonative/.MainActivity t-1} flags=0x0}
+         1797541077.496  2410  4184 D TransitionImpl: ]
+         1797541077.496  2410  4184 D TransitionImpl: } from = 0 Caller: com.android.server.wm.Transition.abort:2129 com.android.server.wm.Transition.abort:2120 com.android.server.wm.ActivityStarter.handleStartResult:2203 com.android.server.wm.ActivityStarter.startActivityUnchecked:2038 com.android.server.wm.ActivityStarter.executeRequest:1840 
+         1797541077.496  2410  4184 D TransitionImpl: abortTransition by 0 mSyncId = 1332
+         1797541077.497  2410  4184 D BLASTSyncEngine: [DH_DEBUG]remove timeout #1332 callback=com.android.server.wm.BLASTSyncEngine$SyncGroup$$ExternalSyntheticLambda2@a7ceb79
+         1797541077.498  4157  5207 D KeyguardService: setOccluded(false)
+         1797541077.498  4157  5207 D KeyguardViewMediator: setOccluded(false)
+         1797541077.498  4157  5207 D KeyguardViewMediator: setOccluded false
+         1797541077.499  4157  4157 D KeyguardViewMediator: handleSetOccluded(false)
+         1797541077.499  4157  4157 D KeyguardViewMediator: isOccluded=false,mPowerGestureIntercepted=false
+         1797541077.499  4157  4157 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+         1797541077.500  2410  4184 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=dev.fervflow.brazonative/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 from pid 20858 callingPackage com.android.shell (BAL_ALLOW_PERMISSION) result code=3
+         1797541077.500  4157  4322 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.fervflow.brazonative/dev.fervflow.brazonative.MainActivity}, wasVisible=true
+         1797541077.507 19428 19428 I BrazoImage: image gate2-20261217 verified (hook e4b9412a1078b024bb7eafb956344ca18b0aed5a40cc546b244206ed03884995, 2 loader/libc targets ok)
+         1797541077.508  2410  4184 I ActivityManager: Background started FGS: Allowed [callingPackage: dev.fervflow.brazonative; callingUid: 10337; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=dev.fervflow.brazonative/.SessionService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+         1797541077.509  2410  2638 D MediaProjectionManagerServiceStubImpl: handleForegroundServicesChanged
+         1797541077.510  4157  4612 D DeskTopModeUtils: Failed to read MIUI_DESKTOP_MODE settings android.provider.Settings$SettingNotFoundException: miui_dkt_mode
+         1797541077.510  2410  3410 D ForegroundServiceState: onForegroundServicesChanged pid =19428 value=4 empty=19
+         1797541077.511  2410  3410 D GreezeManager: onForegroundServicesChanged pid=19428 uid=10337 fg=true
+         1797541077.511  2410  3410 D AurogonImmobulusMode: updateAppScore uid =10337 add=true type=2
+         1797541077.513 19428 19428 I BrazoImage: clipboard -> guest (14 chars)
+         1797541077.513  4157  4612 D DeskTopModeUtils: Failed to read MIUI_DESKTOP_MODE settings android.provider.Settings$SettingNotFoundException: miui_dkt_mode
+         1797541077.521 19428 19428 I BrazoImage: image gate2-20261217 verified (hook e4b9412a1078b024bb7eafb956344ca18b0aed5a40cc546b244206ed03884995, 2 loader/libc targets ok)
+         1797541077.523 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541077.523 19428 19428 I BrazoImage: guest session started: /usr/local/bin/brazo-session (log /storage/emulated/0/Android/data/dev.fervflow.brazonative/files/session.log)
+         1797541077.516 20876 20876 W libdexec.so: type=1400 audit(0.0:1615923): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" dev="dm-61" ino=1334013 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541077.516 20876 20876 W libdexec.so: type=1400 audit(0.0:1615924): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/bash" dev="dm-61" ino=1331778 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541077.516 20876 20876 W libdexec.so: type=1400 audit(0.0:1615925): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/bash" dev="dm-61" ino=1331778 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541077.516 20876 20876 W libdexec.so: type=1400 audit(0.0:1615926): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/bash" dev="dm-61" ino=1331778 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541077.516 20876 20876 W libdexec.so: type=1400 audit(0.0:1615927): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/libbrazo-hook.so" dev="dm-61" ino=1274827 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541077.524 19428 19428 I BrazoImage: wrote result file /storage/emulated/0/Android/data/dev.fervflow.brazonative/files/session-start.txt
+         1797541077.525 19428 19428 D Activity: Activity = ActivityInfo{b712210 dev.fervflow.brazonative.MainActivity}, Resume onConfigurationChanged = {1.0 ?mcc0mnc [en_US] ldltr sw800dp w1280dp h800dp 320dpi xlrg land finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mInSplitScreen=false letterBoxed=false foScaled=false isSpecificEmbedded=false embeddingScale=1.0} as.51 s.2 fontWeightAdjustment=0/d/0 themeChanged=0 themeChangedFlags=0 display=0 extraData = Bundle[{}] screenType=0/0}
+         1797541077.529  2410  4517 W ForegroundServiceTypeLoggerModule: Foreground service start for UID: 10337 does not have any types
+         1797541077.529  2410  2638 D MediaProjectionManagerServiceStubImpl: handleForegroundServicesChanged
+         1797541077.531  2410  3410 D ForegroundServiceState: onForegroundServicesChanged pid =19428 value=4 empty=19
+         1797541077.531  2410  3410 D ForegroundServiceState: onForegroundServicesChanged pid =19428 as={19428}
+         1797541077.531  2410  3410 D AurogonImmobulusMode: updateAppScore uid =10337 add=true type=2
+         1797541077.538  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541077.547  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541077.621  1978  2208 I SDM     : DisplayBase::CommitThread: Received idle timeout, panel: video, timeout: 69999 us
+         1797541077.653  2410  3338 I MlConnectedScorer: 1. stats.getStatusDataStall()=0
+         1797541077.654  2410  3338 I MlConnectedScorer: 2. stats.getStatusDataStall()=0
+         1797541077.654  2410  3338 I MlConnectedScorer: handleL2DataStallInMlScorer is true, shouldBlockBssid=false mBlockCurrentBssid=false
+         1797541077.657 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541077.658  4125  5410 E PhoneInterfaceManager: getServiceStateForSlot retuning null for invalid slotIndex=-1
+         1797541077.658  2410  3349 V AmlWifiScoreReportInjector: isMobileDataSignalPoor return false
+         1797541077.737  2508  2508 W ServiceManagerCppClient: Waited one second for vendor.qti.hardware.mwqemadapteraidlservice.IMwqemAdapter/MwqemAdapter (is service started? Number of threads started in the threadpool: 2. Are binder threads started and available?)
+         1797541077.741  4068  5462 W ServiceManagerCppClient: Waited one second for vendor.qti.data.factoryservice.IFactory/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541077.756   869 20936 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.factoryservice.IFactory/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541077.756   869 20933 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.hardware.mwqemadapteraidlservice.IMwqemAdapter/MwqemAdapter": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541077.795 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541077.822 19428 19498 I BrazoDisplay: toplevel title: aquamarine - WAYLAND-1
+         1797541077.823 19428 19498 I BrazoDisplay: toplevel app_id: aquamarine
+         1797541077.829 27287 27325 W ServiceManagerCppClient: Waited one second for vendor.qti.data.factoryservice.IFactory/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541077.833   869 20959 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.factoryservice.IFactory/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541077.860 19428 19498 I BrazoDisplay: main surface mapped, output 2560x1408
+         1797541077.895  2106  2106 D MI-SF   : isTpIdleScene ,mAverageFrameRate is 8, 0 
+         1797541077.896  2106  2106 D MI-SF   : modeGroup0 mIsSupportAutomodeForMaxFpsSetting is 0(0), getCurrentBrightness() = 0(0), mIsKeepAutoMode 0 isAutoModeAllowed() 1
+         1797541077.896  2106  2106 D RefreshRateSelector: fixedMode_group: 0, isFindModeGroup 0
+         1797541077.896  2106  2106 D RefreshRateSelector: find max refresh rate:120, mode Group:0
+         1797541077.897  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541077.954 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541077.968  1978  2208 I SDM     : DisplayBase::CommitThread: Received idle timeout, panel: video, timeout: 70000 us
+         1797541078.026  8823 10767 D JavaheapMonitor: Java heap used=9M max=256M, proc: com.miui.securitycenter.remote
+         1797541078.027  8823 10767 V JavaheapMonitor: Check java heap usage finished! Next check delay: 300000
+         1797541078.046  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.076 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541078.079  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.120  2106  2106 D MI-SF   : isTpIdleScene ,mAverageFrameRate is 4, 0 
+         1797541078.121  2106  2106 D MI-SF   : modeGroup0 mIsSupportAutomodeForMaxFpsSetting is 0(0), getCurrentBrightness() = 0(0), mIsKeepAutoMode 0 isAutoModeAllowed() 1
+         1797541078.121  2106  2106 D RefreshRateSelector: fixedMode_group: 0, isFindModeGroup 0
+         1797541078.121  2106  2106 D RefreshRateSelector: find max refresh rate:120, mode Group:0
+         1797541078.121  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.147  2410  3414 D ActionExecute: setPkgData uid = 10337 time=-2000
+         1797541078.153  2410  3414 D GreezeManager: Uid 10337 was show on screen, skip it
+         1797541078.153  2410  3414 D PolicyMaker: uid =10337 pkg=dev.fervflow.brazonative reason=VISIBLE_APP
+         1797541078.155  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.189  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.223 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative test -s files/run/session-ready'
+         1797541078.229  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.236  4079  5520 W ServiceManagerCppClient: Waited one second for vendor.qti.data.txpwrservice.ITxPwrService/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541078.239   869 21102 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.txpwrservice.ITxPwrService/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541078.300  1978  2208 I SDM     : DisplayBase::CommitThread: Received idle timeout, panel: video, timeout: 70000 us
+         1797541078.322  2632  2735 I factoryInterface_common: factoryInterface, is_usb_state_plugin(): usb state:DISCONNECT
+         1797541078.325  1991  2044 W ServiceManagerCppClient: Waited one second for vendor.qti.qhcp.IQHDC/default (is service started? Number of threads started in the threadpool: 2. Are binder threads started and available?)
+         1797541078.332   869 21147 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.qhcp.IQHDC/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541078.495  2410  3460 E CamOpt_Service: File not found: /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
+         1797541078.511  2410  2641 E BLASTSyncEngine: WM sent Transaction (#1331, Transition-OPEN, tx=10350871267541) to organizer, but never received commit callback. Application ANR likely to follow.
+         1797541078.572 21174 21174 W libdexec.so: type=1400 audit(0.0:1619030): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" dev="dm-61" ino=1334013 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541078.572 21174 21174 W ld-linux-aarch6: type=1400 audit(0.0:1619031): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnucat" dev="dm-61" ino=1331403 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541078.572 21174 21174 W ld-linux-aarch6: type=1400 audit(0.0:1619032): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnucat" dev="dm-61" ino=1331403 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541078.572 21174 21174 W ld-linux-aarch6: type=1400 audit(0.0:1619033): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/bin/gnucat" dev="dm-61" ino=1331403 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541078.572 21174 21174 W ld-linux-aarch6: type=1400 audit(0.0:1619034): avc:  granted  { execute } for  path="/data/data/dev.fervflow.brazonative/files/images/gate2-20261217/rootfs/usr/lib/libbrazo-hook.so" dev="dm-61" ino=1274827 scontext=u:r:untrusted_app:s0:c81,c257,c512,c768 tcontext=u:object_r:app_data_file:s0:c81,c257,c512,c768 tclass=file app=dev.fervflow.brazonative
+         1797541078.680  1978  2458 D SDM     : DisplayBuiltIn::PreCommit: display_builtin.cpp histogramNextTriger 1 histogramSetup 1  histogramSample 0
+         1797541078.740  2508  2508 W ServiceManagerCppClient: Waited one second for vendor.qti.hardware.mwqemadapteraidlservice.IMwqemAdapter/MwqemAdapter (is service started? Number of threads started in the threadpool: 2. Are binder threads started and available?)
+         1797541078.744  4068  5462 W ServiceManagerCppClient: Waited one second for vendor.qti.data.factoryservice.IFactory/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541078.745   869 21184 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.hardware.mwqemadapteraidlservice.IMwqemAdapter/MwqemAdapter": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541078.747   869 21185 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.factoryservice.IFactory/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541078.752  1978  2208 I SDM     : DisplayBase::CommitThread: Received idle timeout, panel: video, timeout: 69999 us
+         1797541078.789  2410  3414 D ActionExecute: frozen uid = 10199 reason=check binder
+         1797541078.790  2410  3414 D ActionExecute: setPkgData uid = 10199 time=0
+         1797541078.790  2410  3414 D ExternalInterface: setUidState, uid = 10199 allow = false
+         1797541078.791  2410  3414 D MiSensorServiceImpl: PowerKeeperSensor stop iUid:10199 but app has Controlled
+         1797541078.792  2410  3414 D ActionExecute: setPkgData uid = 10199 time=3000
+         1797541078.833 27287 27325 W ServiceManagerCppClient: Waited one second for vendor.qti.data.factoryservice.IFactory/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+         1797541078.840   869 21186 W libc    : Unable to set property "ctl.interface_start" to "aidl/vendor.qti.data.factoryservice.IFactory/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+         1797541078.891 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as dev.fervflow.brazonative sh -c 'cat files/run/session-launched 2>/dev/null; echo X; cat files/run/session-ready 2>/dev/null''
+         1797541079.016 30051 30842 D JavaheapMonitor: Java heap used=7M max=256M, proc: com.google.android.providers.media.module
+         1797541079.016 22618 22618 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-v' 'epoch''
+         1797541079.016 30051 30842 V JavaheapMonitor: Check java heap usage finished! Next check delay: 300000

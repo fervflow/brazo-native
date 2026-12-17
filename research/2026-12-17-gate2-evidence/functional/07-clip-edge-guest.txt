@@ -1,0 +1,11 @@
+/tmp/opencode/brazo-g2-cmd.Gmzopo: 1 file pushed, 0 skipped. 8.3 MB/s (366 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+wl_copy_big_rc=0 wl_copy_bin_rc=0
+edge_done
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

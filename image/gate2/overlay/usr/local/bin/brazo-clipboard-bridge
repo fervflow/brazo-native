@@ -1,0 +1,63 @@
+#!/bin/bash
+# Brazo Native Gate 2 clipboard bridge.
+# Runs inside the guest under Hyprland's environment (WAYLAND_DISPLAY points at
+# Hyprland's compositor socket). Exchanges text/plain with the Android app via
+# two files in $XDG_RUNTIME_DIR/clipboard:
+#   from-guest.txt  written by this script when the guest selection changes
+#   to-guest.txt    written by the Android app when Android's clipboard changes
+set -u
+DIR="${XDG_RUNTIME_DIR:?}/clipboard"
+mkdir -p "$DIR"
+SUPPRESS="$DIR/.suppress-export"
+
+write_from_guest() {
+    local out="$1"
+    [ -z "$out" ] && return 0
+    local tmp="$DIR/from-guest.tmp.$$"
+    printf '%s' "$out" > "$tmp" && mv -f "$tmp" "$DIR/from-guest.txt"
+}
+
+export_current() {
+    # Ignore clipboard change events caused by our own wl-copy while pushing
+    # Android text into the guest selection.
+    [ -f "$SUPPRESS" ] && return 0
+    local out=""
+    out=$(wl-paste --no-newline --type "text/plain;charset=utf-8" 2>/dev/null) \
+        || out=$(wl-paste --no-newline --type "text/plain" 2>/dev/null) \
+        || out=$(wl-paste --no-newline --type "UTF8_STRING" 2>/dev/null) \
+        || return 0
+    [ -z "$out" ] && return 0
+    # Large payloads are ignored cleanly on both sides (1 MB app limit).
+    [ "${#out}" -gt 1000000 ] && return 0
+    if [ -f "$DIR/to-guest.txt" ] && [ "$out" = "$(cat "$DIR/to-guest.txt" 2>/dev/null)" ]; then
+        return 0
+    fi
+    write_from_guest "$out"
+}
+
+if [ "${1:-}" = "--export" ]; then
+    export_current
+    exit 0
+fi
+
+# Seed from-guest from any existing guest selection.
+last=""
+if [ -f "$DIR/to-guest.txt" ]; then
+    last="$(cat "$DIR/to-guest.txt" 2>/dev/null || true)"
+fi
+
+# Watch guest selections. wl-paste --watch keeps running as a child.
+wl-paste --watch /usr/local/bin/brazo-clipboard-bridge --export >/dev/null 2>&1 &
+while :; do
+    if [ -f "$DIR/to-guest.txt" ]; then
+        new="$(cat "$DIR/to-guest.txt" 2>/dev/null || true)"
+        if [ -n "$new" ] && [ "$new" != "$last" ]; then
+            last="$new"
+            touch "$SUPPRESS"
+            printf '%s' "$new" | wl-copy --type "text/plain;charset=utf-8" >/dev/null 2>&1 || true
+            sleep 0.4
+            rm -f "$SUPPRESS"
+        fi
+    fi
+    sleep 0.25
+done

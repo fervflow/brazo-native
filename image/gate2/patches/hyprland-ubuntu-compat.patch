@@ -1,0 +1,50 @@
+From: Brazo Native <brazo-native@localhost>
+Subject: [PATCH] helpers/MiscFunctions, ipc/s1: avoid C++26 libstdc++ extensions
+
+Ubuntu 26.04 ships libstdc++ 15, which lacks std::ranges::starts_with and
+std::string::subview. Replace them with equivalent string/string_view code so
+Hyprland 0.57.2 builds against the image's C++ library.
+
+--- a/src/helpers/MiscFunctions.cpp
++++ b/src/helpers/MiscFunctions.cpp
+@@ -468,13 +468,17 @@
+     if (str == "1"sv)
+         return true;
+ 
+-    // clang-format off
+-    auto str_view = str | std::views::transform([](unsigned char ch) -> char {
+-        return sc<char>(std::tolower(ch));
+-    });
++    auto starts_with_ci = [&](std::string_view prefix) -> bool {
++        if (str.size() < prefix.size())
++            return false;
++        for (size_t i = 0; i < prefix.size(); ++i) {
++            if (sc<char>(std::tolower((unsigned char)str[i])) != prefix[i])
++                return false;
++        }
++        return true;
++    };
+ 
+     return [&](auto&&... prefixes) -> bool {
+-        return (... || std::ranges::starts_with(str_view, prefixes));
++        return (... || starts_with_ci(prefixes));
+     }("true"sv, "yes"sv, "on"sv);
+-    // clang-format on
+ }
+--- a/src/ipc/s1/S1.cpp
++++ b/src/ipc/s1/S1.cpp
+@@ -1,4 +1,5 @@
+ #include "S1.hpp"
++#include <string_view>
+ 
+ #include "Commands.hpp"
+ #include "Unix.hpp"
+@@ -145,7 +146,7 @@
+             if (i < request.size() && (request[i + 1] == '\\' || request[i + 1] == ';'))
+                 ++i;
+             else
+-                LOG(Log::ERR, "Malformed socket1 request: invalid escape sequence {} at position {}, using it verbatim", request.subview(i, 2), i);
++                LOG(Log::ERR, "Malformed socket1 request: invalid escape sequence {} at position {}, using it verbatim", std::string_view(request).substr(i, 2), i);
+         }
+         parsedCommand << request[i];
+     }

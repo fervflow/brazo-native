@@ -1,0 +1,22 @@
+/tmp/opencode/brazo-g2-cmd.ynTNmR: 1 file pushed, 0 skipped. 6.8 MB/s (301 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+ok
+Window 5576d5ec00 -> /data/data/dev.fervflow.brazonative/files/home:
+	class: kitty
+	title: /data/data/dev.fervflow.brazonative/files/home
+	xwayland: 0
+Window 5576dfeca0 -> xterm:
+	class: XTerm
+	title: xterm
+	xwayland: 1
+Window 5576eb8830 -> vkcube:
+	class: 
+	title: vkcube
+	xwayland: 0
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

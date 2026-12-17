@@ -1,0 +1,2 @@
+-rw------- 1 brazo brazo 0 Dec 17 21:53 /tmp/g2-kitty-key
+GATE2_KEYBOARD_OK

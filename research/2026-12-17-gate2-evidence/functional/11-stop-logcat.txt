@@ -1,0 +1,3 @@
+--------- beginning of main
+12-17 17:54:58.015  2273  2505 I BrazoImage: image gate2-20261217 verified (hook e4b9412a1078b024bb7eafb956344ca18b0aed5a40cc546b244206ed03884995, 2 loader/libc targets ok)
+12-17 17:54:58.035  2273  2509 I BrazoImage: guest session exited with 143

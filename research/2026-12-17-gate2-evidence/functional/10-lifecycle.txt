@@ -1,0 +1,6 @@
+pid_before=2273
+pid_after_home=2273
+  * ServiceRecord{7b7173f u0 dev.fervflow.brazonative/.SessionService c:dev.fervflow.brazonative}
+    isForeground=true foregroundId=4210 types=0x40000000 foregroundNoti=Notification(channel=brazo-native-session shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|FOREGROUND_SERVICE color=0x00000000 vis=PRIVATE focusType=null)
+screenshot_diff_pixels=0
+hyprland_alive=yes

@@ -1,0 +1,18 @@
+/tmp/opencode/brazo-g2-cmd.ZoZlci: 1 file pushed, 0 skipped. 4.6 MB/s (199 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+Monitor WAYLAND-1:
+	Layer level 0 (background):
+	Layer level 1 (bottom):
+	Layer level 2 (top):
+	Layer level 3 (overlay):
+		Layer 5576d64a40: xywh: 1089 543 382 322, a: 1, namespace: launcher, pid: 3521
+
+
+
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

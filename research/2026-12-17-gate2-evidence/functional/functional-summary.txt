@@ -1,0 +1,30 @@
+PASS session ready in 1003 ms
+PASS kitty hardware-key input
+PASS fuzzel launcher via Super+R
+PASS xterm launched via XWayland
+PASS tap focuses X11 XTerm
+PASS X11 XTerm keyboard input (file created in guest /tmp)
+PASS Ctrl+C chord via extra-keys bar
+PASS OSK button shows wvkbd
+PASS wvkbd key tap reaches focused Kitty (diff=44.3441 px)
+PASS OSK button hides wvkbd
+PASS hardware keys after OSK hide
+PASS tap focuses Kitty
+PASS single-finger scroll changes Kitty scrollback (diff=12378.1 px)
+PASS long-press drag selects text (diff=19614.4 px)
+PASS clipboard guest->Android
+PASS clipboard Android set intent
+PASS clipboard Android->guest
+PASS clipboard Android value stable (no echo loop)
+PASS clipboard Wayland->X11 (xclip read, XTerm focused)
+PASS clipboard X11->Wayland (xclip write, XTerm focused)
+PASS clipboard X11->Android
+PASS clipboard ignores >1MB and binary MIME
+PASS vulkaninfo Turnip Adreno device
+PASS vkcube Wayland window mapped
+PASS vkcube stopped cleanly
+PASS rotation resizes Hyprland monitor (1600x2368 <-> 2560x1408)
+PASS XTerm/XWayland resized with rotation and restored (1283 5 1272 1398 -> 803 5 792 2358 -> 1283 5 1272 1398)
+PASS XWayland/XTerm survives rotation
+PASS background/foreground keeps app+session and input works (diff=0 px)
+PASS clean stop leaves no guest session processes/runtime state and app stays alive (pid=2273, no native crash)

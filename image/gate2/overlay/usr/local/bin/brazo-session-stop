@@ -1,0 +1,53 @@
+#!/bin/bash
+# Stop the guest session processes started by /usr/local/bin/brazo-session.
+# Guest processes are started through the exec runner, so their argv[0] is
+# ld-linux-aarch64.so.1; match the full command line paths instead of comm.
+set -u
+RT="${XDG_RUNTIME_DIR:-}"
+ROOT="${BRAZO_ROOT:-}"
+if [ -z "$RT" ] && [ -n "$ROOT" ]; then
+    RT="$(cd "${ROOT}/../../.." 2>/dev/null && pwd)/run"
+fi
+[ -z "$RT" ] && RT=/tmp
+
+if [ -f "$RT/brazo-session.pid" ]; then
+    pid="$(cat "$RT/brazo-session.pid" 2>/dev/null || true)"
+    if [ -n "${pid:-}" ]; then
+        kill -TERM "$pid" 2>/dev/null || true
+    fi
+fi
+
+PATTERNS=()
+for rel in usr/bin/start-hyprland usr/bin/Hyprland usr/bin/Xwayland usr/bin/kitty usr/bin/fuzzel \
+           usr/bin/wvkbd-mobintl usr/bin/xterm usr/bin/vkcube usr/bin/wl-paste usr/bin/wl-copy \
+           usr/local/bin/brazo-clipboard-bridge; do
+    if [ -n "$ROOT" ]; then
+        PATTERNS+=("$ROOT/$rel")
+    else
+        PATTERNS+=("/$rel")
+    fi
+done
+for pat in "${PATTERNS[@]}"; do
+    pkill -TERM -f -- "$pat" 2>/dev/null || true
+done
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    alive=0
+    for pat in "${PATTERNS[@]}"; do
+        if pgrep -f -- "$pat" >/dev/null 2>&1; then
+            alive=1
+            break
+        fi
+    done
+    [ "$alive" = 0 ] && break
+    sleep 0.2
+done
+for pat in "${PATTERNS[@]}"; do
+    pkill -KILL -f -- "$pat" 2>/dev/null || true
+done
+rm -f "$RT/brazo-session.pid" 2>/dev/null || true
+rm -f "$RT/session-ready" "$RT/session-launched" "$RT/wvkbd.hidden" 2>/dev/null || true
+rm -rf "$RT/hypr" 2>/dev/null || true
+rm -f "$RT"/wayland-1 "$RT"/wayland-1.lock 2>/dev/null || true
+rm -f /tmp/.X*-lock 2>/dev/null || true
+rm -f /tmp/.X11-unix/X* 2>/dev/null || true
+exit 0

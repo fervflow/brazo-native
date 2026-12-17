@@ -1,0 +1,291 @@
+{
+  "duration_s": 912.2,
+  "samples": 15,
+  "sampling_note": "30 s cadence measured 2..391 s, then collector timeout gap; final sample at ~15 min",
+  "cpu_window": {
+    "window_s": 59.545,
+    "system_busy_pct": 6.52,
+    "class_cpu": {
+      "Hyprland (Aquamarine in-process)": {
+        "cpu_pct_one_core": 0.97,
+        "pss_kb": 96927,
+        "rss_kb": 136240,
+        "processes": 2
+      },
+      "Xwayland": {
+        "cpu_pct_one_core": 0.0,
+        "pss_kb": 10520,
+        "rss_kb": 16832,
+        "processes": 1
+      },
+      "clipboard_bridge": {
+        "cpu_pct_one_core": 0.81,
+        "pss_kb": 2698,
+        "rss_kb": 8876,
+        "processes": 3
+      },
+      "host_app": {
+        "cpu_pct_one_core": 0.76,
+        "pss_kb": 72557,
+        "rss_kb": 216000,
+        "processes": 1
+      },
+      "kitty": {
+        "cpu_pct_one_core": 0.03,
+        "pss_kb": 69937,
+        "rss_kb": 81996,
+        "processes": 2
+      },
+      "session_helpers": {
+        "cpu_pct_one_core": 0.0,
+        "pss_kb": 3990,
+        "rss_kb": 11060,
+        "processes": 3
+      },
+      "session_wrapper": {
+        "cpu_pct_one_core": 0.0,
+        "pss_kb": 1870,
+        "rss_kb": 7028,
+        "processes": 2
+      }
+    },
+    "total_session_cpu_pct_one_core": 1.81,
+    "host_app_cpu_pct_one_core": 0.76,
+    "process_snapshot": {
+      "Hyprland (Aquamarine in-process)": {
+        "count": 2,
+        "pss_kb": 96927,
+        "rss_kb": 136240,
+        "ticks": 184
+      },
+      "Xwayland": {
+        "count": 1,
+        "pss_kb": 10520,
+        "rss_kb": 16832,
+        "ticks": 4
+      },
+      "clipboard_bridge": {
+        "count": 3,
+        "pss_kb": 2698,
+        "rss_kb": 8876,
+        "ticks": 58
+      },
+      "host_app": {
+        "count": 1,
+        "pss_kb": 72557,
+        "rss_kb": 216000,
+        "ticks": 289
+      },
+      "kitty": {
+        "count": 2,
+        "pss_kb": 69937,
+        "rss_kb": 81996,
+        "ticks": 46
+      },
+      "session_helpers": {
+        "count": 3,
+        "pss_kb": 3990,
+        "rss_kb": 11060,
+        "ticks": 3
+      },
+      "session_wrapper": {
+        "count": 2,
+        "pss_kb": 1870,
+        "rss_kb": 7028,
+        "ticks": 2
+      }
+    },
+    "processes": [
+      {
+        "pid": 7941,
+        "class": "host_app",
+        "pss_kb": 72557,
+        "rss_kb": 216000,
+        "comm": "low.brazonative"
+      },
+      {
+        "pid": 8006,
+        "class": "session_wrapper",
+        "pss_kb": 547,
+        "rss_kb": 2468,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8028,
+        "class": "session_helpers",
+        "pss_kb": 1248,
+        "rss_kb": 3780,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8031,
+        "class": "session_wrapper",
+        "pss_kb": 1323,
+        "rss_kb": 4560,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8039,
+        "class": "Hyprland (Aquamarine in-process)",
+        "pss_kb": 89774,
+        "rss_kb": 120444,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8048,
+        "class": "Hyprland (Aquamarine in-process)",
+        "pss_kb": 7153,
+        "rss_kb": 15796,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8058,
+        "class": "Xwayland",
+        "pss_kb": 10520,
+        "rss_kb": 16832,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8059,
+        "class": "session_helpers",
+        "pss_kb": 527,
+        "rss_kb": 2320,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8060,
+        "class": "clipboard_bridge",
+        "pss_kb": 568,
+        "rss_kb": 2360,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8063,
+        "class": "kitty",
+        "pss_kb": 52277,
+        "rss_kb": 62936,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8064,
+        "class": "clipboard_bridge",
+        "pss_kb": 1586,
+        "rss_kb": 4172,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8074,
+        "class": "clipboard_bridge",
+        "pss_kb": 544,
+        "rss_kb": 2344,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8129,
+        "class": "kitty",
+        "pss_kb": 17660,
+        "rss_kb": 19060,
+        "comm": "ld-linux-aarch6"
+      },
+      {
+        "pid": 8142,
+        "class": "session_helpers",
+        "pss_kb": 2215,
+        "rss_kb": 4960,
+        "comm": "ld-linux-aarch6"
+      }
+    ]
+  },
+  "memory_start": {
+    "host_app": {
+      "pss_kb": 75597,
+      "rss_kb": 218632,
+      "count": 1
+    },
+    "session_wrapper": {
+      "pss_kb": 1861,
+      "rss_kb": 7028,
+      "count": 2
+    },
+    "session_helpers": {
+      "pss_kb": 3993,
+      "rss_kb": 11060,
+      "count": 3
+    },
+    "Hyprland (Aquamarine in-process)": {
+      "pss_kb": 97143,
+      "rss_kb": 136472,
+      "count": 2
+    },
+    "Xwayland": {
+      "pss_kb": 10523,
+      "rss_kb": 16840,
+      "count": 1
+    },
+    "clipboard_bridge": {
+      "pss_kb": 2698,
+      "rss_kb": 8876,
+      "count": 3
+    },
+    "kitty": {
+      "pss_kb": 69950,
+      "rss_kb": 82024,
+      "count": 2
+    }
+  },
+  "memory_end": {
+    "host_app": {
+      "pss_kb": 71574,
+      "rss_kb": 214548,
+      "count": 1
+    },
+    "session_wrapper": {
+      "pss_kb": 1855,
+      "rss_kb": 7004,
+      "count": 2
+    },
+    "session_helpers": {
+      "pss_kb": 3974,
+      "rss_kb": 11024,
+      "count": 4
+    },
+    "Hyprland (Aquamarine in-process)": {
+      "pss_kb": 96534,
+      "rss_kb": 135708,
+      "count": 2
+    },
+    "Xwayland": {
+      "pss_kb": 10283,
+      "rss_kb": 16540,
+      "count": 1
+    },
+    "clipboard_bridge": {
+      "pss_kb": 2682,
+      "rss_kb": 8840,
+      "count": 3
+    },
+    "kitty": {
+      "pss_kb": 69067,
+      "rss_kb": 81040,
+      "count": 2
+    }
+  },
+  "battery_start": 70,
+  "battery_end": 69,
+  "charge_counter_start_uah": null,
+  "charge_counter_end_uah": 8222040,
+  "battery_temp_start_c": 30.0,
+  "battery_temp_end_c": 28.0,
+  "battery_temp_max_c": 30.0,
+  "skin_start_c": 32.401,
+  "skin_end_c": 30.578,
+  "skin_max_c": 32.401,
+  "cpu_max_end_c": 34.8,
+  "cpu_max_max_c": 41.6,
+  "thermal_status_max": 0,
+  "pss_kb_start": 186168,
+  "pss_kb_end": 184395,
+  "app_alive_all": true,
+  "final_ready_marker": true,
+  "duration_note": "912.2 s from session-ready marker (~902 s idle loop after 10 s settle/startup)"
+}

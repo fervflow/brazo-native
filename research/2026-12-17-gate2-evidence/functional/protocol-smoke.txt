@@ -1,0 +1,17 @@
+/tmp/opencode/brazo-g2-cmd.zEWKM1: 1 file pushed, 0 skipped. 2.8 MB/s (127 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+GLOBAL wl_compositor version=6 name=1
+GLOBAL wl_shm version=1 name=2
+GLOBAL wl_seat version=9 name=3
+GLOBAL xdg_wm_base version=6 name=4
+GLOBAL wl_output version=4 name=5
+CONFIGURED 2560x1128
+FRAMES done=5 released=5
+SMOKE_OK
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "ubuntu_image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+  "snapshot": "20261217T000000Z",
+  "components": {
+    "hyprland": {
+      "version": "0.57.2",
+      "upstream_sha": "11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947",
+      "url": "https://codeload.github.com/hyprwm/Hyprland/tar.gz/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947",
+      "sha256": "645d6def782975b8d99c3400e3b72576e084dcc33d0458a4a17f3fe536340d9e",
+      "patch": "patches/hyprland.patch",
+      "patch_sha256": "b3502111b76b6713ef3e4daa60f7fcf56a5aeb9c6f20711c94228adab68d2ec8",
+      "patched_sha": "7cbca81a6eb5f81c0867d29ed59886b50e82b584",
+      "license": "BSD-3-Clause",
+      "source_url": "https://github.com/hyprwm/Hyprland"
+    },
+    "aquamarine": {
+      "version": "0.16.0",
+      "url": "https://codeload.github.com/hyprwm/aquamarine/tar.gz/refs/tags/v0.16.0",
+      "sha256": "42339c3096c9de6582c0d71bc86b7e63334a3faf6a2b917d385ad093caf66c3c",
+      "patch": "patches/aquamarine.patch",
+      "patch_sha256": "c08f789ce8990607c36a95d00cd2d693dd9bbb8fa1a1ce75ebe00d8a5d55bf6d",
+      "license": "BSD-3-Clause",
+      "source_url": "https://github.com/hyprwm/aquamarine"
+    },
+    "hyprutils": {
+      "version": "0.14.4",
+      "url": "https://codeload.github.com/hyprwm/hyprutils/tar.gz/refs/tags/v0.14.4",
+      "sha256": "f8097938eee51ef82db73ff884f5b0780c251ef1a3c3ea28da0c19d2408013db",
+      "license": "BSD-3-Clause"
+    },
+    "hyprgraphics": {
+      "version": "0.7.0",
+      "url": "https://codeload.github.com/hyprwm/hyprgraphics/tar.gz/refs/tags/v0.7.0",
+      "sha256": "fea19225b0bf46912e8a78f3ab35aa1680f5517c6c207b997ac4b4f088de1a02",
+      "license": "BSD-3-Clause"
+    },
+    "hyprcursor": {
+      "version": "0.1.14",
+      "url": "https://codeload.github.com/hyprwm/hyprcursor/tar.gz/refs/tags/v0.1.14",
+      "sha256": "f835995a1225ab169723d5e4e7510e31231dbb3048c4da6de6f6a51794e4cb38",
+      "license": "BSD-3-Clause"
+    },
+    "hyprwayland-scanner": {
+      "version": "0.4.6",
+      "url": "https://codeload.github.com/hyprwm/hyprwayland-scanner/tar.gz/refs/tags/v0.4.6",
+      "sha256": "05f55fd1a20d8ca81b5030980fdb7c87147749230145bdb3745af2741d617f5c",
+      "license": "BSD-3-Clause"
+    },
+    "hyprwire": {
+      "version": "0.3.1",
+      "url": "https://codeload.github.com/hyprwm/hyprwire/tar.gz/refs/tags/v0.3.1",
+      "sha256": "92a673d40ae6a7d66fbcd0a34ec071e026e17eaeeb0040c3375e4b2a80dba737",
+      "license": "BSD-3-Clause"
+    },
+    "hyprland-protocols": {
+      "version": "0.8.0",
+      "url": "https://codeload.github.com/hyprwm/hyprland-protocols/tar.gz/refs/tags/v0.8.0",
+      "sha256": "e41ab206d89259fdf2059fdc523c39133e23ed9efa8b0ef0de9aeed61be96e72",
+      "license": "BSD-3-Clause"
+    },
+    "glaze": {
+      "version": "9.1.0",
+      "url": "https://codeload.github.com/stephenberry/glaze/tar.gz/refs/tags/v9.1.0",
+      "sha256": "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4",
+      "license": "MIT"
+    },
+    "wayland-protocols": {
+      "version": "1.50",
+      "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/1.50/wayland-protocols-1.50.tar.gz",
+      "sha256": "6f618077d14f6cd13be53133bc0cfb50107cfff2b98b25c06510300ce3a410da",
+      "license": "MIT"
+    },
+    "udis86": {
+      "commit": "5336633af70f3917760a6d441ff02d93477b0c86",
+      "url": "https://codeload.github.com/canihavesomecoffee/udis86/tar.gz/5336633af70f3917760a6d441ff02d93477b0c86",
+      "sha256": "2f459fafa19535ef1be417bf7614e4f92475e5787d7ba76df20287cc29d1b5a9"
+    },
+    "tracy": {
+      "commit": "05cceee0df3b8d7c6fa87e9638af311dbabc63cb",
+      "url": "https://codeload.github.com/wolfpld/tracy/tar.gz/05cceee0df3b8d7c6fa87e9638af311dbabc63cb",
+      "sha256": "9447edfc59838348e94f7057999b65612d6a9073020efa5a9bea75200377ee1d"
+    },
+    "mesa-android": {
+      "version": "27.0.0-devel",
+      "commit": "02f1b6a44612f40ef40329476edf5e35b344e5ee",
+      "branch": "dev/adreno-main",
+      "url": "https://codeload.github.com/lfdevs/mesa-for-android-container/tar.gz/02f1b6a44612f40ef40329476edf5e35b344e5ee",
+      "sha256": "e1860daf3c9521eafbeedef3c0b3d2737ff32f4693089bc07c0587f883189cfc",
+      "license": "MIT"
+    }
+  }
+}

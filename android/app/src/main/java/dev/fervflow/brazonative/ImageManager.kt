@@ -2,11 +2,17 @@
 package dev.fervflow.brazonative
 
 import android.content.Context
+import android.system.Os
 import android.util.Base64
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.PublicKey
@@ -22,7 +28,7 @@ class ImageManager(private val context: Context) {
 
     companion object {
         const val TAG = "BrazoImage"
-        const val APP_VERSION = "0.2.0-gate1"
+        const val APP_VERSION = "0.3.0-gate2"
         const val RUNTIME_ABI = 1
         const val HOOK_ABI = 1
         const val DEFAULT_IMAGE_ID = "gate1-20261217"
@@ -31,10 +37,12 @@ class ImageManager(private val context: Context) {
         const val SIGNATURE_NAME = "manifest.json.sig"
         const val ROOTFS_NAME = "rootfs"
 
-        const val IMPORT_MANIFEST = "gate1-manifest.json"
-        const val IMPORT_SIGNATURE = "gate1-manifest.json.sig"
-        const val IMPORT_ARCHIVE = "gate1-rootfs.tar.gz"
         const val PUBKEY_ASSET = "brazo-manifest-pub.pem"
+        // Accepted import file names in the app-specific external files dir,
+        // newest naming first, with Gate 1 names kept for compatibility.
+        val IMPORT_MANIFESTS = listOf("brazo-manifest.json", "gate2-manifest.json", "gate1-manifest.json")
+        val IMPORT_SIGNATURES = listOf("brazo-manifest.json.sig", "gate2-manifest.json.sig", "gate1-manifest.json.sig")
+        val IMPORT_ARCHIVES = listOf("brazo-rootfs.tar.gz", "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
     }
 
     data class LoaderTarget(
@@ -180,13 +188,16 @@ class ImageManager(private val context: Context) {
 
     fun importFromExternal(force: Boolean = true, log: (String) -> Unit = {}): ImportResult {
         val ext = externalDir().apply { mkdirs() }
-        val srcManifest = File(ext, IMPORT_MANIFEST)
-        val srcSig = File(ext, IMPORT_SIGNATURE)
-        val srcArchive = File(ext, IMPORT_ARCHIVE)
-        val missing = listOf(srcManifest, srcSig, srcArchive).filter { !it.isFile }
-        if (missing.isNotEmpty()) {
+        val srcManifest = IMPORT_MANIFESTS.map { File(ext, it) }.firstOrNull { it.isFile }
+        val srcSig = IMPORT_SIGNATURES.map { File(ext, it) }.firstOrNull { it.isFile }
+        val srcArchive = IMPORT_ARCHIVES.map { File(ext, it) }.firstOrNull { it.isFile }
+        if (srcManifest == null || srcSig == null || srcArchive == null) {
+            val missing = ArrayList<String>()
+            if (srcManifest == null) missing.add(IMPORT_MANIFESTS.joinToString(" | "))
+            if (srcSig == null) missing.add(IMPORT_SIGNATURES.joinToString(" | "))
+            if (srcArchive == null) missing.add(IMPORT_ARCHIVES.joinToString(" | "))
             return ImportResult(false, null,
-                "missing import file(s) in ${ext.absolutePath}: ${missing.joinToString(", ") { it.name }}", "")
+                "missing import file(s) in ${ext.absolutePath}: ${missing.joinToString(", ")}", "")
         }
 
         val mbytes = srcManifest.readBytes()
@@ -253,6 +264,16 @@ class ImageManager(private val context: Context) {
             return ImportResult(false, m.imageId,
                 "tar extraction failed (exit $tarCode): ${tarOut.toString().takeLast(500)}", "")
         }
+        // Toybox tar run as the app UID applies the app's umask (077) to every
+        // extracted file. Restore standard permissions so binaries/libraries are
+        // readable/executable by the guest tooling (e.g. Hyprland requires
+        // others-exec on Xwayland) while keeping the exec/non-exec distinction.
+        try {
+            normalizeExtractedPermissions(staging)
+        } catch (e: Exception) {
+            staging.deleteRecursively()
+            return ImportResult(false, m.imageId, "permission normalisation failed: ${e.message}", "")
+        }
 
         val tmpMf = File(dir, "$MANIFEST_NAME.tmp")
         val tmpSig = File(dir, "$SIGNATURE_NAME.tmp")
@@ -293,6 +314,25 @@ class ImageManager(private val context: Context) {
         activeImageFile().writeText(m.imageId)
         Log.i(TAG, "imported and verified image ${m.imageId}")
         return ImportResult(true, m.imageId, null, "imported and verified image ${m.imageId} (${archiveSize} bytes)")
+    }
+
+    private fun normalizeExtractedPermissions(root: File) {
+        val dirMode = "755".toInt(8)
+        val execMode = "755".toInt(8)
+        val fileMode = "644".toInt(8)
+        Files.walkFileTree(root.toPath(), object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+                Os.chmod(dir.toString(), dirMode)
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                if (attrs.isSymbolicLink || !attrs.isRegularFile) return FileVisitResult.CONTINUE
+                val mode = if (Files.isExecutable(file)) execMode else fileMode
+                Os.chmod(file.toString(), mode)
+                return FileVisitResult.CONTINUE
+            }
+        })
     }
 
     fun buildGuestEnv(imageId: String): Map<String, String> {

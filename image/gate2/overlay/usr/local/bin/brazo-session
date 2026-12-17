@@ -1,0 +1,50 @@
+#!/bin/bash
+# Brazo Native Gate 2 guest session.
+# Runs inside the native Ubuntu 26.04 userland as the app UID (fake uid 1000);
+# connects to the app-hosted Wayland server through WAYLAND_DISPLAY=wayland-0.
+set -u
+
+: "${XDG_RUNTIME_DIR:?brazo-session: XDG_RUNTIME_DIR must be set by the app}"
+: "${WAYLAND_DISPLAY:=wayland-0}"
+: "${HOME:=/tmp/brazo-home}"
+export WAYLAND_DISPLAY HOME XDG_RUNTIME_DIR
+mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config" "$HOME/.cache" "$HOME/.local/state" \
+    "$HOME/.local/share" "$XDG_RUNTIME_DIR/clipboard"
+rm -f "$XDG_RUNTIME_DIR/wvkbd.hidden" 2>/dev/null || true
+printf '%s\n' "$$" > "$XDG_RUNTIME_DIR/brazo-session.pid"
+date +%s%3N > "$XDG_RUNTIME_DIR/session-launched" 2>/dev/null || true
+
+# Drop stale compositor/Xwayland runtime state left by an abruptly killed
+# previous run so Hyprland always gets wayland-1 and Xwayland display :0.
+rm -rf "$XDG_RUNTIME_DIR/hypr" 2>/dev/null || true
+rm -f "$XDG_RUNTIME_DIR"/wayland-[1-9]* 2>/dev/null || true
+rm -f /tmp/.X*-lock 2>/dev/null || true
+rm -f /tmp/.X11-unix/X* 2>/dev/null || true
+
+if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/brazo-env.sh" ]; then
+    # shellcheck source=/dev/null
+    . "${BRAZO_ROOT}/etc/brazo/brazo-env.sh"
+else
+    # shellcheck source=/dev/null
+    . /etc/brazo/brazo-env.sh
+fi
+
+if [ -e "$HOME/.brazo-trace" ] || [ "${BRAZO_TRACE:-0}" = 1 ]; then
+    export HYPRLAND_TRACE=1
+    export AQ_TRACE=1
+fi
+
+SESSION_LOG="$HOME/brazo-session.log"
+{
+    echo "=== brazo-session $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+    echo "uid=$(id -u 2>/dev/null || echo ?) HOME=$HOME XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
+    echo "BRAZO_ROOT=${BRAZO_ROOT:-} LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}"
+} > "$SESSION_LOG" 2>&1
+
+HYPR_CONFIG="/etc/brazo/hypr/hyprland.lua"
+if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua" ]; then
+    HYPR_CONFIG="${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua"
+fi
+# Run the session under a session D-Bus; there is no systemd in the guest.
+# start-hyprland wraps Hyprland with a watchdog as the upstream launcher does.
+exec dbus-run-session -- /usr/bin/start-hyprland --path /usr/bin/Hyprland -- --config "$HYPR_CONFIG"

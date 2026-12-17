@@ -1,0 +1,126 @@
+{
+  "runs": 2,
+  "swipes_per_run": 6,
+  "fps_during_scroll": {
+    "n": 2,
+    "min": 21.94,
+    "median": 22.32,
+    "mean": 22.32,
+    "max": 22.7,
+    "spread_pct": 3.4,
+    "values": [
+      21.94,
+      22.7
+    ]
+  },
+  "scroll_response_ms": {
+    "n": 12,
+    "min": 45.6,
+    "median": 69.15,
+    "mean": 82.38,
+    "max": 183.6,
+    "spread_pct": 199.6,
+    "values": [
+      45.6,
+      46.0,
+      51.6,
+      59.8,
+      63.3,
+      68.1,
+      70.2,
+      73.6,
+      77.7,
+      94.7,
+      154.4,
+      183.6
+    ]
+  },
+  "gap_p95_ms_max_over_runs": 84.9,
+  "gap_max_ms_max_over_runs": 102.8,
+  "gaps_gt_33_3ms_total": 113,
+  "gaps_gt_16_7ms_total": 124,
+  "per_run": [
+    {
+      "run": 1,
+      "video_frames": 82,
+      "content_change_frames": 70,
+      "static_noise_pixels": 0,
+      "change_threshold": 20,
+      "ocr": {
+        "ocr_samples": 11,
+        "ocr_anchor_count": 11,
+        "offset_ms_median": 1797544330177.56,
+        "residual_spread_ms": 0.78,
+        "ocr_text_samples": {
+          "0": "| Android screenrecord v1 4",
+          "7": "1.7:52:12:258 f=7,(0)",
+          "14": "1.7:52:12.407.\u00a3=15,(1)",
+          "21": "17:52:12:683.f=22,(1)",
+          "28": "17:52:13:376.\u00a3=29,(1)"
+        }
+      },
+      "active_window_ms": [
+        1797544332015,
+        1797544337279
+      ],
+      "active_change_frames": 67,
+      "active_span_s": 4.782,
+      "fps_during_scroll": 21.94,
+      "fps_per_swipe": [
+        26.19,
+        23.19,
+        21.13,
+        22.39,
+        21.49,
+        21.09
+      ],
+      "gap_ms_min": 24.4,
+      "gap_ms_median": 41.1,
+      "gap_ms_p95": 84.9,
+      "gap_ms_max": 101.5,
+      "gaps_gt_16_7ms": 61,
+      "gaps_gt_33_3ms": 56
+    },
+    {
+      "run": 2,
+      "video_frames": 86,
+      "content_change_frames": 72,
+      "static_noise_pixels": 0,
+      "change_threshold": 20,
+      "ocr": {
+        "ocr_samples": 11,
+        "ocr_anchor_count": 11,
+        "offset_ms_median": 1797544366489.62,
+        "residual_spread_ms": 0.87,
+        "ocr_text_samples": {
+          "0": "| Android screenrecord v1 4",
+          "7": "17:52:48.601.\u00a7=7,(0)",
+          "14": "17:52:48.751.\u00a3=16,(2)",
+          "21": "17:52:49.019.\u00a7=23,(2)",
+          "28": "17:52:49.671.\u00a3=30,(2)"
+        }
+      },
+      "active_window_ms": [
+        1797544368391,
+        1797544373729
+      ],
+      "active_change_frames": 69,
+      "active_span_s": 4.85,
+      "fps_during_scroll": 22.7,
+      "fps_per_swipe": [
+        26.69,
+        25.27,
+        21.45,
+        22.29,
+        23.11,
+        20.71
+      ],
+      "gap_ms_min": 24.6,
+      "gap_ms_median": 41.1,
+      "gap_ms_p95": 60.3,
+      "gap_ms_max": 102.8,
+      "gaps_gt_16_7ms": 63,
+      "gaps_gt_33_3ms": 57
+    }
+  ]
+}

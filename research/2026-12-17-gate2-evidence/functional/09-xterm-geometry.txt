@@ -1,0 +1,3 @@
+xterm_geom_before=1283 5 1272 1398
+xterm_geom_portrait=803 5 792 2358
+xterm_geom_restored=1283 5 1272 1398

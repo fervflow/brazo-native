@@ -1,11 +1,16 @@
 # Brazo Native
 
-**Status:** WP0 complete and **Gate 1 (native userland spike) complete** on
-2026-12-17: Cortex-derived hook + `libdexec.so`, pinned Ubuntu 26.04 arm64
-image, 57/57 correctness matrix on the Redmi, loader-guard fail-closed tests,
-and A/B benchmarks ≥2× faster than Brazo proot on every path/launch metric.
-Gate 2 (app-hosted Wayland + composed Hyprland) has **not** started — awaiting
-owner review. See [`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md).
+**Status:** WP0, **Gate 1 (native userland spike)** and **Gate 2 (app-hosted
+Wayland display + nested Hyprland)** are implemented and verified on the Redmi
+as of 2026-12-17. Gate 2 includes the app-hosted Wayland server, Hyprland
+0.57.2 + Android-patched Aquamarine 0.16.0 SHM presentation, XWayland, Kitty,
+fuzzel, wvkbd, touch/modifier/clipboard input, rotation and background/resume,
+Vulkan 1.3 Wayland via Turnip/KGSL, 10/10 cold starts, 10/10 warm restarts,
+15-minute idle measurements and a 30-minute active soak. Awaiting owner review
+before Gate 3 (daily-driver stack: Zed, Firefox, Luciole, audio, portals,
+image install/update/rollback). See
+[`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md) and
+[`research/2026-12-17-gate2-report.md`](research/2026-12-17-gate2-report.md).
 **Parent brief:** [`../brazo-native-plan.md`](../brazo-native-plan.md)
 **Reference device:** Redmi Pad 2 Pro — Snapdragon 7s Gen 4, Adreno 810, 8 GB
 RAM, Android 16, kernel 6.1.157, 4K pages, unrooted.
@@ -74,6 +79,18 @@ tools/device-import-gate1-image.sh
 tools/device-gate1-matrix.sh    # run 57-check matrix on the tablet
 tests/bench/run-gate1-ab.sh     # interleaved A/B benchmark vs Brazo proot
 tests/host/test_loader_guard.sh # build-time guard refusal/reproducibility test
+
+# Gate 2 app-hosted Wayland + Hyprland/Aquamarine/Mesa
+tools/build-display.sh          # libbrazo-display.so (16 KB-aligned, NDK)
+image/gate2/build-image.sh      # gate2-rootfs.tar.gz + signed manifest
+tools/device-import-gate2-image.sh
+tools/device-gate2-functional.sh
+python3 tools/device-gate2-measure.py coldstart --runs 10
+python3 tools/device-gate2-measure.py warmstart --runs 10
+python3 tools/device-gate2-measure.py idle --minutes 15 --cpu-window 60
+python3 tools/device-gate2-measure.py latency --runs 2 --keys 24
+python3 tools/device-gate2-measure.py scroll --runs 2 --swipes 6
+python3 tools/device-gate2-measure.py soak --minutes 30
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -84,20 +101,22 @@ tests/host/test_loader_guard.sh # build-time guard refusal/reproducibility test
 `opencode.json` optionally configures the project-local Context7 MCP for
 up-to-date library docs.
 
-## Repository layout (WP0–WP1)
+## Repository layout (WP0–WP2)
 
 ```
-android/        Kotlin Android app (image import/verify, command runner, UI)
+android/        Kotlin Android app (image import/verify, display bridge JNI,
+                session service, UI, clipboard/OSK/touch controls)
 native/hook/    Cortex-derived hook (libbrazo-hook.so), gosys blob builder
 native/exec/    libdexec.so freestanding launcher (feeds nativeLibraryDir)
-image/          Dockerfile, image build, loader-guard patch/allowlist, rootfs
-patches/        Placeholder for pinned upstream patches (Gate 2+)
-tools/          Toolchain env, build/install/device helpers, host checks
+native/display/ App-hosted Wayland server (brazo_display.c) + smoke client
+image/          Gate 1 rootfs image build, loader guard; image/gate2/ pins,
+                Dockerfile, graphics cross-build, overlay, patches, manifest
+tools/          Toolchain env, build/install/device helpers, Gate 1/2 harnesses
 tests/guest/    Matrix script, static C/Go/Rust + helper programs
 tests/bench/    Interleaved A/B benchmark harness + analysis
 tests/host/     Host tests (toolchain, loader guard, no-filter container)
-third_party/    Cortex Apache-2.0 notice/licence + source pin
-research/       Dated reports and Gate 1 evidence
+third_party/    Cortex Apache-2.0 and Omnihome-graphics notices/pins
+research/       Dated reports and Gate 1 / Gate 2 evidence
 ```
 
 ## Research documents
@@ -115,6 +134,10 @@ research/       Dated reports and Gate 1 evidence
 - [`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md)
   — Gate 1 report: native runtime, image/manifest, 57/57 correctness matrix,
   loader guard fail-closed, A/B benchmark results and evidence.
+- [`research/2026-12-17-gate2-report.md`](research/2026-12-17-gate2-report.md)
+  — Gate 2 report: app-hosted Wayland server, Hyprland 0.57.2 + Aquamarine
+  0.16.0, XWayland/Kitty/fuzzel/wvkbd/Vulkan, functional evidence, startup,
+  idle, key-latency, scroll and 30-minute soak measurements.
 
 ## Ground rules for this workspace
 

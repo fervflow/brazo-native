@@ -1,0 +1,194 @@
+{
+  "window_s": 59.545,
+  "system_busy_pct": 6.52,
+  "class_cpu": {
+    "Hyprland (Aquamarine in-process)": {
+      "cpu_pct_one_core": 0.97,
+      "pss_kb": 96927,
+      "rss_kb": 136240,
+      "processes": 2
+    },
+    "Xwayland": {
+      "cpu_pct_one_core": 0.0,
+      "pss_kb": 10520,
+      "rss_kb": 16832,
+      "processes": 1
+    },
+    "clipboard_bridge": {
+      "cpu_pct_one_core": 0.81,
+      "pss_kb": 2698,
+      "rss_kb": 8876,
+      "processes": 3
+    },
+    "host_app": {
+      "cpu_pct_one_core": 0.76,
+      "pss_kb": 72557,
+      "rss_kb": 216000,
+      "processes": 1
+    },
+    "kitty": {
+      "cpu_pct_one_core": 0.03,
+      "pss_kb": 69937,
+      "rss_kb": 81996,
+      "processes": 2
+    },
+    "session_helpers": {
+      "cpu_pct_one_core": 0.0,
+      "pss_kb": 3990,
+      "rss_kb": 11060,
+      "processes": 3
+    },
+    "session_wrapper": {
+      "cpu_pct_one_core": 0.0,
+      "pss_kb": 1870,
+      "rss_kb": 7028,
+      "processes": 2
+    }
+  },
+  "total_session_cpu_pct_one_core": 1.81,
+  "host_app_cpu_pct_one_core": 0.76,
+  "process_snapshot": {
+    "Hyprland (Aquamarine in-process)": {
+      "count": 2,
+      "pss_kb": 96927,
+      "rss_kb": 136240,
+      "ticks": 184
+    },
+    "Xwayland": {
+      "count": 1,
+      "pss_kb": 10520,
+      "rss_kb": 16832,
+      "ticks": 4
+    },
+    "clipboard_bridge": {
+      "count": 3,
+      "pss_kb": 2698,
+      "rss_kb": 8876,
+      "ticks": 58
+    },
+    "host_app": {
+      "count": 1,
+      "pss_kb": 72557,
+      "rss_kb": 216000,
+      "ticks": 289
+    },
+    "kitty": {
+      "count": 2,
+      "pss_kb": 69937,
+      "rss_kb": 81996,
+      "ticks": 46
+    },
+    "session_helpers": {
+      "count": 3,
+      "pss_kb": 3990,
+      "rss_kb": 11060,
+      "ticks": 3
+    },
+    "session_wrapper": {
+      "count": 2,
+      "pss_kb": 1870,
+      "rss_kb": 7028,
+      "ticks": 2
+    }
+  },
+  "processes": [
+    {
+      "pid": 7941,
+      "class": "host_app",
+      "pss_kb": 72557,
+      "rss_kb": 216000,
+      "comm": "low.brazonative"
+    },
+    {
+      "pid": 8006,
+      "class": "session_wrapper",
+      "pss_kb": 547,
+      "rss_kb": 2468,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8028,
+      "class": "session_helpers",
+      "pss_kb": 1248,
+      "rss_kb": 3780,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8031,
+      "class": "session_wrapper",
+      "pss_kb": 1323,
+      "rss_kb": 4560,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8039,
+      "class": "Hyprland (Aquamarine in-process)",
+      "pss_kb": 89774,
+      "rss_kb": 120444,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8048,
+      "class": "Hyprland (Aquamarine in-process)",
+      "pss_kb": 7153,
+      "rss_kb": 15796,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8058,
+      "class": "Xwayland",
+      "pss_kb": 10520,
+      "rss_kb": 16832,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8059,
+      "class": "session_helpers",
+      "pss_kb": 527,
+      "rss_kb": 2320,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8060,
+      "class": "clipboard_bridge",
+      "pss_kb": 568,
+      "rss_kb": 2360,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8063,
+      "class": "kitty",
+      "pss_kb": 52277,
+      "rss_kb": 62936,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8064,
+      "class": "clipboard_bridge",
+      "pss_kb": 1586,
+      "rss_kb": 4172,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8074,
+      "class": "clipboard_bridge",
+      "pss_kb": 544,
+      "rss_kb": 2344,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8129,
+      "class": "kitty",
+      "pss_kb": 17660,
+      "rss_kb": 19060,
+      "comm": "ld-linux-aarch6"
+    },
+    {
+      "pid": 8142,
+      "class": "session_helpers",
+      "pss_kb": 2215,
+      "rss_kb": 4960,
+      "comm": "ld-linux-aarch6"
+    }
+  ]
+}

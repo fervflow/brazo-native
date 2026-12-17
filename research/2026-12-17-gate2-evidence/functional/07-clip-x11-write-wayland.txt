@@ -1,0 +1,10 @@
+/tmp/opencode/brazo-g2-cmd.Bfa71G: 1 file pushed, 0 skipped. 8.9 MB/s (339 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+wl_after_x11=G2_X11_BACK
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

@@ -1,0 +1,7 @@
+--------- beginning of main
+         1797544524.308  9128  9255 I BrazoDisplay: Wayland server listening at /data/user/0/dev.fervflow.brazonative/files/run/wayland-0 (output 2560x1600 @ 120Hz)
+         1797544524.411  9128  9128 I BrazoDisplay: attached SurfaceView surface 2560x1408
+         1797544526.184  9128  9255 I BrazoDisplay: toplevel title: wayland-smoke
+         1797544526.184  9128  9255 I BrazoDisplay: toplevel app_id: dev.fervflow.brazonato.smoke
+         1797544526.198  9128  9255 I BrazoDisplay: main surface mapped, output 2560x1128
+         1797544526.214  9128  9255 I BrazoDisplay: presented frame 1 (2560x1128 buffer 2560x1128 -> window 2560x1128 stride 2816)
