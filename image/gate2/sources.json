@@ -47,6 +47,12 @@
       "sha256": "05f55fd1a20d8ca81b5030980fdb7c87147749230145bdb3745af2741d617f5c",
       "license": "BSD-3-Clause"
     },
+    "hyprwire": {
+      "version": "0.3.1",
+      "url": "https://codeload.github.com/hyprwm/hyprwire/tar.gz/refs/tags/v0.3.1",
+      "sha256": "92a673d40ae6a7d66fbcd0a34ec071e026e17eaeeb0040c3375e4b2a80dba737",
+      "license": "BSD-3-Clause"
+    },
     "hyprland-protocols": {
       "version": "0.8.0",
       "url": "https://codeload.github.com/hyprwm/hyprland-protocols/tar.gz/refs/tags/v0.8.0",
