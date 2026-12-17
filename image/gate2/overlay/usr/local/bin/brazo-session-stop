@@ -19,7 +19,7 @@ fi
 
 PATTERNS=()
 for rel in usr/bin/start-hyprland usr/bin/Hyprland usr/bin/Xwayland usr/bin/kitty usr/bin/fuzzel \
-           usr/bin/wvkbd-mobintl usr/bin/xterm usr/bin/wl-paste usr/bin/wl-copy \
+           usr/bin/wvkbd-mobintl usr/bin/xterm usr/bin/vkcube usr/bin/wl-paste usr/bin/wl-copy \
            usr/local/bin/brazo-clipboard-bridge; do
     if [ -n "$ROOT" ]; then
         PATTERNS+=("$ROOT/$rel")
@@ -45,6 +45,7 @@ for pat in "${PATTERNS[@]}"; do
     pkill -KILL -f -- "$pat" 2>/dev/null || true
 done
 rm -f "$RT/brazo-session.pid" 2>/dev/null || true
+rm -f "$RT/session-ready" "$RT/session-launched" "$RT/wvkbd.hidden" 2>/dev/null || true
 rm -rf "$RT/hypr" 2>/dev/null || true
 rm -f "$RT"/wayland-1 "$RT"/wayland-1.lock 2>/dev/null || true
 rm -f /tmp/.X*-lock 2>/dev/null || true

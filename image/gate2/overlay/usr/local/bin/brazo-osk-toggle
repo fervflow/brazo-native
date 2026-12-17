@@ -1,6 +1,6 @@
 #!/bin/bash
 # Toggle the guest wvkbd on-screen keyboard: launch it on first use through
-# Hyprland, then use wvkbd's SIGRTMIN toggle (fallback SIGUSR1/2).
+# Hyprland, then use wvkbd's SIGUSR1 (hide) / SIGUSR2 (show) controls.
 set -u
 RT="${XDG_RUNTIME_DIR:-}"
 if [ -z "$RT" ] && [ -n "${BRAZO_ROOT:-}" ]; then
@@ -11,15 +11,26 @@ export XDG_RUNTIME_DIR="$RT"
 pid=""
 for p in /proc/[0-9]*; do
     [ -r "$p/cmdline" ] || continue
-    if tr '\0' '\n' < "$p/cmdline" 2>/dev/null | grep -qxE 'wvkbd-mobintl|/usr/bin/wvkbd-mobintl'; then
+    # Match the full executable path token so the transient `sh -c
+    # wvkbd-mobintl` wrapper Hyprland spawns is never selected.
+    if tr '\0' '\n' < "$p/cmdline" 2>/dev/null | grep -qE '(^|.*/)usr/bin/wvkbd-mobintl$'; then
         pid="${p#/proc/}"
         break
     fi
 done
+marker="$RT/wvkbd.hidden"
 if [ -n "$pid" ]; then
-    kill -RTMIN "$pid" 2>/dev/null || kill -USR1 "$pid" 2>/dev/null
-    exit $?
+    # Keep our own state marker so each Android OSK tap is deterministic.
+    if [ -f "$marker" ]; then
+        kill -USR2 "$pid" 2>/dev/null || exit $?
+        rm -f "$marker"
+    else
+        kill -USR1 "$pid" 2>/dev/null || exit $?
+        : > "$marker"
+    fi
+    exit 0
 fi
+rm -f "$marker"
 sig="$(ls -t "$RT/hypr" 2>/dev/null | head -1)"
 [ -z "$sig" ] && exit 1
 export HYPRLAND_INSTANCE_SIGNATURE="$sig"

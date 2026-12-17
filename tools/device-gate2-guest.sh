@@ -20,13 +20,13 @@ adb shell mkdir -p "$EXT"
 adb push "$TMP" "$EXT/g2-cmd.sh" >/dev/null
 adb shell rm -f "$EXT/$OUT"
 adb shell "am start -n dev.fervflow.brazonative/.MainActivity --es script_file g2-cmd.sh --es result $OUT --el timeout_ms $TIMEOUT" >/dev/null
-WAIT=$(( TIMEOUT / 1000 + 10 ))
+WAIT=$(( (TIMEOUT / 1000 + 10) * 5 ))
 for _ in $(seq 1 "$WAIT"); do
     if adb shell test -f "$EXT/$OUT"; then
         adb shell cat "$EXT/$OUT"
         exit 0
     fi
-    sleep 1
+    sleep 0.2
 done
 echo "error: guest command timed out waiting for $OUT" >&2
 exit 1

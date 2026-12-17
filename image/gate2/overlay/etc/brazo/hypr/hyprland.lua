@@ -84,4 +84,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("kitty")
     hl.exec_cmd("/usr/local/bin/brazo-clipboard-bridge")
     hl.exec_cmd("sh -c 'if [ -n \"$BRAZO_AUTOSTART\" ]; then eval \"$BRAZO_AUTOSTART\"; fi'")
+    -- Readiness marker for cold-start measurement: Kitty mapped and bash has
+    -- set the window title to HOME (prompt ready).
+    hl.exec_cmd("sh -c 'for i in $(seq 1 400); do sig=$(ls -t \"$XDG_RUNTIME_DIR/hypr\" 2>/dev/null | head -1); if [ -n \"$sig\" ]; then out=$(HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl clients 2>/dev/null); if echo \"$out\" | grep -q \"class: kitty\" && echo \"$out\" | grep -q \"title: .*files/home\"; then date +%s%3N > \"$XDG_RUNTIME_DIR/session-ready\"; break; fi; fi; sleep 0.05; done'")
 end)

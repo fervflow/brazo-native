@@ -202,7 +202,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         oskButton.setOnClickListener {
             if (sessionRunning) {
                 worker.execute {
-                    GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
+                    val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
+                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr.trim()}")
                 }
             }
         }
@@ -400,6 +401,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun startSession(cmd: String?, logName: String?, resultFile: String?) {
         if (sessionRunning) return
+        gate1Panel.visibility = View.GONE
         val imageId = manager.activeImageId()
         if (imageId == null) {
             setUi("No image installed.", "[session] no image installed")
@@ -414,6 +416,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // Start each session with a clean clipboard bridge state and seed the
         // guest clipboard with Android's current text.
         try {
+            File(runDir(), "session-ready").delete()
+            File(runDir(), "session-launched").delete()
             val cdir = clipboardDir()
             cdir.listFiles()?.forEach { it.delete() }
             lastObservedGuestFile = ""
@@ -672,7 +676,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             if (sessionRunning) {
                 worker.execute {
                     val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
-                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr}")
+                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr.trim()}")
                 }
             }
             return

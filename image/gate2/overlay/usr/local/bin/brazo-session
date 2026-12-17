@@ -10,7 +10,9 @@ set -u
 export WAYLAND_DISPLAY HOME XDG_RUNTIME_DIR
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.config" "$HOME/.cache" "$HOME/.local/state" \
     "$HOME/.local/share" "$XDG_RUNTIME_DIR/clipboard"
+rm -f "$XDG_RUNTIME_DIR/wvkbd.hidden" 2>/dev/null || true
 printf '%s\n' "$$" > "$XDG_RUNTIME_DIR/brazo-session.pid"
+date +%s%3N > "$XDG_RUNTIME_DIR/session-launched" 2>/dev/null || true
 
 # Drop stale compositor/Xwayland runtime state left by an abruptly killed
 # previous run so Hyprland always gets wayland-1 and Xwayland display :0.
