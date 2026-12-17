@@ -18,7 +18,7 @@ WAYLAND_SHA="7800858844751fc7113d7df3678dc6b58b26a056176a65c49a059763045bffd5"
 WP_SHA="6f618077d14f6cd13be53133bc0cfb50107cfff2b98b25c06510300ce3a410da"
 
 mkdir -p "$DOWNLOADS" "$OUT" "$GEN"
-if [[ ! -d "$SYSROOT/usr/include/wayland-client.h" ]]; then
+if [[ ! -f "$SYSROOT/usr/include/wayland-client.h" ]]; then
     echo "error: sysroot wayland headers missing; run image/gate2/prepare-sysroot.sh" >&2
     exit 1
 fi
@@ -41,7 +41,7 @@ rm -rf "$GEN" && mkdir -p "$GEN/xml"
 tar -xzf "$DOWNLOADS/wayland-1.24.0.tar.gz" -C "$GEN/xml" --strip-components=2 \
     wayland-1.24.0/protocol/wayland.xml
 tar -xzf "$DOWNLOADS/wayland-protocols-1.50.tar.gz" -C "$GEN/xml" \
-    --strip-components=4 wayland-protocols-1.50/stable/xdg-shell/xdg-shell.xml
+    --strip-components=3 wayland-protocols-1.50/stable/xdg-shell/xdg-shell.xml
 
 wayland-scanner client-header "$GEN/xml/wayland.xml" "$GEN/wayland-client-protocol.h"
 wayland-scanner private-code "$GEN/xml/wayland.xml" "$GEN/wayland-protocol.c"

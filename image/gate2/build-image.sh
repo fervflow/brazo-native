@@ -57,7 +57,7 @@ for d in hypr hyprland-protocols wayland-sessions xdg-desktop-portal; do
 done
 cp -a "$STAGE/opt/brazo/mesa" "$R/opt/brazo/"
 echo "==> Building Wayland host protocol smoke client"
-"$ROOT/image/gate2/build-smoke-client.sh" >/dev/null
+"$ROOT/image/gate2/build-smoke-client.sh"
 mkdir -p "$R/usr/local/bin"
 cp -f "$OUT/brazo-wayland-smoke" "$R/usr/local/bin/brazo-wayland-smoke"
 chmod 0755 "$R/usr/local/bin/brazo-wayland-smoke"
