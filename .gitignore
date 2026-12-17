@@ -14,6 +14,11 @@ local.properties
 captures/
 .cxx/
 
+# Generated native libraries / dev agent public key (built from source by scripts)
+android/app/src/main/jniLibs/
+android/app/src/main/assets/brazo-manifest-pub.pem
+native/hook/gosys/gosys_blob.h
+
 # IDE files
 .idea/
 *.iml

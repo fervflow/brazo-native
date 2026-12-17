@@ -1,0 +1,24 @@
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+INFO os=PRETTY_NAME="Ubuntu 26.04.1 LTS"
+INFO uname=Linux localhost 6.1.157-android14-11-g78a0a76cd7b7-ab15497637 #1 SMP PREEMPT Tue May 26 16:06:02 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+INFO python=Python 3.14.4
+INFO git=git version 2.53.0
+INFO gcc=gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+INFO bash=GNU bash, version 5.3.9(1)-release (aarch64-unknown-linux-gnu)
+INFO tracer=0
+RESULT name=stat total_ns=75600834 ops=24000 failures=0
+RESULT name=open_read_close total_ns=161175468 ops=24000 failures=0
+RESULT name=launch_true total_ns=443448906 ops=100 failures=0
+RESULT name=launch_sh total_ns=231089479 ops=50 failures=0
+RESULT name=launch_git total_ns=223525677 ops=20 failures=0
+RESULT name=cpu_hash total_ns=42518177 ops=1
+RESULT name=tar total_ns=56434115 ops=1
+RESULT name=find total_ns=35945468 ops=1
+RESULT name=git_status total_ns=49810312 ops=1
+RESULT name=python_walk total_ns=109123281 ops=1
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

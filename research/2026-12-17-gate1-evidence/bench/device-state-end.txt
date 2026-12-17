@@ -1,0 +1,5 @@
+2026-12-17T17:27:46Z
+  status: 2
+  level: 80
+  temperature: 320
+  Capacity level: -1

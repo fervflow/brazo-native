@@ -1,0 +1,13 @@
+.toolchain
+.git
+.gradle
+android
+logs
+out
+build
+**/__pycache__
+*.apk
+research
+decisions
+spikes
+docs

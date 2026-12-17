@@ -12,8 +12,8 @@ android {
         applicationId = "dev.fervflow.brazonative"
         minSdk = 36
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-wp0"
+        versionCode = 2
+        versionName = "0.2.0-gate1"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -28,6 +28,14 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Extract native libraries to nativeLibraryDir so libdexec.so is an
+            // executable file there (W^X-safe entry point for targetSdk >= 29).
+            useLegacyPackaging = true
         }
     }
 }

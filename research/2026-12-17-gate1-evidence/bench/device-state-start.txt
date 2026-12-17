@@ -1,0 +1,10 @@
+2026-12-17T17:24:46Z
+List of devices attached
+192.168.1.9:5555       device product:flute_global model:25099RP13G device:flute transport_id:2
+
+25099RP13G
+16
+  status: 2
+  level: 78
+  temperature: 320
+  Capacity level: -1

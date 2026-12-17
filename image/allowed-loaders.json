@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "ubuntu_image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+  "snapshot": "20261217T000000Z",
+  "glibc_version": "2.43-2ubuntu2.8",
+  "targets": [
+    {
+      "path": "usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "build_id": "a89ff683f9a61b91b526f4dee198882759196d55",
+      "original_sha256": "4071d933f62c6959211a399a1f57945abd76386d02b60f955ec552aadba33f0f",
+      "original_size": 201872,
+      "expected_patches": {
+        "set_robust_list": 1,
+        "clone3": 0,
+        "rseq": 1
+      }
+    },
+    {
+      "path": "usr/lib/aarch64-linux-gnu/libc.so.6",
+      "build_id": "783bfc4aea58d8a1c803fc4066754aa7b328f28e",
+      "original_sha256": "ff276a814f687d59223394e8d904a1415fc3ddd49269045b64bc56535ba190f6",
+      "original_size": 1788240,
+      "expected_patches": {
+        "set_robust_list": 2,
+        "clone3": 1,
+        "rseq": 1
+      }
+    }
+  ]
+}

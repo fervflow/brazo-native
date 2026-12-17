@@ -1,0 +1,77 @@
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+== system ==
+PASS os_release
+PASS core_tools
+PASS git_version
+PASS python_version
+PASS node_version
+PASS gcc_version
+PASS tar_find_gzip
+PASS compile_c_guest
+== path mapping ==
+PASS path_absolute
+PASS path_relative
+PASS path_dotdot
+PASS root_clamp
+PASS usrmerge_links
+PASS symlink_abs_inside
+PASS symlink_rel_inside
+PASS symlink_outside
+PASS proc_self_exe_dynamic
+PASS openat2
+PASS opath
+PASS shebang_bash
+PASS shebang_env
+== process model ==
+PASS fork_exec_pipeline
+PASS background_wait
+PASS exit_status
+PASS shell_script
+PASS posix_spawn
+PASS execveat
+PASS signals
+== IPC and runtime ==
+PASS unix_socket
+PASS pipes
+PASS posix_shm
+PASS python_posix_shm
+PASS sysv_shm
+PASS tmp_writable
+PASS dev_shm_writable
+== environment and identity ==
+PASS env_clean
+PASS env_path_home
+PASS locale_test
+PASS locale_iconv
+PASS timezone_utc
+PASS timezone_berlin
+PASS identity_user
+PASS ids_helper
+PASS identity_fake_root
+PASS identity_chown
+== static and raw-syscall programs ==
+PASS static_c_program
+PASS static_go_program
+PASS static_rust_program
+RECORD static_c before=[24caba8a660ff5778ae81b4c51a1e2dd3dcf08ed9ebfa51c57365ffe357b507b|xattrs:;] after=[196e1258ffd3793140aa0719fedb1425062fe4ddfc693d872c3e9c7bbbb65dde|xattrs: user.brazo.execsites user.brazo.seccomp;]
+RECORD static_go before=[7f65a8fde4110c922a3b7986b097fc6fa7c4723a82ef1541b63d15d54a3f628c|xattrs:;] after=[19cc05ecec05f133e2643bc1a5b0204bf64c1a3580071a9452e1cd05ab3c439b|xattrs: user.brazo.seccomp;]
+RECORD static_rust before=[b3306b6b05552cf8c77c0517fc9e57aba51e43b1fc57fe06abe35d05a53a3ba8|xattrs:;] after=[e13f2d170abb0c5ff5d94a47a902657efedfb0577aa7e9dafac6ef73b14a4a4c|xattrs: user.brazo.execsites user.brazo.seccomp;]
+RECORD first_start_changed_on_disk=yes
+PASS static_c_second
+PASS static_go_second
+PASS static_rust_second
+== blocked-syscall-related runtime checks ==
+PASS signal_defaults
+PASS termios
+PASS memfd
+PASS threads_ok
+PASS node_ok
+== loader/libc integrity inside guest ==
+PASS loader_integrity_guest
+SUMMARY passed=57 failed=0
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

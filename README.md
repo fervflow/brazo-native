@@ -1,8 +1,11 @@
 # Brazo Native
 
-**Status:** WP0 complete (2026-12-17): GPL-3.0 repo scaffold, project-local
-Android SDK/NDK/JDK toolchain, Gradle wrapper and an empty Kotlin debug APK
-built, installed and launched on the reference tablet. Gate 1 has not started.
+**Status:** WP0 complete and **Gate 1 (native userland spike) complete** on
+2026-12-17: Cortex-derived hook + `libdexec.so`, pinned Ubuntu 26.04 arm64
+image, 57/57 correctness matrix on the Redmi, loader-guard fail-closed tests,
+and A/B benchmarks ≥2× faster than Brazo proot on every path/launch metric.
+Gate 2 (app-hosted Wayland + composed Hyprland) has **not** started — awaiting
+owner review. See [`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md).
 **Parent brief:** [`../brazo-native-plan.md`](../brazo-native-plan.md)
 **Reference device:** Redmi Pad 2 Pro — Snapdragon 7s Gen 4, Adreno 810, 8 GB
 RAM, Android 16, kernel 6.1.157, 4K pages, unrooted.
@@ -61,6 +64,15 @@ tools/install-debug.sh
 tools/launch-debug.sh
 tools/capture-logcat.sh
 tools/check-arm64-container.sh  # verify Docker linux/arm64 execution
+
+# Gate 1 native userland
+image/build-image.sh            # build pinned Ubuntu image + signed manifest
+tools/build-native.sh           # build hook/libdexec in the pinned container
+tools/build-debug.sh            # build APK
+tools/device-import-gate1-image.sh
+tools/device-gate1-matrix.sh    # run 57-check matrix on the tablet
+tests/bench/run-gate1-ab.sh     # interleaved A/B benchmark vs Brazo proot
+tests/host/test_loader_guard.sh # build-time guard refusal/reproducibility test
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -71,17 +83,20 @@ tools/check-arm64-container.sh  # verify Docker linux/arm64 execution
 `opencode.json` optionally configures the project-local Context7 MCP for
 up-to-date library docs.
 
-## Repository layout (WP0)
+## Repository layout (WP0–WP1)
 
 ```
-android/        Kotlin Android app (Gradle wrapper, app module)
-native/         Placeholder dirs for exec/, hook/, display/ (Gate 1+)
-image/          Placeholder for the Ubuntu 26.04 arm64 image build (Gate 1+)
+android/        Kotlin Android app (image import/verify, command runner, UI)
+native/hook/    Cortex-derived hook (libbrazo-hook.so), gosys blob builder
+native/exec/    libdexec.so freestanding launcher (feeds nativeLibraryDir)
+image/          Dockerfile, image build, loader-guard patch/allowlist, rootfs
 patches/        Placeholder for pinned upstream patches (Gate 2+)
-tools/          Toolchain env, SDK install, build/install/launch/logcat, host checks
-tests/host/     Host verification tests
-third_party/    Third-party notices and source-pin inventory
-research/       Dated research notes and WP0 report
+tools/          Toolchain env, build/install/device helpers, host checks
+tests/guest/    Matrix script, static C/Go/Rust + helper programs
+tests/bench/    Interleaved A/B benchmark harness + analysis
+tests/host/     Host tests (toolchain, loader guard, no-filter container)
+third_party/    Cortex Apache-2.0 notice/licence + source pin
+research/       Dated reports and Gate 1 evidence
 ```
 
 ## Research documents
@@ -96,6 +111,9 @@ research/       Dated research notes and WP0 report
 - [`research/2026-12-15-neovim-distributions.md`](research/2026-12-15-neovim-distributions.md)
   — LazyVim/AstroNvim comparison. **Deferred:** not part of v1 per the
   2026-12-17 decision; kept for a later addition.
+- [`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md)
+  — Gate 1 report: native runtime, image/manifest, 57/57 correctness matrix,
+  loader guard fail-closed, A/B benchmark results and evidence.
 
 ## Ground rules for this workspace
 

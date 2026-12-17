@@ -1,0 +1,1073 @@
+{
+  "architecture": "arm64-v8a",
+  "format": 1,
+  "glibc_packages": [
+    {
+      "architecture": "arm64",
+      "name": "libc-bin",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc6",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc6-dev",
+      "version": "2.43-2ubuntu2.8"
+    }
+  ],
+  "hook": {
+    "abi": 1,
+    "build_id": "60901a89f61ffb4dc139401a1c0dcc03beec5bb3",
+    "path": "/usr/lib/libbrazo-hook.so",
+    "sha256": "e4b9412a1078b024bb7eafb956344ca18b0aed5a40cc546b244206ed03884995",
+    "size": 369488
+  },
+  "loader_guard": {
+    "allowlist": {
+      "glibc_version": "2.43-2ubuntu2.8",
+      "snapshot": "20261217T000000Z",
+      "ubuntu_image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
+    },
+    "format": 1,
+    "targets": [
+      {
+        "build_id": "a89ff683f9a61b91b526f4dee198882759196d55",
+        "original_sha256": "4071d933f62c6959211a399a1f57945abd76386d02b60f955ec552aadba33f0f",
+        "original_size": 201872,
+        "patch_counts": {
+          "clone3": 0,
+          "rseq": 1,
+          "set_robust_list": 1
+        },
+        "patched_sha256": "f7a5cf1bd0081a1a9f56e018fd79ca1f53295b9c34bedfe7e13a0bb7efade162",
+        "patched_size": 201872,
+        "patches": [
+          {
+            "mov_offset": 70872,
+            "replacement": "1f2003d5",
+            "svc_offset": 70900,
+            "syscall": "set_robust_list"
+          },
+          {
+            "mov_offset": 71052,
+            "replacement": "a0048092",
+            "svc_offset": 71060,
+            "syscall": "rseq"
+          }
+        ],
+        "path": "usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1"
+      },
+      {
+        "build_id": "783bfc4aea58d8a1c803fc4066754aa7b328f28e",
+        "original_sha256": "ff276a814f687d59223394e8d904a1415fc3ddd49269045b64bc56535ba190f6",
+        "original_size": 1788240,
+        "patch_counts": {
+          "clone3": 1,
+          "rseq": 1,
+          "set_robust_list": 2
+        },
+        "patched_sha256": "3b1b796d35a0c5594c222143f0d03f03f711f1532972b07110ec9c2fe0704ae3",
+        "patched_size": 1788240,
+        "patches": [
+          {
+            "mov_offset": 572196,
+            "replacement": "1f2003d5",
+            "svc_offset": 572208,
+            "syscall": "set_robust_list"
+          },
+          {
+            "mov_offset": 572992,
+            "replacement": "a0048092",
+            "svc_offset": 573004,
+            "syscall": "rseq"
+          },
+          {
+            "mov_offset": 813596,
+            "replacement": "1f2003d5",
+            "svc_offset": 813604,
+            "syscall": "set_robust_list"
+          },
+          {
+            "mov_offset": 1009452,
+            "replacement": "a0048092",
+            "svc_offset": 1009456,
+            "syscall": "clone3"
+          }
+        ],
+        "path": "usr/lib/aarch64-linux-gnu/libc.so.6"
+      }
+    ],
+    "total_patches": 6
+  },
+  "os_release": {
+    "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+    "HOME_URL": "https://www.ubuntu.com/",
+    "ID": "ubuntu",
+    "ID_LIKE": "debian",
+    "LOGO": "ubuntu-logo",
+    "NAME": "Ubuntu",
+    "PRETTY_NAME": "Ubuntu 26.04.1 LTS",
+    "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+    "SUPPORT_URL": "https://help.ubuntu.com/",
+    "UBUNTU_CODENAME": "resolute",
+    "VERSION": "26.04.1 LTS (Resolute Raccoon)",
+    "VERSION_CODENAME": "resolute",
+    "VERSION_ID": "26.04"
+  },
+  "package_count": 190,
+  "packages": [
+    {
+      "architecture": "arm64",
+      "name": "apt",
+      "version": "3.2.1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "base-files",
+      "version": "14ubuntu6.3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "base-passwd",
+      "version": "3.6.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "bash",
+      "version": "5.3-2ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "binutils",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "binutils-aarch64-linux-gnu",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "binutils-common",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "bsdutils",
+      "version": "1:2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "all",
+      "name": "ca-certificates",
+      "version": "20261130ubuntu0.26.04.1"
+    },
+    {
+      "architecture": "all",
+      "name": "coreutils",
+      "version": "9.5-1ubuntu2+0.0.0~ubuntu25"
+    },
+    {
+      "architecture": "all",
+      "name": "coreutils-from-gnu",
+      "version": "0.0.0~ubuntu25"
+    },
+    {
+      "architecture": "arm64",
+      "name": "cpp",
+      "version": "4:15.2.0-5ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "cpp-15",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "cpp-15-aarch64-linux-gnu",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "cpp-aarch64-linux-gnu",
+      "version": "4:15.2.0-5ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "dash",
+      "version": "0.5.12-12ubuntu3"
+    },
+    {
+      "architecture": "all",
+      "name": "debconf",
+      "version": "1.5.92"
+    },
+    {
+      "architecture": "arm64",
+      "name": "debianutils",
+      "version": "5.23.2build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "diffutils",
+      "version": "1:3.12-1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "dpkg",
+      "version": "1.23.7ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "e2fsprogs",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "findutils",
+      "version": "4.10.0-3build2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc",
+      "version": "4:15.2.0-5ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc-15",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc-15-aarch64-linux-gnu",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc-15-base",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gcc-aarch64-linux-gnu",
+      "version": "4:15.2.0-5ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "git",
+      "version": "1:2.53.0-1ubuntu1.2"
+    },
+    {
+      "architecture": "all",
+      "name": "git-man",
+      "version": "1:2.53.0-1ubuntu1.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gnu-coreutils",
+      "version": "9.7-3ubuntu2.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gpgv",
+      "version": "2.4.8-4ubuntu3.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "grep",
+      "version": "3.12-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "gzip",
+      "version": "1.14-1~exp2ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "hostname",
+      "version": "3.25build1"
+    },
+    {
+      "architecture": "all",
+      "name": "init-system-helpers",
+      "version": "1.69"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libacl1",
+      "version": "2.3.2-2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libada-url0-3",
+      "version": "3.4.3-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libapt-pkg7.0",
+      "version": "3.2.1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libasan8",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libatomic1",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libattr1",
+      "version": "1:2.5.2-4ubuntu0.1"
+    },
+    {
+      "architecture": "all",
+      "name": "libaudit-common",
+      "version": "1:4.1.2-1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libaudit1",
+      "version": "1:4.1.2-1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libbinutils",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libblkid1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libbrotli1",
+      "version": "1.2.0-3ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libbsd0",
+      "version": "0.12.2-2build2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libbz2-1.0",
+      "version": "1.0.8-6ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc-bin",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc-dev-bin",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc6",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libc6-dev",
+      "version": "2.43-2ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcap-ng0",
+      "version": "0.8.5-4build5"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcares2",
+      "version": "1.34.6-1ubuntu0.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcc1-0",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcom-err2",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcrypt1",
+      "version": "1:4.5.1-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libctf-nobfd0",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libctf0",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libcurl3t64-gnutls",
+      "version": "8.18.0-1ubuntu2.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-10ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libdebconfclient0",
+      "version": "0.280ubuntu1"
+    },
+    {
+      "architecture": "all",
+      "name": "liberror-perl",
+      "version": "0.17030-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libexpat1",
+      "version": "2.7.4-1ubuntu0.5"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libext2fs2t64",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libffi8",
+      "version": "3.5.2-4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgcc-15-dev",
+      "version": "15.2.0-16ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgcc-s1",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgcrypt20",
+      "version": "1.12.0-2ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgdbm-compat4t64",
+      "version": "1.26-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgdbm6t64",
+      "version": "1.26-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgmp10",
+      "version": "2:6.3.0+dfsg-5ubuntu2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgnutls30t64",
+      "version": "3.8.12-2ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgomp1",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgpg-error0",
+      "version": "1.58-2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgprofng0",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libgssapi-krb5-2",
+      "version": "1.22.1-2ubuntu4.3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libhogweed6t64",
+      "version": "3.10.2-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libhwasan0",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libicu78",
+      "version": "78.2-2ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libidn2-0",
+      "version": "2.3.8-4build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libisl23",
+      "version": "0.27-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libitm1",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libjansson4",
+      "version": "2.14-2build4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libk5crypto3",
+      "version": "1.22.1-2ubuntu4.3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libkeyutils1",
+      "version": "1.6.3-6ubuntu3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libkrb5-3",
+      "version": "1.22.1-2ubuntu4.3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libkrb5support0",
+      "version": "1.22.1-2ubuntu4.3"
+    },
+    {
+      "architecture": "all",
+      "name": "libldap-common",
+      "version": "2.6.13+dfsg-0ubuntu0.26.04.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libldap2",
+      "version": "2.6.13+dfsg-0ubuntu0.26.04.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libllhttp9.3",
+      "version": "9.3.3~really9.3.0+~cs12.11.8-3build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "liblsan0",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "liblz4-1",
+      "version": "1.10.0-8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "liblzma5",
+      "version": "5.8.3-1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libmd0",
+      "version": "1.1.0-2build4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libmount1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libmpc3",
+      "version": "1.3.1-3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libmpfr6",
+      "version": "4.2.2-3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libncursesw6",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libnettle8t64",
+      "version": "3.10.2-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libnghttp2-14",
+      "version": "1.68.0-2ubuntu0.3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libnode127",
+      "version": "22.22.1+dfsg+~cs22.19.15-1ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libp11-kit0",
+      "version": "0.26.2-2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpam-modules",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpam-modules-bin",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "architecture": "all",
+      "name": "libpam-runtime",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpam0g",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpcre2-8-0",
+      "version": "10.46-1ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libperl5.40",
+      "version": "5.40.1-7ubuntu0.6"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libproc2-0",
+      "version": "2:4.0.4-9ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpsl5t64",
+      "version": "0.21.2-1.1build2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpython3-stdlib",
+      "version": "3.14.3-0ubuntu2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpython3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libpython3.14-stdlib",
+      "version": "3.14.4-1ubuntu0.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libreadline8t64",
+      "version": "8.3-4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "librtmp1",
+      "version": "2.4+20151223.gitfa8646d.1-3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsasl2-2",
+      "version": "2.1.28+dfsg1-9ubuntu3.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsasl2-modules-db",
+      "version": "2.1.28+dfsg1-9ubuntu3.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libseccomp2",
+      "version": "2.6.0-2ubuntu5"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libselinux1",
+      "version": "3.9-4build1"
+    },
+    {
+      "architecture": "all",
+      "name": "libsemanage-common",
+      "version": "3.9-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsemanage2",
+      "version": "3.9-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsepol2",
+      "version": "3.9-2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsframe3",
+      "version": "2.46-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsimdjson29",
+      "version": "4.2.4-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsimdutf31",
+      "version": "8.0.0-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsmartcols1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsqlite3-0",
+      "version": "3.46.1-9ubuntu0.5"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libss2",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libssh2-1t64",
+      "version": "1.11.1-1ubuntu0.26.04.4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libssl3t64",
+      "version": "3.5.5-1ubuntu3.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libstdc++6",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libsystemd0",
+      "version": "259.9-0ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libtasn1-6",
+      "version": "4.21.0-2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libtinfo6",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libtsan2",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libubsan1",
+      "version": "16-20260322-1ubuntu1.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libudev1",
+      "version": "259.9-0ubuntu0.1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libunistring5",
+      "version": "1.3-2build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libuuid1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libuv1t64",
+      "version": "1.51.0-2ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libxxhash0",
+      "version": "0.8.3-2build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "linux-libc-dev",
+      "version": "7.0.0-48.48"
+    },
+    {
+      "architecture": "arm64",
+      "name": "login",
+      "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "all",
+      "name": "login.defs",
+      "version": "1:4.17.4-2ubuntu3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "logsave",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "mawk",
+      "version": "1.3.4.20260129-1"
+    },
+    {
+      "architecture": "all",
+      "name": "media-types",
+      "version": "14.0.0build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "mount",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "all",
+      "name": "ncurses-base",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "ncurses-bin",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "architecture": "all",
+      "name": "netbase",
+      "version": "6.5build1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-acorn",
+      "version": "8.16.0+ds+~cs25.18.7-4"
+    },
+    {
+      "architecture": "all",
+      "name": "node-balanced-match",
+      "version": "2.0.0-1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-brace-expansion",
+      "version": "2.0.1+~1.1.0-2"
+    },
+    {
+      "architecture": "all",
+      "name": "node-cjs-module-lexer",
+      "version": "1.2.3+dfsg-1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-corepack",
+      "version": "0.24.0-5build1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-debug",
+      "version": "4.4.3+~4.1.13-1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-llhttp",
+      "version": "9.3.3~really9.3.0+~cs12.11.8-3build1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-lru-cache",
+      "version": "10.0.1-3"
+    },
+    {
+      "architecture": "all",
+      "name": "node-minimatch",
+      "version": "9.0.3-6"
+    },
+    {
+      "architecture": "all",
+      "name": "node-ms",
+      "version": "2.1.3+~cs0.7.31-3"
+    },
+    {
+      "architecture": "all",
+      "name": "node-semver",
+      "version": "7.6.1+~7.5.8-2"
+    },
+    {
+      "architecture": "all",
+      "name": "node-undici",
+      "version": "7.18.2+dfsg+~cs3.2.0-1build1"
+    },
+    {
+      "architecture": "all",
+      "name": "node-xtend",
+      "version": "4.0.2-3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "nodejs",
+      "version": "22.22.1+dfsg+~cs22.19.15-1ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "openssl",
+      "version": "3.5.5-1ubuntu3.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "openssl-provider-legacy",
+      "version": "3.5.5-1ubuntu3.8"
+    },
+    {
+      "architecture": "arm64",
+      "name": "passwd",
+      "version": "1:4.17.4-2ubuntu3"
+    },
+    {
+      "architecture": "arm64",
+      "name": "perl",
+      "version": "5.40.1-7ubuntu0.6"
+    },
+    {
+      "architecture": "arm64",
+      "name": "perl-base",
+      "version": "5.40.1-7ubuntu0.6"
+    },
+    {
+      "architecture": "all",
+      "name": "perl-modules-5.40",
+      "version": "5.40.1-7ubuntu0.6"
+    },
+    {
+      "architecture": "arm64",
+      "name": "procps",
+      "version": "2:4.0.4-9ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "python3",
+      "version": "3.14.3-0ubuntu2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "python3-minimal",
+      "version": "3.14.3-0ubuntu2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "python3.14",
+      "version": "3.14.4-1ubuntu0.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "python3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2"
+    },
+    {
+      "architecture": "all",
+      "name": "readline-common",
+      "version": "8.3-4"
+    },
+    {
+      "architecture": "arm64",
+      "name": "rpcsvc-proto",
+      "version": "1.4.3-1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "sed",
+      "version": "4.9-2ubuntu1"
+    },
+    {
+      "architecture": "all",
+      "name": "sensible-utils",
+      "version": "0.0.26build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "sysvinit-utils",
+      "version": "3.15-5ubuntu1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "tar",
+      "version": "1.35+dfsg-4ubuntu0.5"
+    },
+    {
+      "architecture": "all",
+      "name": "tzdata",
+      "version": "2026f-0ubuntu0.26.04.1"
+    },
+    {
+      "architecture": "all",
+      "name": "ubuntu-keyring",
+      "version": "2023.11.28.1build1"
+    },
+    {
+      "architecture": "arm64",
+      "name": "util-linux",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "architecture": "arm64",
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2"
+    }
+  ]
+}

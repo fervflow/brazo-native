@@ -1,10 +1,13 @@
 # Native components
 
-Not started in WP0. Planned per `PLAN.md`:
+Gate 1 implemented (2026-12-17):
 
-- `exec/` — `libdexec.so` sources and tests (Gate 1)
-- `hook/` — Cortex-derived `LD_PRELOAD` hook, tests, seccomp simulator (Gate 1)
-- `display/` — app-side Wayland server, renderer, input bridge (Gate 2)
+- `exec/brazo-exec.c` — `libdexec.so` freestanding exec launcher (from Cortex,
+  renamed; resets inherited Android signal mask/dispositions at launch).
+- `hook/` — Cortex-derived `LD_PRELOAD` hook (`brazo-hook.c` + `hook/*.c` +
+  `gosys/` + `build-gosys.sh`) built as `libbrazo-hook.so`; Apache-2.0 notices
+  and modification list in `third_party/cortex/`.
+- `display/` — not started (Gate 2).
 
-Gate 1 must not start until the WP0 empty debug APK builds, installs and launches
-on the reference tablet.
+Build with `tools/build-native.sh` (Docker linux/arm64 Ubuntu 26.04 container,
+16 KB-page aligned, glibc <= 2.43 verified).

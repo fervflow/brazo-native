@@ -1,0 +1,17 @@
+INFO os=PRETTY_NAME="Debian GNU/Linux forky/sid"
+INFO uname=Linux localhost 6.17.0-PRoot-Distro #1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000 aarch64 GNU/Linux
+INFO python=Python 3.14.10
+INFO git=git version 2.53.0
+INFO gcc=gcc (Debian 16.2.0-8) 16.2.0
+INFO bash=GNU bash, version 5.3.15(1)-release (aarch64-unknown-linux-gnu)
+INFO tracer=2413
+RESULT name=stat total_ns=9547829893 ops=24000 failures=0
+RESULT name=open_read_close total_ns=8932792653 ops=24000 failures=0
+RESULT name=launch_true total_ns=1218953385 ops=100 failures=0
+RESULT name=launch_sh total_ns=762852396 ops=50 failures=0
+RESULT name=launch_git total_ns=523682448 ops=20 failures=0
+RESULT name=cpu_hash total_ns=61520886 ops=1
+RESULT name=tar total_ns=1422968697 ops=1
+RESULT name=find total_ns=164866927 ops=1
+RESULT name=git_status total_ns=732467864 ops=1
+RESULT name=python_walk total_ns=1011407396 ops=1

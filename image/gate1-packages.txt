@@ -1,0 +1,13 @@
+bash
+coreutils-from-gnu
+coreutils
+git
+python3
+nodejs
+gcc
+libc6-dev
+findutils
+tar
+gzip
+tzdata
+ca-certificates
