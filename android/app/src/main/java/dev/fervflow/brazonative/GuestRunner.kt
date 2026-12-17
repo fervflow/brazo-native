@@ -132,5 +132,5 @@ object GuestRunner {
         appendLine("STDERR_END")
     }
 
-    private const val IMAGE_HINT = "gate1-rootfs.tar.gz, gate1-manifest.json, gate1-manifest.json.sig"
+    private const val IMAGE_HINT = "rootfs tar.gz, manifest.json and manifest.json.sig (Gate 2 or Gate 1 names)"
 }

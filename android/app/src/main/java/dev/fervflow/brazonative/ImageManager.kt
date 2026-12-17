@@ -22,7 +22,7 @@ class ImageManager(private val context: Context) {
 
     companion object {
         const val TAG = "BrazoImage"
-        const val APP_VERSION = "0.2.0-gate1"
+        const val APP_VERSION = "0.3.0-gate2"
         const val RUNTIME_ABI = 1
         const val HOOK_ABI = 1
         const val DEFAULT_IMAGE_ID = "gate1-20261217"
@@ -31,10 +31,12 @@ class ImageManager(private val context: Context) {
         const val SIGNATURE_NAME = "manifest.json.sig"
         const val ROOTFS_NAME = "rootfs"
 
-        const val IMPORT_MANIFEST = "gate1-manifest.json"
-        const val IMPORT_SIGNATURE = "gate1-manifest.json.sig"
-        const val IMPORT_ARCHIVE = "gate1-rootfs.tar.gz"
         const val PUBKEY_ASSET = "brazo-manifest-pub.pem"
+        // Accepted import file names in the app-specific external files dir,
+        // newest naming first, with Gate 1 names kept for compatibility.
+        val IMPORT_MANIFESTS = listOf("brazo-manifest.json", "gate2-manifest.json", "gate1-manifest.json")
+        val IMPORT_SIGNATURES = listOf("brazo-manifest.json.sig", "gate2-manifest.json.sig", "gate1-manifest.json.sig")
+        val IMPORT_ARCHIVES = listOf("brazo-rootfs.tar.gz", "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
     }
 
     data class LoaderTarget(
@@ -180,13 +182,16 @@ class ImageManager(private val context: Context) {
 
     fun importFromExternal(force: Boolean = true, log: (String) -> Unit = {}): ImportResult {
         val ext = externalDir().apply { mkdirs() }
-        val srcManifest = File(ext, IMPORT_MANIFEST)
-        val srcSig = File(ext, IMPORT_SIGNATURE)
-        val srcArchive = File(ext, IMPORT_ARCHIVE)
-        val missing = listOf(srcManifest, srcSig, srcArchive).filter { !it.isFile }
-        if (missing.isNotEmpty()) {
+        val srcManifest = IMPORT_MANIFESTS.map { File(ext, it) }.firstOrNull { it.isFile }
+        val srcSig = IMPORT_SIGNATURES.map { File(ext, it) }.firstOrNull { it.isFile }
+        val srcArchive = IMPORT_ARCHIVES.map { File(ext, it) }.firstOrNull { it.isFile }
+        if (srcManifest == null || srcSig == null || srcArchive == null) {
+            val missing = ArrayList<String>()
+            if (srcManifest == null) missing.add(IMPORT_MANIFESTS.joinToString(" | "))
+            if (srcSig == null) missing.add(IMPORT_SIGNATURES.joinToString(" | "))
+            if (srcArchive == null) missing.add(IMPORT_ARCHIVES.joinToString(" | "))
             return ImportResult(false, null,
-                "missing import file(s) in ${ext.absolutePath}: ${missing.joinToString(", ") { it.name }}", "")
+                "missing import file(s) in ${ext.absolutePath}: ${missing.joinToString(", ")}", "")
         }
 
         val mbytes = srcManifest.readBytes()

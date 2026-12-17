@@ -23,6 +23,10 @@ if [[ ! -f "$ROOT/android/app/src/main/jniLibs/arm64-v8a/libdexec.so" || ! -f "$
     echo "==> Native libs missing; running tools/build-native.sh"
     "$ROOT/tools/build-native.sh"
 fi
+if [[ ! -f "$ROOT/android/app/src/main/jniLibs/arm64-v8a/libbrazo-display.so" ]]; then
+    echo "==> Display server library missing; running tools/build-display.sh"
+    "$ROOT/tools/build-display.sh"
+fi
 if [[ ! -f "$ROOT/android/app/src/main/assets/brazo-manifest-pub.pem" ]]; then
     if [[ -f "$ROOT/out/gate1/dev-signing-pub.pem" ]]; then
         mkdir -p "$ROOT/android/app/src/main/assets"
