@@ -1,0 +1,60 @@
+# Project-local toolchains and SDKs (never commit)
+.toolchain/
+.local/
+sdk/
+
+# Android / Gradle build state
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.cxx/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+
+# Images, downloads, extracted roots and staging
+*.tar.zst
+*.tar.gz
+*.img
+*.squashfs
+staging/
+out/
+dist/
+downloads/
+device-images/
+
+# Logs, traces, benchmark raw outputs
+logs/
+*.log
+*.trace
+*.perf.data
+*.hprof
+
+# Secrets and signing material
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+signing-secrets/
+.env
+.env.*
+
+# Python / Node helpers
+__pycache__/
+*.pyc
+node_modules/
+.pytest_cache/
+.mypy_cache/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db

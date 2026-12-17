@@ -1,0 +1,21 @@
+Brazo Native
+Copyright (C) 2026 Fernando (fervflow)
+
+Brazo Native is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3 as published by the Free
+Software Foundation. See the LICENSE file for the full licence text.
+
+Brazo Native is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Separate components:
+- The existing ../brazo/ Termux installer is a separate MIT-licensed project and
+  is not part of Brazo Native.
+- Third-party components reused in later work packages must retain their own
+  copyright notices and licence texts. The inventory is maintained in
+  third_party/ and any bundled binaries must have matching notices and
+  corresponding source recorded there before release.
+
+No third-party code or binaries are bundled in WP0 (empty Android application
+scaffold only).

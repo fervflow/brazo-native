@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Build the debug APK using the project-local toolchain and Gradle wrapper.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tools/toolchain.env.sh
+source "$ROOT/tools/toolchain.env.sh"
+
+if ! command -v mise >/dev/null 2>&1; then
+    echo "error: mise not found. Install mise and run 'mise install' in $ROOT" >&2
+    exit 1
+fi
+if [[ ! -x "$ROOT/android/gradlew" ]]; then
+    echo "error: Gradle wrapper missing at $ROOT/android/gradlew" >&2
+    exit 1
+fi
+if [[ ! -d "$ANDROID_HOME/platforms/$BRAZO_ANDROID_PLATFORM" ]]; then
+    echo "error: Android SDK platform $BRAZO_ANDROID_PLATFORM not installed in $ANDROID_HOME" >&2
+    echo "       run: tools/install-sdk.sh (requires SDK licences accepted in the project-local SDK)" >&2
+    exit 1
+fi
+
+echo "Building debug APK with project JDK pin $BRAZO_JDK_PIN (via mise)..."
+run_with_pinned_jdk "$ROOT/android/gradlew" \
+    -p "$ROOT/android" \
+    --console=plain \
+    assembleDebug "$@"
+
+APK="$ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
+if [[ ! -f "$APK" ]]; then
+    echo "error: expected APK not found: $APK" >&2
+    exit 1
+fi
+echo "APK: $APK"
+sha256sum "$APK"

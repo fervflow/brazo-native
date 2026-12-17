@@ -1,0 +1,4 @@
+# Project-local toolchain pins (do not rely on the user's global Java).
+# Install with: mise install
+[tools]
+java = "21.0.13.1+2.0.LTS"
