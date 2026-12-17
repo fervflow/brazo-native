@@ -44,28 +44,17 @@ if [[ ! -x "$HOST/ninja/usr/bin/ninja" ]]; then
     mkdir -p "$HOST/ninja"
     tar --zstd -xf "$HOST/ninja.pkg.tar.zst" -C "$HOST/ninja"
 fi
-if [[ ! -d "$HOST/meson/usr/lib/python3.14/site-packages/mesonbuild" ]]; then
-    curl -fsSL "https://mirror.omarchy.org/extra/os/x86_64/meson-1.12.1-2-any.pkg.tar.zst" -o "$HOST/meson.pkg.tar.zst"
-    echo "d7dd6a03661d12e52b739381f5290579bcc79189316513c1000a7c6cb3f2f900  $HOST/meson.pkg.tar.zst" | sha256sum -c -
-    mkdir -p "$HOST/meson"
-    tar --zstd -xf "$HOST/meson.pkg.tar.zst" -C "$HOST/meson"
-fi
 if [[ ! -x "$WORK/pyenv/bin/python" ]]; then
     python3 -m venv "$WORK/pyenv"
 fi
-if ! "$WORK/pyenv/bin/python" -c 'import mako, markupsafe, ply, pycparser, tqdm, yaml, packaging' >/dev/null 2>&1; then
+if [[ ! -x "$WORK/pyenv/bin/meson" ]] || ! "$WORK/pyenv/bin/python" -c 'import mako, markupsafe, ply, pycparser, tqdm, yaml, packaging' >/dev/null 2>&1; then
     "$WORK/pyenv/bin/pip" install --disable-pip-version-check -q \
-        mako==1.3.10 markupsafe==3.0.3 ply==3.11 pycparser==2.23 tqdm==4.67.1 pyyaml==6.0.3 packaging==26.0
+        meson==1.12.1 mako==1.3.10 markupsafe==3.0.3 ply==3.11 pycparser==2.23 tqdm==4.67.1 pyyaml==6.0.3 packaging==26.0
 fi
 
 ln -sfn "$HOST/ninja/usr/bin/ninja" "$BIN/ninja"
 ln -sfn "$NDK_BIN/ld.lld" "$BIN/ld.lld"
-cat > "$BIN/meson" <<EOF
-#!/bin/sh
-export PYTHONPATH="$HOST/meson/usr/lib/python3.14/site-packages:$WORK/pyenv/lib/python3.14/site-packages\${PYTHONPATH:+:\$PYTHONPATH}"
-exec python3 "$HOST/meson/usr/bin/meson" "\$@"
-EOF
-chmod +x "$BIN/meson"
+ln -sfn "$WORK/pyenv/bin/meson" "$BIN/meson"
 cat > "$BIN/aarch64-clang" <<EOF
 #!/bin/sh
 link=1
@@ -96,7 +85,7 @@ EOF
 chmod +x "$BIN/aarch64-clang" "$BIN/aarch64-clang++" "$BIN/llvm-config"
 ln -sfn "$SYSROOT/usr/bin/hyprwayland-scanner" "$BIN/hyprwayland-scanner" 2>/dev/null || true
 
-export PATH="$BIN:$PATH"
+export PATH="$WORK/pyenv/bin:$BIN:$PATH"
 export QEMU_LD_PREFIX="$SYSROOT"
 export PKG_CONFIG_SYSROOT_DIR="$SYSROOT"
 export PKG_CONFIG_LIBDIR="$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig:$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig:$SYSROOT/usr/local/lib/pkgconfig"
@@ -285,11 +274,12 @@ if [[ "${SKIP_MESA:-0}" != 1 ]]; then
     meson setup "$BUILD/mesa" "$SRC/mesa" --cross-file "$WORK/arm-meson.ini" \
         --prefix=/opt/brazo/mesa --libdir=lib --buildtype=release \
         -Dplatforms=x11,wayland \
-        -Dgallium-drivers=freedreno,zink,virgl,llvmpipe \
+        -Dgallium-drivers=freedreno,zink,softpipe \
+        -Dllvm=disabled \
         -Dgallium-va=disabled -Dgallium-mediafoundation=disabled \
         -Dvulkan-drivers=freedreno -Dvulkan-layers= \
         -Degl=enabled -Dgles2=enabled -Dgles1=disabled \
-        -Dglvnd=enabled -Dglx=dri -Dlibunwind=disabled \
+        -Dglvnd=disabled -Dglx=dri -Dlibunwind=disabled \
         -Dintel-rt=disabled -Dmicrosoft-clc=disabled -Dvalgrind=disabled \
         -Dfreedreno-kmds=kgsl
     echo "==> ninja mesa"

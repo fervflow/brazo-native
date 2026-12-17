@@ -1,0 +1,44 @@
+#!/bin/bash
+# Brazo Native Gate 2 clipboard bridge.
+# Runs inside the guest under Hyprland's environment (WAYLAND_DISPLAY points at
+# Hyprland's compositor socket). Exchanges text/plain with the Android app via
+# two files in $XDG_RUNTIME_DIR/clipboard:
+#   from-guest.txt  written by this script when the guest selection changes
+#   to-guest.txt    written by the Android app when Android's clipboard changes
+set -u
+DIR="${XDG_RUNTIME_DIR:?}/clipboard"
+mkdir -p "$DIR"
+
+export_current() {
+    local out=""
+    out=$(wl-paste --no-newline --type "text/plain;charset=utf-8" 2>/dev/null) \
+        || out=$(wl-paste --no-newline --type "text/plain" 2>/dev/null) \
+        || out=$(wl-paste --no-newline 2>/dev/null) \
+        || return 0
+    [ -z "$out" ] && return 0
+    # Ignore text that the Android side just pushed into the guest clipboard.
+    if [ -f "$DIR/to-guest.txt" ] && [ "$out" = "$(cat "$DIR/to-guest.txt" 2>/dev/null)" ]; then
+        return 0
+    fi
+    local tmp="$DIR/from-guest.tmp.$$"
+    printf '%s' "$out" > "$tmp" && mv -f "$tmp" "$DIR/from-guest.txt"
+}
+
+if [ "${1:-}" = "--export" ]; then
+    export_current
+    exit 0
+fi
+
+# Watch guest selections. wl-paste --watch keeps running as a child.
+wl-paste --watch /usr/local/bin/brazo-clipboard-bridge --export >/dev/null 2>&1 &
+last=""
+while :; do
+    if [ -f "$DIR/to-guest.txt" ]; then
+        new="$(cat "$DIR/to-guest.txt" 2>/dev/null || true)"
+        if [ -n "$new" ] && [ "$new" != "$last" ]; then
+            last="$new"
+            printf '%s' "$new" | wl-copy --type "text/plain;charset=utf-8" >/dev/null 2>&1 || true
+        fi
+    fi
+    sleep 0.3
+done

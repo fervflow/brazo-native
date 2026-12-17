@@ -1,0 +1,38 @@
+#!/bin/bash
+# Stop the guest session processes started by /usr/local/bin/brazo-session.
+set -u
+RT="${XDG_RUNTIME_DIR:-/tmp}"
+if [ -f "$RT/brazo-session.pid" ]; then
+    pid="$(cat "$RT/brazo-session.pid" 2>/dev/null || true)"
+    if [ -n "${pid:-}" ]; then
+        kill -TERM "$pid" 2>/dev/null || true
+    fi
+fi
+pkill -TERM -x Hyprland 2>/dev/null || true
+pkill -TERM -x Xwayland 2>/dev/null || true
+pkill -TERM -x kitty 2>/dev/null || true
+pkill -TERM -x fuzzel 2>/dev/null || true
+pkill -TERM -x wvkbd-mobintl 2>/dev/null || true
+pkill -TERM -x wvkbd 2>/dev/null || true
+pkill -TERM -x xterm 2>/dev/null || true
+pkill -TERM -f /usr/local/bin/brazo-clipboard-bridge 2>/dev/null || true
+pkill -TERM -x wl-paste 2>/dev/null || true
+pkill -TERM -x wl-copy 2>/dev/null || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    pgrep -x Hyprland >/dev/null 2>&1 || break
+    sleep 0.2
+done
+pkill -KILL -x Hyprland 2>/dev/null || true
+pkill -KILL -x Xwayland 2>/dev/null || true
+pkill -KILL -x kitty 2>/dev/null || true
+pkill -KILL -x fuzzel 2>/dev/null || true
+pkill -KILL -x wvkbd-mobintl 2>/dev/null || true
+pkill -KILL -x wvkbd 2>/dev/null || true
+pkill -KILL -x xterm 2>/dev/null || true
+pkill -KILL -f /usr/local/bin/brazo-clipboard-bridge 2>/dev/null || true
+pkill -KILL -x wl-paste 2>/dev/null || true
+pkill -KILL -x wl-copy 2>/dev/null || true
+rm -f "$RT/brazo-session.pid" 2>/dev/null || true
+rm -rf "$RT/hypr" 2>/dev/null || true
+rm -f "$RT"/wayland-1 "$RT"/wayland-1.lock 2>/dev/null || true
+exit 0
