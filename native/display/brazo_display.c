@@ -2010,6 +2010,12 @@ static int on_inject_fd(int fd, uint32_t mask, void *data) {
     while (head) {
         struct inject_event *ev = head;
         head = head->next;
+        /* Wayland input timestamps must use this compositor's CLOCK_MONOTONIC
+         * time base.  Passing Android's KeyEvent/MotionEvent eventTime
+         * (uptimeMillis, slightly off this clock) as the wl_keyboard key time
+         * triggered a ~500 ms delayed redraw in Hyprland/Kitty; stamping at
+         * dispatch keeps input prompt (~20 ms dispatch->visible). */
+        ev->time_ms = now_ms();
         switch (ev->type) {
         case INJ_RESIZE:
             process_resize(st, ev->a, ev->b);
