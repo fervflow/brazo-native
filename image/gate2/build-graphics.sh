@@ -168,6 +168,7 @@ cmake_build_install() { # name srcdir extra_cmake_args... (DESTDIR list via INST
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBDIR=lib/aarch64-linux-gnu \
         -DCMAKE_PREFIX_PATH="$SYSROOT/usr" \
+        -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
         -DBUILD_TESTING=OFF "$@"
     echo "==> cmake build $name (-j$JOBS)"
     cmake --build "$bdir" -j "$JOBS"
