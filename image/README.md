@@ -23,13 +23,16 @@ Vulkan Turnip/KGSL, Wayland/XWayland runtime). Gate 3 lives in `image/gate3/`:
   graphics runtime, Zed 1.33.0, Firefox 162.0.1 (Mozilla arm64 `.deb`), Luciole
   1.2.0, fonts (Noctalia Tabler + JetBrainsMono Nerd Font 3.5.1), Node 26.15.1,
   mise 2026.12.14, pnpm, opencode, Playwright 1.66.1 + Chromium, PulseAudio,
-  D-Bus/portals/keyring, Oh My Posh 33.4.2 and the patched wvkbd 0.15 build.
+  D-Bus/portals/keyring, Starship 1.28.1 and the patched wvkbd 0.15 build.
 - `overlay/` — session bootstrap (`brazo-session`, `brazo-session-stop`,
   `brazo-session-sync-env`), clipboard bridge, `brazo-osk-toggle` /
   `brazo-osk-config`, `brazo-dotfiles` (external `fervflow/dotfiles` pinned
-  clone/apply), platform Kitty palette, Firefox/Zed wrappers, Hyprland config.
+  clone; runs `./dotfiles` directly in the persistent home), platform Kitty
+  palette, Firefox/Zed wrappers, Hyprland config.
 - `sources.json` / `patches/wvkbd-tablet-layouts.patch` — pinned URLs, SHA-256
   checksums and patch provenance. Gate 3 produces `out/gate3/gate3-rootfs.tar.gz`
   and signed `manifest.json`; verification evidence is in
   `research/2026-12-20T174500Z-gate3-report.md` and
-  `research/2026-12-20-gate3-evidence/`.
+  `research/2026-12-20-gate3-evidence/` (follow-up: image `gate3-20261220b`,
+  Starship prompt, direct home exec and hook ENOEXEC fallback, see the dated
+  follow-up note under `research/`).

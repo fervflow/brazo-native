@@ -252,6 +252,17 @@ static const char *script_arg_path(const char *caller_path, const char *target, 
     return script_arg_path_for(caller_path, target, is_host_interpreter(rewritten_interp), target_is_symlink(target));
 }
 
+// A regular executable file inside the guest that is neither an ELF nor a "#!" script: the
+// kernel reports ENOEXEC and shells then run it with /bin/sh. Android's app storage refuses the
+// kernel exec itself with EACCES before the contents are looked at, so the hook answers ENOEXEC
+// here when the file is executable. A file without an execute bit gets the kernel's EACCES.
+static int is_shebangless_script(const char *target, const struct exec_probe *probe) {
+    if (probe->is_elf || probe->n < 0) return 0;
+    if (probe->n >= 2 && probe->hdr[0] == '#' && probe->hdr[1] == '!') return 0;
+    struct stat st;
+    return stat(target, &st) == 0 && S_ISREG(st.st_mode) && (st.st_mode & 0111) != 0;
+}
+
 // ldconfig writes no cache in Brazo (its cache is for paths that ld.so opens without the hook), but the
 // exec code reads /etc/ld.so.conf(.d) again when /etc/ld.so.cache changes: "sudo ldconfig" after an
 // edit of a .conf file marks it changed, as the real ldconfig would by writing it.
@@ -556,6 +567,13 @@ static int brazo_execve(const char *filename, char *const argv[], char *const en
             }
             free(new_argv);
             return ret;
+        }
+
+        // 3. A shell script without a "#!" line (or any other non-ELF file with an execute
+        // bit): ENOEXEC lets the shell run it with /bin/sh, as on a normal Linux host.
+        if (is_shebangless_script(target, &probe)) {
+            errno = ENOEXEC;
+            return -1;
         }
     } else {
         // Any binary outside BRAZO_ROOT is an Android host binary (e.g. /system/bin/su, /sbin/su, /data/adb/...)
@@ -1133,6 +1151,7 @@ static int brazo_posix_spawn(pid_t *pid, const char *path,
             if (depth >= BRAZO_MAX_SHEBANG_DEPTH) return ELOOP;
             return spawn_script(pid, caller_path, target, &probe, file_actions, attrp, argv, orig_ep, depth);
         }
+        if (is_shebangless_script(target, &probe)) return ENOEXEC;
     } else {
         probe.hdr[0] = '\0';
         probe.n = -1;

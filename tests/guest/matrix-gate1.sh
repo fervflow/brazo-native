@@ -64,6 +64,9 @@ expect openat2 'openat2=ok' "$T/matrix_helpers" openat2
 expect opath 'opath=ok' "$T/matrix_helpers" opath
 expect_shell shebang_bash 'shebang-bash-ok' 'printf "#!/bin/bash\necho shebang-bash-ok\n" > "$1/hello.sh" && chmod +x "$1/hello.sh" && "$1/hello.sh"' _ "$WORK"
 expect_shell shebang_env 'shebang-env-ok' 'printf "#!/usr/bin/env bash\necho shebang-env-ok\n" > "$1/hello-env.sh" && chmod +x "$1/hello-env.sh" && (cd "$1" && ./hello-env.sh)' _ "$WORK"
+expect_shell shebangless_script 'shebangless-ok' 'printf "echo shebangless-ok\n" > "$1/plain.sh" && chmod +x "$1/plain.sh" && "$1/plain.sh"' _ "$WORK"
+expect_shell shebangless_execvp 'shebangless-path-ok' 'printf "echo shebangless-path-ok\n" > "$1/plain-path.sh" && chmod +x "$1/plain-path.sh" && PATH="$1:$PATH" plain-path.sh' _ "$WORK"
+expect_shell plain_script_needs_exec_bit 'plain-noexec-ok' 'printf "echo bad\n" > "$1/noexec.sh"; if "$1/noexec.sh" >/dev/null 2>&1; then exit 1; fi; echo plain-noexec-ok' _ "$WORK"
 
 echo "== process model =="
 expect_shell fork_exec_pipeline 'A B C' 'printf "c\na\nb\n" | sort | tr a-z A-Z | tr "\n" " " | sed "s/ $//"'

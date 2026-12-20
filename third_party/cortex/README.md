@@ -40,11 +40,15 @@ an `LD_PRELOAD` library and a freestanding exec runner.
   through an unlinked read-only temp file on Android 15/16 (Chromium checks
   `F_GETFL`), and raw `getuid`/`geteuid`/`getgid`/`getegid` are trapped by a
   small seccomp filter and answered from `BRAZO_IDS` (plus a gosys fast path for
-  static Go programs, e.g. Oh My Posh). The hook reads the real app uid/gid from
-  `/proc/self/status` for peer-credential translation and treats the persistent
+  static Go programs, e.g. Starship). The hook reads the real app uid/gid from
+  `/proc/self/status` for peer-credential translation, treats the persistent
   `$HOME` as the guest home for ownership presentation (PulseAudio and other
-  user services require this). These changes remain under the Apache-2.0
-  notice and source obligation above.
+  user services require this), and routes compiled binaries and scripts in
+  persistent `$HOME` through the image loader/runner so they execute despite
+  Android's kernel exec restriction on app storage. An executable non-ELF file
+  in the rootfs or persistent home without a `#!` line returns `ENOEXEC`, so
+  shells run it with `/bin/sh` as on a normal Linux host. These changes remain
+  under the Apache-2.0 notice and source obligation above.
 
 The full Apache-2.0 notice and licence are preserved in this directory; the
 Brazo Native project as a whole is distributed under GPL-3.0.

@@ -1,0 +1,34 @@
+Gate 3 follow-up evidence — build and device metadata
+Date: 2026-12-20T21:13:53Z
+
+Image ID:        gate3-20261220b
+Manifest build:  2026-12-20T21:04:58Z
+Archive:         out/gate3/gate3-rootfs.tar.gz
+Archive size:    1,498,134,476 bytes
+Archive SHA-256: 5df964301e043a06d7834e135bbe3348304ca23775977db60ab73a51ce0554a6
+Manifest SHA:    46056ebc951f19a09023631648c90f41849ac7e7f906d56e478f3b303e48897f
+Manifest sig:    out/gate3/gate3-manifest.json.sig
+Files entries:   32119
+Files list SHA:  c5c25e2a52b1569db06151285a85fac5271b3d0232cde0e8a680af7ca1368ad9
+Hook SHA-256:    af831db06ec6d666405cf3f83f719b1b5ac6a99ffc431f421192dd5d0473acc2
+Hook size:       369760
+Hook build ID:   cecd2e1525c6b86f0ec7115aa9be74c5574aa3f7
+Starship:        1.28.1 (tarball SHA-256 d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4)
+Starship lic.:   ISC (licenses/starship-LICENSE sha256 2587580d0ec4ddc43d1534745a19ffeec0b63186497c2ed4bc36832da91b13e2)
+Dotfiles pin:    aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae (fervflow/dotfiles master)
+APK:             unchanged 0.4.0-gate3 (app code unchanged; hook comes from rootfs)
+
+Device (adb devices -l):
+192.168.1.9:5555  device product:flute_global model:25099RP13G device:flute
+
+Final device state after tests:
+active_image=gate3-20261220b
+previous_image=gate2-20261217
+
+Functional suite: 29/29 PASS (functional/functional-summary.txt)
+Update suite:     10/10 PASS (update/update-summary.txt)
+Dotfiles tests:   90 passed, 0 failed (host: /home/fer/Projects/dotfiles tests/run.sh)
+
+Evidence commands:
+  tools/device-gate3-functional.sh research/2026-12-20-gate3-followup-evidence/functional
+  tools/device-gate3-update.sh research/2026-12-20-gate3-followup-evidence/update

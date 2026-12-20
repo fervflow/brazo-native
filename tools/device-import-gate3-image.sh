@@ -9,7 +9,12 @@ source "$ROOT/tools/toolchain.env.sh"
 
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 adb shell mkdir -p "$EXT"
-adb shell rm -f "$EXT/import-gate3.txt" "$EXT/gate3-rootfs.tar.gz" \
+# A previous URL update leaves brazo-manifest.json/brazo-rootfs.tar.gz behind, and the
+# app prefers those names over gate3-*; clear every import artifact first.
+adb shell rm -f "$EXT/import-gate3.txt" \
+    "$EXT/brazo-manifest.json" "$EXT/brazo-manifest.json.sig" \
+    "$EXT/brazo-rootfs.tar.gz" "$EXT/brazo-rootfs.tar.gz.part" \
+    "$EXT/gate3-rootfs.tar.gz" \
     "$EXT/gate3-manifest.json" "$EXT/gate3-manifest.json.sig"
 echo "==> Pushing archive and manifest to $EXT"
 adb push "$ROOT/out/gate3/gate3-rootfs.tar.gz" "$EXT/gate3-rootfs.tar.gz" >/dev/null

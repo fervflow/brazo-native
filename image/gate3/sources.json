@@ -93,17 +93,17 @@
       "license": "OFL-1.1",
       "source_url": "https://github.com/ryanoasis/nerd-fonts"
     },
-    "oh-my-posh": {
-      "version": "33.4.2",
-      "url": "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-linux-arm64",
-      "sha256": "0b7624ee34f11d616d8d0f03a3762518d379b14e89d2d34928281975eccbd0f2",
-      "license": "MIT",
-      "license_file": "licenses/oh-my-posh-COPYING",
-      "source_url": "https://github.com/JanDeDobbeleer/oh-my-posh"
+    "starship": {
+      "version": "1.28.1",
+      "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz",
+      "sha256": "d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4",
+      "license": "ISC",
+      "license_file": "licenses/starship-LICENSE",
+      "source_url": "https://github.com/starship/starship"
     },
     "dotfiles": {
       "repo": "https://github.com/fervflow/dotfiles.git",
-      "commit": "4ceeeca536445c07901564cced8abb3c406166ec",
+      "commit": "aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae",
       "installed_by": "/usr/local/bin/brazo-dotfiles",
       "target": "~/dotfiles",
       "external": true

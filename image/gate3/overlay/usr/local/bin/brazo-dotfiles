@@ -10,10 +10,10 @@ if [ -r /etc/brazo/brazo-env.sh ]; then
 fi
 : "${HOME:?HOME is not set}"
 REPO="${BRAZO_DOTFILES_SOURCE:-https://github.com/fervflow/dotfiles.git}"
-REF="${BRAZO_DOTFILES_REF:-4ceeeca536445c07901564cced8abb3c406166ec}"
+REF="${BRAZO_DOTFILES_REF:-aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae}"
 BRANCH="${BRAZO_DOTFILES_BRANCH:-master}"
 DIR="${BRAZO_DOTFILES_DIR:-$HOME/dotfiles}"
-DEFAULT_MODULES=(zsh bash-bridge prompt-omp mise terminal-kitty git)
+DEFAULT_MODULES=(zsh bash-bridge prompt-starship mise terminal-kitty git)
 
 ensure_checkout() {
     if [ -d "$DIR/.git" ]; then
@@ -71,9 +71,10 @@ case "$cmd" in
         echo "$DIR"
         ;;
     status)
-        if [ -f "$DIR/bin/dotfiles" ]; then
-            cd "$DIR"
-            DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 bash "$DIR/bin/dotfiles" status "$@"
+        if [ -f "$DIR/dotfiles" ]; then
+            # The hook starts guest files in $HOME through the image loader, so the
+            # cloned installer runs directly; no `bash script` detour is needed.
+            (cd "$DIR" && DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 ./dotfiles status "$@")
         else
             echo "dotfiles checkout missing at $DIR (run: brazo-dotfiles apply)" >&2
             exit 1
@@ -92,8 +93,8 @@ case "$cmd" in
         ;;
     apply|install)
         ensure_checkout
-        if [ ! -f "$DIR/bin/dotfiles" ]; then
-            echo "brazo-dotfiles: $DIR/bin/dotfiles is missing" >&2
+        if [ ! -f "$DIR/dotfiles" ] || [ ! -f "$DIR/bin/dotfiles" ]; then
+            echo "brazo-dotfiles: $DIR/dotfiles is missing" >&2
             exit 1
         fi
         prepare_platform_kitty
@@ -101,9 +102,11 @@ case "$cmd" in
             set -- "${DEFAULT_MODULES[@]}"
         fi
         cd "$DIR"
-        # Android W^X prevents exec of scripts inside app data; run the installer through bash.
+        # Run the cloned installer directly: the native exec hook starts guest scripts
+        # and binaries in $HOME through the image loader (Android's kernel execve
+        # refuses app data, but the hook does not rely on it).
         DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 UV_LINK_MODE=copy \
-            bash "$DIR/bin/dotfiles" --yes apply "$@"
+            ./dotfiles --yes apply "$@"
         commit="$(git -C "$DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
         echo "DOTFILES_OK commit=$commit dir=$DIR modules=$*"
         ;;

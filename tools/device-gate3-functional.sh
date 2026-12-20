@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/toolchain.env.sh
 source "$ROOT/tools/toolchain.env.sh"
 
-EV="${1:-$ROOT/research/2026-12-20-gate3-evidence/functional}"
+EV="${1:-$ROOT/research/2026-12-20-gate3-followup-evidence/functional}"
 SHOTS="$EV/screenshots"
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 PKG=dev.fervflow.brazonative
@@ -203,13 +203,15 @@ printf "g++: "; g++ --version 2>&1 | head -1
 printf "make: "; make --version 2>&1 | head -1
 printf "cmake: "; cmake --version 2>&1 | head -1
 printf "pulseaudio: "; pulseaudio --version 2>&1 | head -1
-printf "oh-my-posh: "; oh-my-posh version 2>&1 | head -1
+printf "starship: "; starship --version 2>&1 | head -1
+printf "oh-my-posh: "; if command -v oh-my-posh >/dev/null 2>&1; then echo present; else echo absent; fi
 ' 30000 02-versions.txt)"
 echo "$VERS" > "$EV/02-stack-versions.txt"
 if echo "$VERS" | grep -q '^zed:' && echo "$VERS" | grep -q '^firefox:' && \
    echo "$VERS" | grep -q '^luciole:' && echo "$VERS" | grep -q '^node: v26' && \
-   echo "$VERS" | grep -q '^playwright:' && echo "$VERS" | grep -q '^oh-my-posh: 33.4.2'; then
-    pass "fixed stack binaries and dev toolchain report versions"
+   echo "$VERS" | grep -q '^playwright:' && echo "$VERS" | grep -q '^starship: starship 1\.28\.1' && \
+   echo "$VERS" | grep -q '^oh-my-posh: absent'; then
+    pass "fixed stack binaries and dev toolchain report versions (Starship; Oh My Posh absent)"
 else
     fail "fixed stack version check"
 fi
@@ -255,25 +257,41 @@ else
     fail "guest compile/run in persistent home"
 fi
 
-say "== dotfiles (external fervflow/dotfiles) + zsh + Oh My Posh =="
+say "== dotfiles (external fervflow/dotfiles) + zsh + Starship + direct home exec =="
 DOT="$(guest_env_out '
 brazo-dotfiles apply 2>&1 | tail -25
 echo "dotfiles_commit=$(git -C "$HOME/dotfiles" rev-parse HEAD 2>/dev/null)"
 ls -l "$HOME/.zshrc" "$HOME/.config/zsh/conf.d/50-aliases.zsh" "$HOME/.config/kitty/kitty.conf" "$HOME/.config/kitty/brazo-theme.conf" "$HOME/.config/kitty/fer.conf" "$HOME/.config/git/fer.gitconfig" 2>&1
-zsh -ic "echo ZSH_INTERACTIVE_OK; echo DOTFILES_PROMPT=\$DOTFILES_PROMPT" > /tmp/g3-zsh.out 2>/tmp/g3-zsh.err; echo "zsh_rc=$?"; cat /tmp/g3-zsh.out; echo "zsh_err_lines=$(wc -l < /tmp/g3-zsh.err)"
-oh-my-posh print primary --config "$HOME/.config/ohmyposh/ferv-theme.toml" > /tmp/g3-omp.out 2>/tmp/g3-omp.err; echo "omp_rc=$? omp_bytes=$(wc -c < /tmp/g3-omp.out) omp_err=$(head -1 /tmp/g3-omp.err)"
+(cd "$HOME/dotfiles" && ./dotfiles list > /tmp/g3-direct.out 2> /tmp/g3-direct.err; echo "direct_dotfiles_rc=$?"; head -2 /tmp/g3-direct.out; echo "direct_err_lines=$(wc -l < /tmp/g3-direct.err)")
+printf "#!/usr/bin/env bash\necho HOME_SCRIPT_DIRECT_OK\n" > "$HOME/direct-script.sh" && chmod +x "$HOME/direct-script.sh" && (cd "$HOME" && ./direct-script.sh); echo "direct_script_rc=$?"
+printf "echo HOME_NOSHEBANG_OK\n" > "$HOME/plain-script.sh" && chmod +x "$HOME/plain-script.sh" && (cd "$HOME" && ./plain-script.sh); echo "plain_script_rc=$?"
+rm -f "$HOME/direct-script.sh" "$HOME/plain-script.sh"
+zsh -ic "echo ZSH_INTERACTIVE_OK; echo DOTFILES_PROMPT=\$DOTFILES_PROMPT; cd \$HOME/dotfiles && ./dotfiles list >/dev/null; echo ZSH_DOTFILES_RC=\$?" > /tmp/g3-zsh.out 2> /tmp/g3-zsh.err; echo "zsh_rc=$?"; cat /tmp/g3-zsh.out; echo "zsh_err_lines=$(wc -l < /tmp/g3-zsh.err)"
+starship --version | head -1; echo "starship_rc=$?"
+starship init zsh > /tmp/g3-starship-init.out 2> /tmp/g3-starship-init.err; echo "starship_init_rc=$? starship_init_bytes=$(wc -c < /tmp/g3-starship-init.out) starship_init_err=$(head -1 /tmp/g3-starship-init.err)"
 brazo-dotfiles status 2>&1 | tail -15
-' 120000 05-dotfiles.txt)"
+' 180000 05-dotfiles.txt)"
 echo "$DOT" > "$EV/05-dotfiles.txt"
-if echo "$DOT" | grep -q 'DOTFILES_OK commit=4ceeeca' && echo "$DOT" | grep -q 'zsh_rc=0'; then
-    pass "dotfiles applied at pinned commit; zsh interactive clean"
+if echo "$DOT" | grep -q 'DOTFILES_OK commit=aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae' && \
+   echo "$DOT" | grep -q 'zsh_rc=0' && echo "$DOT" | grep -q 'mise.*applied' && \
+   ! echo "$DOT" | grep -q 'incomplete'; then
+    pass "dotfiles applied at pinned commit; zsh interactive clean; dotfiles status clean"
 else
     fail "dotfiles/zsh check"
 fi
-if echo "$DOT" | grep -q 'ZSH_INTERACTIVE_OK' && echo "$DOT" | grep -q 'DOTFILES_PROMPT=ohmyposh' && echo "$DOT" | grep -q 'omp_rc=0'; then
-    pass "zsh + Oh My Posh prompt works"
+if echo "$DOT" | grep -q 'ZSH_INTERACTIVE_OK' && echo "$DOT" | grep -q 'DOTFILES_PROMPT=starship' && \
+   echo "$DOT" | grep -q '^starship 1\.28\.1' && echo "$DOT" | grep -q 'starship_init_rc=0.*starship_init_bytes=[1-9]'; then
+    pass "zsh + Starship prompt works"
 else
-    fail "Oh My Posh/zsh prompt"
+    fail "Starship/zsh prompt"
+fi
+if echo "$DOT" | grep -q 'direct_dotfiles_rc=0' && echo "$DOT" | grep -q 'direct_err_lines=0' && \
+   echo "$DOT" | grep -q 'HOME_SCRIPT_DIRECT_OK' && echo "$DOT" | grep -q 'direct_script_rc=0' && \
+   echo "$DOT" | grep -q 'HOME_NOSHEBANG_OK' && echo "$DOT" | grep -q 'plain_script_rc=0' && \
+   echo "$DOT" | grep -q 'ZSH_DOTFILES_RC=0'; then
+    pass "direct exec in persistent home: cloned ./dotfiles, shebang and shebang-less scripts (hook ENOEXEC)"
+else
+    fail "direct exec in persistent home"
 fi
 
 say "== audio: guest PulseAudio -> host AAudio =="

@@ -11,9 +11,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/toolchain.env.sh
 source "$ROOT/tools/toolchain.env.sh"
 
-EV="${1:-$ROOT/research/2026-12-20-gate3-evidence/update}"
+EV="${1:-$ROOT/research/2026-12-20-gate3-followup-evidence/update}"
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 PKG=dev.fervflow.brazonative
+GATE3_ID="${GATE3_IMAGE_ID:-gate3-20261220b}"
 PORT=18080
 BASE="http://localhost:$PORT"
 SERVE="/tmp/opencode/gate3-update-serve"
@@ -97,12 +98,12 @@ done
 R1="$(cat "$EV/01-rollback-1.txt")"
 R2="$(cat "$EV/01-rollback-2.txt")"
 if echo "$R1" | grep -q 'ROLLBACK_OK image=gate2-20261217' && echo "$R1" | grep -q 'marker_after=GATE3_UPDATE_PERSIST' && \
-   echo "$R2" | grep -q 'ROLLBACK_OK image=gate3-20261220' && echo "$R2" | grep -q 'marker_after=GATE3_UPDATE_PERSIST'; then
+   echo "$R2" | grep -q "ROLLBACK_OK image=$GATE3_ID" && echo "$R2" | grep -q 'marker_after=GATE3_UPDATE_PERSIST'; then
     pass "rollback Gate 3 -> Gate 2 -> Gate 3 with persistent home preserved"
 else
     fail "rollback sequence"
 fi
-if [ "$(active)" = "gate3-20261220" ] && [ "$(previous)" = "gate2-20261217" ]; then pass "rollback restores active/previous state"; else fail "rollback state ($(active)/$(previous))"; fi
+if [ "$(active)" = "$GATE3_ID" ] && [ "$(previous)" = "gate2-20261217" ]; then pass "rollback restores active/previous state"; else fail "rollback state ($(active)/$(previous))"; fi
 
 say "== resumable URL download + import (Gate 2 archive via Range server) =="
 # Preseed 1 MiB partial archive; the app must send Range: bytes=1048576- and resume.
@@ -133,7 +134,7 @@ if [ "$(active)" = "gate2-20261217" ]; then
     RB="$(read_result "rollback-back.txt")"
     echo "$RB" > "$EV/02-rollback-back.txt"
     echo "active_after=$(active) previous_after=$(previous) marker_after=$(home_marker)" >> "$EV/02-rollback-back.txt"
-    if echo "$RB" | grep -q 'ROLLBACK_OK image=gate3-20261220' && [ "$(active)" = "gate3-20261220" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+    if echo "$RB" | grep -q "ROLLBACK_OK image=$GATE3_ID" && [ "$(active)" = "$GATE3_ID" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
         pass "rollback back to Gate 3 after URL update, home preserved"
     else
         fail "rollback back after URL update"
@@ -160,7 +161,7 @@ adb shell "am start -n $PKG/.MainActivity --es download_url $BASE/badsig --es re
 wait_file "$EXT/wrong-signature.txt" 30 || true
 WS="$(read_result "wrong-signature.txt")"
 { echo "$WS"; echo "active_after=$(active) marker_after=$(home_marker)"; } > "$EV/03-wrong-signature.txt"
-if echo "$WS" | grep -q 'DOWNLOAD_FAILED' && echo "$WS" | grep -q 'signature verification failed' && [ "$(active)" = "gate3-20261220" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+if echo "$WS" | grep -q 'DOWNLOAD_FAILED' && echo "$WS" | grep -q 'signature verification failed' && [ "$(active)" = "$GATE3_ID" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
     pass "wrong manifest signature refused, active image/home intact"
 else
     fail "wrong signature path ($WS)"
@@ -183,7 +184,7 @@ adb shell "am start -n $PKG/.MainActivity --es download_url $BASE/badsum --es re
 wait_file "$EXT/bad-checksum.txt" 45 || true
 BC="$(read_result "bad-checksum.txt")"
 { echo "$BC"; echo "active_after=$(active) marker_after=$(home_marker)"; } > "$EV/04-bad-checksum.txt"
-if echo "$BC" | grep -q 'DOWNLOAD_FAILED' && echo "$BC" | grep -q 'checksum/size mismatch' && [ "$(active)" = "gate3-20261220" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+if echo "$BC" | grep -q 'DOWNLOAD_FAILED' && echo "$BC" | grep -q 'checksum/size mismatch' && [ "$(active)" = "$GATE3_ID" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
     pass "wrong archive checksum refused before extraction, active/home intact"
 else
     fail "bad checksum path ($BC)"
@@ -204,7 +205,7 @@ adb shell "am start -n $PKG/.MainActivity --es download_url $BASE/lowspace --es 
 wait_file "$EXT/low-space.txt" 30 || true
 LS="$(read_result "low-space.txt")"
 { echo "$LS"; echo "active_after=$(active) marker_after=$(home_marker)"; } > "$EV/05-low-space.txt"
-if echo "$LS" | grep -q 'DOWNLOAD_FAILED' && echo "$LS" | grep -q 'insufficient free space' && [ "$(active)" = "gate3-20261220" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+if echo "$LS" | grep -q 'DOWNLOAD_FAILED' && echo "$LS" | grep -q 'insufficient free space' && [ "$(active)" = "$GATE3_ID" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
     pass "low-space guard refuses update, active/home intact"
 else
     fail "low space path ($LS)"
@@ -229,7 +230,7 @@ adb shell "am start -n $PKG/.MainActivity --es download_url $BASE/badabi --es re
 wait_file "$EXT/bad-abi.txt" 45 || true
 BA="$(read_result "bad-abi.txt")"
 { echo "$BA"; echo "active_after=$(active) marker_after=$(home_marker)"; } > "$EV/06-bad-abi.txt"
-if echo "$BA" | grep -q 'DOWNLOAD_FAILED' && echo "$BA" | grep -q 'runtime ABI mismatch' && [ "$(active)" = "gate3-20261220" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+if echo "$BA" | grep -q 'DOWNLOAD_FAILED' && echo "$BA" | grep -q 'runtime ABI mismatch' && [ "$(active)" = "$GATE3_ID" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
     pass "runtime ABI mismatch refused and failed update rolled back atomically, active/home intact"
 else
     fail "runtime ABI path ($BA)"
@@ -250,7 +251,7 @@ for _ in $(seq 1 200); do
     sleep 0.2
 done
 echo "ready=$READY active=$(active) previous=$(previous) marker=$(home_marker)" > "$EV/07-final-session.txt"
-if [ "$READY" = 1 ] && [ "$(active)" = "gate3-20261220" ] && [ "$(previous)" = "gate2-20261217" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
+if [ "$READY" = 1 ] && [ "$(active)" = "$GATE3_ID" ] && [ "$(previous)" = "gate2-20261217" ] && [ "$(home_marker)" = "GATE3_UPDATE_PERSIST" ]; then
     pass "Gate 3 session starts cleanly after update/rollback tests"
 else
     fail "final session after updates"

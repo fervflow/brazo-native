@@ -1,0 +1,7 @@
+active_image=gate3-20261220b
+previous_image=gate3-20261220
+ready_wall_ms=2955
+1797800864984
+
+1797800863180
+

@@ -1,0 +1,5 @@
+DOWNLOAD_OK image=gate2-20261217 imported and verified image gate2-20261217 (previous: gate3-20261220b) (238960776 bytes)
+active_after=gate2-20261217 previous_after=gate3-20261220b marker_after=GATE3_UPDATE_PERSIST
+--- server log matching rootfs.tar.gz ---
+GET /good/rootfs.tar.gz range=bytes=1048576-
+"GET /good/rootfs.tar.gz HTTP/1.1" 206 -

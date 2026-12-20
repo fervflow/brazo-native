@@ -1,0 +1,58 @@
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/debian.zsh -> ../../../dotfiles/payload/zsh/home/.config/zsh/platform/debian.zsh
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/fedora.zsh -> ../../../dotfiles/payload/zsh/home/.config/zsh/platform/fedora.zsh
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/omarchy.zsh -> ../../../dotfiles/payload/zsh/home/.config/zsh/platform/omarchy.zsh
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/plugins.txt -> ../../dotfiles/payload/zsh/home/.config/zsh/plugins.txt
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/starship.toml -> ../../dotfiles/payload/zsh/home/.config/zsh/starship.toml
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/ohmyposh/ferv-theme.toml -> ../../dotfiles/payload/zsh/home/.config/ohmyposh/ferv-theme.toml
+==> Applying bash-bridge
+OK append /data/user/0/dev.fervflow.brazonative/files/home/.bashrc
+==> Applying prompt-starship
+==> Selecting prompt: starship
+OK DOTFILES_PROMPT set to starship
+  Run `exec zsh` or open a new terminal to activate it.
+OK Starship is available
+  Using /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/starship.toml
+==> Applying mise
+OK mise 2026.12.14 linux-arm64 (2026-12-19) (/usr/local/bin/mise)
+  Global tools: mise use -g node@lts; mise use -g python@3.13
+==> Applying terminal-kitty
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/fer.conf -> ../../dotfiles/payload/terminal-kitty/home/.config/kitty/fer.conf
+OK append /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/kitty.conf
+==> Applying git
+OK link /data/user/0/dev.fervflow.brazonative/files/home/.config/git/fer.gitconfig -> ../../dotfiles/payload/git/home/.config/git/fer.gitconfig
+OK append /data/user/0/dev.fervflow.brazonative/files/home/.config/git/config
+OK done
+DOTFILES_OK commit=aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae dir=/data/user/0/dev.fervflow.brazonative/files/home/dotfiles modules=zsh bash-bridge prompt-starship mise terminal-kitty git
+dotfiles_commit=aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae
+lrwxrwxrwx 1 brazo brazo  57 Dec 20 21:08 /data/user/0/dev.fervflow.brazonative/files/home/.config/git/fer.gitconfig -> ../../dotfiles/payload/git/home/.config/git/fer.gitconfig
+-rw-r--r-- 1 brazo brazo 787 Dec 20 21:07 /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/brazo-theme.conf
+lrwxrwxrwx 1 brazo brazo  65 Dec 20 21:08 /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/fer.conf -> ../../dotfiles/payload/terminal-kitty/home/.config/kitty/fer.conf
+-rw------- 1 brazo brazo 150 Dec 20 21:08 /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/kitty.conf
+lrwxrwxrwx 1 brazo brazo  68 Dec 20 21:08 /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/50-aliases.zsh -> ../../../dotfiles/payload/zsh/home/.config/zsh/conf.d/50-aliases.zsh
+lrwxrwxrwx 1 brazo brazo  32 Dec 20 21:07 /data/user/0/dev.fervflow.brazonative/files/home/.zshrc -> dotfiles/payload/zsh/home/.zshrc
+direct_dotfiles_rc=0
+MODULE             DEFAULT  DESCRIPTION
+bash-bridge        yes      Launch zsh from interactive bash while keeping bash as login shell applied
+direct_err_lines=0
+HOME_SCRIPT_DIRECT_OK
+direct_script_rc=0
+HOME_NOSHEBANG_OK
+plain_script_rc=0
+zsh_rc=0
+ZSH_INTERACTIVE_OK
+DOTFILES_PROMPT=starship
+ZSH_DOTFILES_RC=0
+zsh_err_lines=6
+starship 1.28.1
+starship_rc=0
+starship_init_rc=0 starship_init_bytes=4988 starship_init_err=
+MODULE             STATE        TARGETS
+bash-bridge        applied      /data/user/0/dev.fervflow.brazonative/files/home/.bashrc 
+git                applied      /data/user/0/dev.fervflow.brazonative/files/home/.config/git/fer.gitconfig /data/user/0/dev.fervflow.brazonative/files/home/.config/git/config 
+keyd               not applied  
+mise               applied      /usr/local/bin/mise 
+prompt-omp         not applied  
+prompt-starship    applied      /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/starship.toml 
+terminal-alacritty not applied  
+terminal-kitty     applied      /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/fer.conf /data/user/0/dev.fervflow.brazonative/files/home/.config/kitty/kitty.conf 
+zsh                applied      /data/user/0/dev.fervflow.brazonative/files/home/.zshrc /data/user/0/dev.fervflow.brazonative/files/home/.zprofile /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/completions/_omarchy /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/00-local-env.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/01-omarchy.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/05-exports.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/10-options.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/20-completion.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/30-plugins.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/40-prompt.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/50-aliases.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/60-keys.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/70-tools.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/conf.d/90-local.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/arch.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/debian.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/fedora.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/platform/omarchy.zsh /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/plugins.txt /data/user/0/dev.fervflow.brazonative/files/home/.config/zsh/starship.toml /data/user/0/dev.fervflow.brazonative/files/home/.config/ohmyposh/ferv-theme.toml 

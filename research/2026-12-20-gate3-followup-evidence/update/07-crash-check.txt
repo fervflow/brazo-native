@@ -1,0 +1,1 @@
+12-20 17:13:26.454 I/adbd    (22618): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v time 2>/dev/null | grep -E 'FATAL EXCEPTION|Fatal signal|am_crash.*dev\.fervflow' | tail -5'

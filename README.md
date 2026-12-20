@@ -9,7 +9,17 @@ Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
 opencode/compilers, PulseAudio→host AAudio, D-Bus session/portals/keyring,
 persistent home, and signed image import/update/rollback. Functional checks
 pass 28/28 and update/rollback/error-path checks pass 10/10. Awaiting owner
-review before Gate 4. See the dated
+review before Gate 4.
+
+A follow-up on the same day switched the prompt from Oh My Posh to Starship
+1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
+the Android kernel, starts scripts and binaries in `$HOME`), returns `ENOEXEC`
+for shebang-less guest scripts so shells fall back to `/bin/sh`, and pins
+`fervflow/dotfiles` `aae7af2…` with Brazo Native defaults. Image
+`gate3-20261220b`: functional checks **29/29 PASS**, update/rollback checks
+**10/10 PASS**; evidence and corrections are in the
+[`Gate 3 follow-up note`](research/2026-12-20T211353Z-gate3-followup-starship-direct-exec.md).
+See the dated
 [`Gate 1 report`](research/2026-12-17T172936Z-gate1-report.md),
 [`Gate 2 report`](research/2026-12-17T222734Z-gate2-report.md) and
 [`Gate 3 report`](research/2026-12-20T174500Z-gate3-report.md).

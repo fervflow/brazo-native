@@ -1,0 +1,8 @@
+layers_after_topbar_show=1
+layers_after_topbar_hide=0
+status_after_show=OSK=shown
+		Layer 557be17ae0: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 8575
+split_normal=		Layer 557be17ae0: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 9441
+left_compact=		Layer 557be17ae0: xywh: 0 1208 1484 200, a: 1, namespace: wlroots, pid: 9943
+right_large=		Layer 557be17ae0: xywh: 1076 1088 1484 320, a: 1, namespace: wlroots, pid: 10457
+full_normal=		Layer 557be17ae0: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 10637

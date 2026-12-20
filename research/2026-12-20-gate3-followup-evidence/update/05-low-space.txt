@@ -1,0 +1,2 @@
+DOWNLOAD_FAILED image=gate3-lowspace error=insufficient free space for image gate3-lowspace: need ~2861023205 MiB, available 72230 MiB
+active_after=gate3-20261220b marker_after=GATE3_UPDATE_PERSIST

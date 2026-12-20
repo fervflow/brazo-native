@@ -1,0 +1,30 @@
+PASS session ready (active=gate3-20261220b previous=gate3-20261220, cold wall 2955 ms)
+PASS guest environment and hook present
+PASS fixed stack binaries and dev toolchain report versions (Starship; Oh My Posh absent)
+PASS no proot/Termux/Termux:X11 in host process tree
+PASS guest network DNS + HTTPS works
+PASS guest compilers/Node/Python and git compile/run in persistent home
+PASS dotfiles applied at pinned commit; zsh interactive clean; dotfiles status clean
+PASS zsh + Starship prompt works
+PASS direct exec in persistent home: cloned ./dotfiles, shebang and shebang-less scripts (hook ENOEXEC)
+PASS PulseAudio pipe sink + paplay + AAudio stream
+PASS top-bar Keyboard button shows/hides wvkbd
+PASS OSK full/left/right/split + compact/large geometry
+PASS long-press Keyboard opens layout/size dialog
+PASS app Menu exposes import/update/rollback/keyboard/logs/storage/erase
+PASS Kitty hardware-key input executes command
+PASS Zed window mapped (Wayland/Vulkan)
+PASS Zed opens file, saves edit from tablet keyboard/Ctrl+S
+PASS Zed zbus/Secret Service D-Bus handshake clean
+PASS Secret Service store/lookup
+PASS Firefox Wayland window loads local page
+PASS Firefox no shared-memory tab crash
+PASS Firefox profile stored in persistent home
+PASS Luciole window and OpenGL ES Adreno renderer
+PASS xdg-desktop-portal FileChooser opens GTK dialog
+PASS portal FileChooser closes
+PASS Playwright Chromium launch/page/screenshot
+PASS clipboard Android<->guest
+PASS persistent home survives clean session stop/start (user data + dotfiles + Firefox profile)
+PASS no proot/Termux/X11 wrapper after session restart
+PASS=29 FAIL=0

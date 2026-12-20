@@ -20,7 +20,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate3"
 IMAGE_TAG="brazo-native-gate3-rootfs"
-IMAGE_ID="gate3-20261220"
+IMAGE_ID="gate3-20261220b"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -69,9 +69,9 @@ fetch mise-v2026.12.14-linux-arm64.tar.gz \
 fetch JetBrainsMono.zip \
     "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip" \
     "fab782a66f7d3019da64f6572db9fc5d3a4bcb19f9fa13e2d8a62e3693d6396e"
-fetch oh-my-posh-linux-arm64 \
-    "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-linux-arm64" \
-    "0b7624ee34f11d616d8d0f03a3762518d379b14e89d2d34928281975eccbd0f2"
+fetch starship-aarch64-unknown-linux-musl.tar.gz \
+    "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz" \
+    "d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4"
 
 rm -rf "$CONTEXT"
 mkdir -p "$CONTEXT/image" "$CONTEXT/native" "$CONTEXT/licenses" \
@@ -134,7 +134,8 @@ tar -xJf "$ARTIFACTS/node-v26.15.1-linux-arm64.tar.xz" -C "$EX/opt/brazo"
 mv "$EX/opt/brazo/node-v26.15.1-linux-arm64" "$EX/opt/brazo/node"
 tar -xzf "$ARTIFACTS/mise-v2026.12.14-linux-arm64.tar.gz" -C "$EX/opt/brazo"
 mkdir -p "$EX/usr/local/bin"
-install -m 0755 "$ARTIFACTS/oh-my-posh-linux-arm64" "$EX/usr/local/bin/oh-my-posh"
+tar -xzf "$ARTIFACTS/starship-aarch64-unknown-linux-musl.tar.gz" -C "$EX/usr/local/bin" starship
+chmod 0755 "$EX/usr/local/bin/starship"
 python3 - "$ARTIFACTS/JetBrainsMono.zip" "$EX/usr/share/fonts/truetype/JetBrainsMonoNerdFont" "$EX/usr/share/doc/brazo-native" <<'PY'
 import os, sys, zipfile
 archive, dest, lic_dest = sys.argv[1:]
@@ -184,7 +185,7 @@ echo "==> Assembling licence/notice files"
 cp -f "$ROOT/LICENSE" "$CONTEXT/licenses/LICENSE"
 cp -f "$ROOT/image/gate2/sources.json" "$CONTEXT/licenses/gate2-sources.json"
 cp -f "$ROOT/image/gate3/sources.json" "$CONTEXT/licenses/sources.json"
-cp -f "$ROOT/image/gate3/licenses/oh-my-posh-COPYING" "$CONTEXT/licenses/oh-my-posh-COPYING"
+cp -f "$ROOT/image/gate3/licenses/starship-LICENSE" "$CONTEXT/licenses/starship-LICENSE"
 cp -f "$EX/opt/zed/zed.app/licenses.md" "$CONTEXT/licenses/zed-licenses.md"
 cp -f "$EX/opt/brazo/node/LICENSE" "$CONTEXT/licenses/node-LICENSE" 2>/dev/null || true
 cp -f "$EX/opt/brazo/mise/LICENSE" "$CONTEXT/licenses/mise-LICENSE" 2>/dev/null || true
@@ -238,7 +239,7 @@ The image bundles or links the following components:
 - Node.js 26.15.1 (MIT; node-LICENSE), mise 2026.12.14 (MIT; mise-LICENSE),
   pnpm 12.30.1 (MIT), opencode-ai 1.19.6 (MIT), Playwright 1.66.1 (Apache-2.0)
   and its bundled Chromium browser; JetBrainsMono Nerd Font 3.5.1 (SIL OFL
-  1.1; JetBrainsMono-OFL.txt); Oh My Posh 33.4.2 (MIT; oh-my-posh-COPYING).
+  1.1; JetBrainsMono-OFL.txt); Starship 1.28.1 (ISC; starship-LICENSE).
 - The user shell layer `fervflow/dotfiles` is external and cloned into the
   persistent home by `brazo-dotfiles` (not vendored in the image or repo).
 - Ubuntu 26.04 packages from the 20261217T000000Z snapshot retain their own
@@ -319,7 +320,7 @@ for req in usr/bin/Hyprland usr/lib/aarch64-linux-gnu/libaquamarine.so.15 \
            usr/local/bin/pnpm usr/local/bin/opencode usr/local/bin/playwright \
            usr/bin/pulseaudio usr/bin/gnome-keyring-daemon \
            usr/bin/wvkbd-mobintl usr/local/bin/brazo-dotfiles \
-           usr/local/bin/oh-my-posh \
+           usr/local/bin/starship \
            usr/share/fonts/truetype/JetBrainsMonoNerdFont/JetBrainsMonoNerdFont-Regular.ttf \
            usr/libexec/xdg-desktop-portal usr/libexec/xdg-desktop-portal-gtk; do
     if [[ ! -e "$STAGE_DIR/$req" ]]; then
@@ -422,7 +423,7 @@ manifest = {
         "opencode": g3["opencode"],
         "playwright": g3["playwright"],
         "jetbrains_mono_nerd_font": g3["jetbrains-mono-nerd-font"],
-        "oh_my_posh": g3["oh-my-posh"],
+        "starship": g3["starship"],
         "dotfiles_external": g3["dotfiles"],
     },
     "upstream_pins": {
