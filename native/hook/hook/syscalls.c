@@ -92,6 +92,30 @@ static int is_sigsys_synthetic_success_syscall(int sys_nr) {
 #if defined(__NR_get_robust_list)
     if (sys_nr == __NR_get_robust_list) return 1;
 #endif
+#if defined(__NR_getuid)
+    if (sys_nr == __NR_getuid) return 1;
+#endif
+#if defined(__NR_getuid32)
+    if (sys_nr == __NR_getuid32) return 1;
+#endif
+#if defined(__NR_geteuid)
+    if (sys_nr == __NR_geteuid) return 1;
+#endif
+#if defined(__NR_geteuid32)
+    if (sys_nr == __NR_geteuid32) return 1;
+#endif
+#if defined(__NR_getgid)
+    if (sys_nr == __NR_getgid) return 1;
+#endif
+#if defined(__NR_getgid32)
+    if (sys_nr == __NR_getgid32) return 1;
+#endif
+#if defined(__NR_getegid)
+    if (sys_nr == __NR_getegid) return 1;
+#endif
+#if defined(__NR_getegid32)
+    if (sys_nr == __NR_getegid32) return 1;
+#endif
     return 0;
 }
 

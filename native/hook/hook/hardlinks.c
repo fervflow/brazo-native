@@ -434,14 +434,47 @@ static void load_app_ids(void) {
     uid_t uid = getuid();
     gid_t gid = getgid();
 #else
-    // The real ones (getuid() and syscall() are the hook's own, which answer 0)
-    static uid_t (*orig_getuid)(void) = NULL;
-    static gid_t (*orig_getgid)(void) = NULL;
-    if (!orig_getuid) orig_getuid = (uid_t (*)(void))dlsym(RTLD_NEXT, "getuid");
-    if (!orig_getgid) orig_getgid = (gid_t (*)(void))dlsym(RTLD_NEXT, "getgid");
-    if (!orig_getuid || !orig_getgid) return;
-    uid_t uid = orig_getuid();
-    gid_t gid = orig_getgid();
+    // The hook's own getuid/geteuid answer with the presented ids, and on arm64 a seccomp trap
+    // answers direct getuid calls the same way. Read the kernel's real ids from /proc/self/status
+    // with raw syscalls instead (Uid:/Gid: lines, first field = real uid/gid).
+    uid_t uid = (uid_t)-1;
+    gid_t gid = (gid_t)-1;
+    int fd = (int)brazo_libc_syscall(SYS_openat, AT_FDCWD, "/proc/self/status", O_RDONLY | O_CLOEXEC, 0);
+    if (fd >= 0) {
+        char buf[4096];
+        ssize_t n = brazo_libc_syscall(SYS_read, fd, buf, sizeof(buf) - 1);
+        brazo_libc_syscall(SYS_close, fd);
+        if (n > 0) {
+            buf[n] = '\0';
+            char *p = strstr(buf, "Uid:");
+            if (p) {
+                p += 4;
+                while (*p == ' ' || *p == '\t') p++;
+                char *end = NULL;
+                unsigned long v = strtoul(p, &end, 10);
+                if (end != p) uid = (uid_t)v;
+            }
+            p = strstr(buf, "Gid:");
+            if (p) {
+                p += 4;
+                while (*p == ' ' || *p == '\t') p++;
+                char *end = NULL;
+                unsigned long v = strtoul(p, &end, 10);
+                if (end != p) gid = (gid_t)v;
+            }
+        }
+    }
+    if (uid == (uid_t)-1 || gid == (gid_t)-1) {
+        static uid_t (*orig_getuid)(void) = NULL;
+        static gid_t (*orig_getgid)(void) = NULL;
+        if (!orig_getuid) orig_getuid = (uid_t (*)(void))dlsym(RTLD_NEXT, "getuid");
+        if (!orig_getgid) orig_getgid = (gid_t (*)(void))dlsym(RTLD_NEXT, "getgid");
+        if (orig_getuid && orig_getgid) {
+            if (uid == (uid_t)-1) uid = orig_getuid();
+            if (gid == (gid_t)-1) gid = orig_getgid();
+        }
+    }
+    if (uid == (uid_t)-1 || gid == (gid_t)-1) return;
 #endif
     __atomic_store_n(&g_app_gid, gid, __ATOMIC_RELAXED);
     __atomic_store_n(&g_app_uid, uid, __ATOMIC_RELAXED);

@@ -8,6 +8,9 @@
 
 #ifndef BRAZO_HOST_TEST
 
+#include <linux/filter.h>
+#include <linux/seccomp.h>
+
 #ifndef SYS_SECCOMP
 #define SYS_SECCOMP 1
 #endif
@@ -139,6 +142,33 @@ __attribute__((constructor(101))) static void install_sigsys_handler(void) {
     sa.sa_flags = SA_SIGINFO | SA_RESTART;
     sigemptyset(&sa.sa_mask);
     real_sig(SIGSYS, &sa, NULL);
+
+    // Android's own seccomp filter lets getuid/geteuid/getgid/getegid through untrapped, so code
+    // that calls the syscall directly (Rust's rustix, used by zbus) saw the app's real uid instead
+    // of the ids the hook presents (for example rejecting D-Bus EXTERNAL authentication). Stack a
+    // tiny filter that traps just these four calls with SIGSYS; brazo_sigsys_handler answers them
+    // from ids_now(). Everything else is allowed.
+#if defined(__aarch64__) && defined(__NR_getuid) && defined(__NR_geteuid) && \
+    defined(__NR_getgid) && defined(__NR_getegid) && defined(__NR_seccomp)
+    const char *trap_raw_ids = brazo_libc_getenv("BRAZO_TRAP_RAW_IDS");
+    if (!trap_raw_ids || strcmp(trap_raw_ids, "1") != 0) return;
+    struct sock_filter id_filter[] = {
+        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_getuid, 4, 0),
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_geteuid, 3, 0),
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_getgid, 2, 0),
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_getegid, 1, 0),
+        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_TRAP),
+    };
+    struct sock_fprog id_prog = {
+        .len = (unsigned short)(sizeof(id_filter) / sizeof(id_filter[0])),
+        .filter = id_filter,
+    };
+    if (brazo_libc_syscall(SYS_prctl, PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0) {
+        brazo_libc_syscall(__NR_seccomp, SECCOMP_SET_MODE_FILTER, 0, &id_prog, 0, 0);
+    }
+#endif
 }
 
 int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact) {

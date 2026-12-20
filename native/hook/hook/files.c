@@ -594,33 +594,64 @@ static int proc_status_presented(const char *pathname, int fd, int flags) {
         line += ll;
     }
     if (!changed) goto keep;
-#ifdef __NR_memfd_create
     {
-        int mfd = (int)syscall(__NR_memfd_create, "status", MFD_CLOEXEC | MFD_ALLOW_SEALING);
-        if (mfd >= 0) {
-            if (pwrite(mfd, out, o, 0) == (ssize_t)o) {
-                // a read-only descriptor of it, as the open asked for; where Android refuses to open
-                // a memfd again (API 35), the memfd itself, sealed against writes
-                char self[64];
-                snprintf(self, sizeof(self), "/proc/self/fd/%d", mfd);
-                int ro = (int)syscall(SYS_openat, AT_FDCWD, self, O_RDONLY | ((flags & O_CLOEXEC) ? O_CLOEXEC : 0), 0);
-                if (ro >= 0) {
-                    syscall(SYS_close, mfd);
-                } else {
-                    syscall(SYS_fcntl, mfd, F_ADD_SEALS, F_SEAL_WRITE | F_SEAL_GROW | F_SEAL_SHRINK | F_SEAL_SEAL);
-                    if ((flags & O_CLOEXEC) == 0) syscall(SYS_fcntl, mfd, F_SETFD, 0);
-                    ro = mfd;
+        int ro = -1;
+#ifdef __NR_memfd_create
+        {
+            int mfd = (int)syscall(__NR_memfd_create, "status", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+            if (mfd >= 0) {
+                if (pwrite(mfd, out, o, 0) == (ssize_t)o) {
+                    // a read-only descriptor of the same memory file, as the open asked for
+                    char self[64];
+                    snprintf(self, sizeof(self), "/proc/self/fd/%d", mfd);
+                    ro = (int)syscall(SYS_openat, AT_FDCWD, self, O_RDONLY | ((flags & O_CLOEXEC) ? O_CLOEXEC : 0), 0);
                 }
-                syscall(SYS_close, fd);
-                free(in);
-                free(out);
-                errno = saved;
-                return ro;
+                syscall(SYS_close, mfd);
             }
-            syscall(SYS_close, mfd);
         }
-    }
 #endif
+        // Android 15/16 refuses to open a memfd again through /proc/self/fd (EACCES), and a memfd
+        // itself is always O_RDWR. Chromium checks F_GETFL(O_ACCMODE) == O_RDONLY on what it opens
+        // and traps on O_RDWR, so fall back to an unlinked read-only file in the guest /tmp.
+        if (ro < 0) {
+            static unsigned long seq;
+            char path[PATH_MAX];
+            for (int attempt = 0; attempt < 16 && ro < 0; attempt++) {
+                unsigned long n = __atomic_add_fetch(&seq, 1, __ATOMIC_RELAXED);
+                int len = snprintf(path, sizeof(path), "%s/tmp/.brazo-status-%u-%lu", g_brazo_root, (unsigned)getpid(), n);
+                if (len <= 0 || (size_t)len >= sizeof(path)) break;
+                int wfd = (int)syscall(SYS_openat, AT_FDCWD, path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+                if (wfd < 0) {
+                    if (errno == EEXIST) continue;
+                    break;
+                }
+                size_t done = 0;
+                int ok = 1;
+                while (done < o) {
+                    long w = (long)syscall(SYS_write, wfd, out + done, o - done);
+                    if (w <= 0) {
+                        if (w < 0 && errno == EINTR) continue;
+                        ok = 0;
+                        break;
+                    }
+                    done += (size_t)w;
+                }
+                syscall(SYS_close, wfd);
+                int rfd = -1;
+                if (ok) {
+                    rfd = (int)syscall(SYS_openat, AT_FDCWD, path, O_RDONLY | ((flags & O_CLOEXEC) ? O_CLOEXEC : 0), 0);
+                    if (rfd >= 0) ro = rfd;
+                }
+                syscall(SYS_unlinkat, AT_FDCWD, path, 0);
+            }
+        }
+        if (ro < 0) goto keep;
+        syscall(SYS_close, fd);
+        free(in);
+        free(out);
+        errno = saved;
+        return ro;
+    }
 keep:
     free(in);
     free(out);

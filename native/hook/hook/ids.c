@@ -561,8 +561,41 @@ static void ow_put(uint64_t dev, uint64_t ino, uid_t uid, gid_t gid, int set) {
 static uint64_t g_home_fds[BRAZO_HOME_FD_WORDS];
 static int g_cwd_in_home = -1;
 
+static int is_path_under(const char *path, const char *prefix, size_t plen) {
+    if (!path || !prefix || plen == 0) return 0;
+    if (strncmp(path, prefix, plen) != 0) return 0;
+    return path[plen] == '/' || path[plen] == '\0';
+}
+
+static int is_in_persistent_home(const char *path) {
+    const char *home = brazo_libc_getenv("HOME");
+    if (!home || home[0] != '/') return 0;
+    size_t hlen = strlen(home);
+    while (hlen > 1 && home[hlen - 1] == '/') hlen--;
+    if (is_path_under(path, home, hlen)) return 1;
+    // Android spells the app data directory both /data/user/0/PKG and /data/data/PKG.
+    char alias[PATH_MAX];
+    const char *from = NULL, *to = NULL;
+    static const char user0[] = "/data/user/0/";
+    static const char data[] = "/data/data/";
+    if (hlen >= sizeof(user0) - 1 && strncmp(home, user0, sizeof(user0) - 1) == 0) {
+        from = user0; to = data;
+    } else if (hlen >= sizeof(data) - 1 && strncmp(home, data, sizeof(data) - 1) == 0) {
+        from = data; to = user0;
+    }
+    if (from && hlen - (strlen(from)) + strlen(to) < sizeof(alias)) {
+        size_t n = strlen(to);
+        memcpy(alias, to, n);
+        memcpy(alias + n, home + strlen(from), hlen - strlen(from) + 1);
+        if (is_path_under(path, alias, strlen(alias))) return 1;
+    }
+    return 0;
+}
+
 static int is_in_brazo_home(const char *path) {
-    if (!path || g_brazo_root_len == 0) return 0;
+    if (!path) return 0;
+    if (is_in_persistent_home(path)) return 1;
+    if (g_brazo_root_len == 0) return 0;
     size_t rlen = rootfs_prefix_len(path); // /proc/self/cwd may give the other spelling
     if (rlen == 0) return 0;
     const char *sub = path + rlen;
@@ -954,6 +987,34 @@ __attribute__((unused)) static long sigsys_id_call(int nr, long a0, long a1, lon
 #endif
 #if defined(__NR_setfsgid32)
     case __NR_setfsgid32:
+#endif
+        return (long)ids_now()->ge;
+#if defined(__NR_getuid)
+    case __NR_getuid:
+#endif
+#if defined(__NR_getuid32)
+    case __NR_getuid32:
+#endif
+        return (long)ids_now()->r;
+#if defined(__NR_geteuid)
+    case __NR_geteuid:
+#endif
+#if defined(__NR_geteuid32)
+    case __NR_geteuid32:
+#endif
+        return (long)ids_now()->e;
+#if defined(__NR_getgid)
+    case __NR_getgid:
+#endif
+#if defined(__NR_getgid32)
+    case __NR_getgid32:
+#endif
+        return (long)ids_now()->gr;
+#if defined(__NR_getegid)
+    case __NR_getegid:
+#endif
+#if defined(__NR_getegid32)
+    case __NR_getegid32:
 #endif
         return (long)ids_now()->ge;
     default:

@@ -264,6 +264,24 @@ static const char *rewrite_path_in_root_checked(const char *path, char *buffer, 
         return buffer;
     }
 
+    // /proc/<pid>/root of another process: show the guest rootfs instead of the Android root.
+    // Android refuses to open /proc/<pid>/root with EACCES even for the app's own processes;
+    // xdg-desktop-portal opens the caller's /proc/<pid>/root to tell flatpak/snap/linyaps from
+    // host apps and treats that EACCES as a fatal error instead of falling through to host.
+    // Mapping it to the guest rootfs makes the probe see the same tree a chrooted program does.
+    if (path[1] == 'p' && brazo_has_prefix(path, "/proc/", 6)) {
+        const char *q = path + 6;
+        const char *digits = q;
+        while (*q >= '0' && *q <= '9') q++;
+        if (q > digits && strncmp(q, "/root", 5) == 0 && (q[5] == '\0' || q[5] == '/')) {
+            const char *rest = q + 5;
+            if (g_brazo_root_len + strlen(rest) >= bufsize) return brazo_too_long_path();
+            size_t n = brazo_append(buffer, bufsize, 0, g_brazo_root, g_brazo_root_len);
+            brazo_append(buffer, bufsize, n, rest, strlen(rest));
+            return buffer;
+        }
+    }
+
     // Real host Android kernel & system mounts
     if (is_android_host_path(path)) {
         return path;
