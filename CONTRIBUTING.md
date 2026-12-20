@@ -32,6 +32,18 @@ Rules:
 - Commit progress in small, coherent steps; do not leave a whole gate in one
   uncommitted pile.
 
+## Dated documents and timestamps
+
+Dated snapshot documents under `research/` use UTC timestamps to the second in
+their filenames: `YYYY-MM-DDTHHMMSSZ-slug.md` (for example
+`research/2026-12-15T171101Z-hyprland-vs-sway.md`). Headers use the readable
+form `YYYY-MM-DDTHH:MM:SSZ` (`**Checked:**`, `**Written:**` or
+`**Timestamp:**`). Use the original recording time, never the current time when
+backfilling an older document; later edits add an `**Updated:**` line instead
+of renaming the file. Filenames omit colons to stay Windows/NTFS-safe. Stable
+living documents (`PLAN.md`, `SETUP.md`, `AGENTS.md`, `decisions/gate-0.md`,
+`spikes/gate-1-and-gate-2.md`) keep their names.
+
 ## Branches and squash merges
 
 - `main` is the stable integration branch and must stay buildable.

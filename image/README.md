@@ -13,5 +13,5 @@ Gate 1 image implemented (2026-12-17):
 - `make-metadata.py`, `setup-rootfs.sh` — package/loader/hook metadata and
   minimal guest users/files.
 
-See `research/2026-12-17-gate1-report.md`. The Windows/NTFS workspace staging
+See `research/2026-12-17T172936Z-gate1-report.md`. The Windows/NTFS workspace staging
 happens under `/tmp/opencode` because dpkg filenames contain `:`.

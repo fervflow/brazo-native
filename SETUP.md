@@ -1,6 +1,6 @@
 # Host and tablet setup
 
-**Checked:** 2026-12-17 15:59 UTC on the development machine and with `adb`.
+**Checked:** 2026-12-17T15:59:48Z on the development machine and with `adb`.
 **Purpose:** record what is already available, what the implementing agent will
 provision, and what still needs the owner. No root, bootloader unlock or changes
 to the existing `brazo/` install are required.

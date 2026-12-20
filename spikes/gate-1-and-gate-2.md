@@ -1,6 +1,6 @@
 # Proposed Gate 1 and Gate 2 spike specifications
 
-**Written:** 2026-12-15
+**Written:** 2026-12-15T17:13:30Z
 **Status:** proposal for owner review; no spike has been built yet.
 **Related:** [`../decisions/gate-0.md`](../decisions/gate-0.md) and the tests
 required by [`../../brazo-native-plan.md`](../../brazo-native-plan.md).

@@ -1,6 +1,6 @@
 # Hyprland vs Sway for the nested Brazo Native desktop
 
-**Checked:** 2026-12-15
+**Checked:** 2026-12-15T17:11:01Z
 **Scope:** choose the nested Wayland compositor/window manager for the
 app-hosted display architecture confirmed on 2026-12-15.
 **Verdict:** take **Hyprland 0.57.2 / Aquamarine 0.16.0** into Gate 2 as the

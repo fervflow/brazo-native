@@ -6,7 +6,8 @@
 > later addition; its "v1" recommendations below are superseded by
 > [`../decisions/gate-0.md`](../decisions/gate-0.md).
 
-**Checked:** 2026-12-15
+**Checked:** 2026-12-15T17:12:46Z
+**Updated:** 2026-12-17T15:48:38Z
 **Question:** which actively maintained Neovim distribution gives a
 VS Code-oriented tablet user the easiest path to an IDE-like workflow, while
 staying terminal-first, GPU-free and reproducible in the fixed Ubuntu 26.04

@@ -1,7 +1,7 @@
 # Brazo Native — implementing-agent instructions
 
 **Project root:** `/run/media/fer/Sources/linux_on_arm/brazo-native`
-**Handoff written:** 2026-12-17
+**Handoff written:** 2026-12-17T16:00:10Z
 **State at handoff:** research, decisions and implementation plan exist; **no app
 code, no `.toolchain/`, no git repository yet.**
 
@@ -18,7 +18,7 @@ before touching anything, then read the documents below in order.
 4. `SETUP.md` — verified host/tablet state and toolchain provisioning.
 5. `spikes/gate-1-and-gate-2.md` — acceptance matrix and benchmark protocol for
    the first two gates.
-6. `research/2026-12-15-*.md` — dated evidence for Hyprland/Sway, file managers
+6. `research/2026-12-15T*.md` — dated evidence for Hyprland/Sway, file managers
    and the deferred Neovim research.
 
 `../brazo-native-plan.md` is the owner's original brief. Its "open decisions"
@@ -145,10 +145,11 @@ to a polished launcher, app catalogue, optional apps or the full desktop image.
     Do not bake VS Code or Chrome into a distributed image. Pin and checksum Zed,
     Firefox, Luciole and all upstream source tarballs. Record source pins and
     patch provenance in the repo.
-11. **Evidence protocol:** record date, source URL and version/commit for
-    fast-moving claims; label measurements vs estimates and vendor vs local
+11. **Evidence protocol:** record UTC timestamp, source URL and version/commit
+    for fast-moving claims; label measurements vs estimates and vendor vs local
     numbers. Keep failed experiments and negative results. Do not overwrite the
-    dated research snapshots; add new dated notes under `research/`.
+    dated research snapshots; add new dated notes under `research/` using
+    `YYYY-MM-DDTHHMMSSZ-slug.md` (see `CONTRIBUTING.md`).
 
 ## 6. Verified environment at handoff
 

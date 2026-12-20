@@ -1,6 +1,6 @@
 # Wayland file managers for Brazo Native
 
-**Checked:** 2026-12-15
+**Checked:** 2026-12-15T17:11:57Z
 **Question:** which single file manager fits a Wayland-native, keyboard-first,
 touch-second development desktop, without hidden dependencies on proot, systemd,
 Flatpak or user namespaces?

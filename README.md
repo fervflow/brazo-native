@@ -9,8 +9,8 @@ Vulkan 1.3 Wayland via Turnip/KGSL, 10/10 cold starts, 10/10 warm restarts,
 15-minute idle measurements and a 30-minute active soak. Awaiting owner review
 before Gate 3 (daily-driver stack: Zed, Firefox, Luciole, audio, portals,
 image install/update/rollback). See
-[`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md) and
-[`research/2026-12-17-gate2-report.md`](research/2026-12-17-gate2-report.md).
+[`research/2026-12-17T172936Z-gate1-report.md`](research/2026-12-17T172936Z-gate1-report.md) and
+[`research/2026-12-17T222734Z-gate2-report.md`](research/2026-12-17T222734Z-gate2-report.md).
 **Parent brief:** [`../brazo-native-plan.md`](../brazo-native-plan.md)
 **Reference device:** Redmi Pad 2 Pro — Snapdragon 7s Gen 4, Adreno 810, 8 GB
 RAM, Android 16, kernel 6.1.157, 4K pages, unrooted.
@@ -97,7 +97,7 @@ python3 tools/device-gate2-measure.py soak --minutes 30
 `ANDROID_NDK_HOME` for project scripts only. On HyperOS, enable/confirm
 **Install via USB** on the tablet if `adb install` returns
 `INSTALL_FAILED_USER_RESTRICTED`. Exact commands, versions and evidence are in
-[`research/2026-12-17-wp0-report.md`](research/2026-12-17-wp0-report.md).
+[`research/2026-12-17T162847Z-wp0-report.md`](research/2026-12-17T162847Z-wp0-report.md).
 `opencode.json` optionally configures the project-local Context7 MCP for
 up-to-date library docs.
 
@@ -121,20 +121,20 @@ research/       Dated reports and Gate 1 / Gate 2 evidence
 
 ## Research documents
 
-- [`research/2026-12-15-hyprland-vs-sway.md`](research/2026-12-15-hyprland-vs-sway.md)
+- [`research/2026-12-15T171101Z-hyprland-vs-sway.md`](research/2026-12-15T171101Z-hyprland-vs-sway.md)
   — Hyprland is independent of wlroots (Aquamarine); Sway is the lighter
   compositor, but Hyprland has the existing Android KGSL/SHM patchset. Primary:
   Hyprland, configured lean; fallback: Sway.
-- [`research/2026-12-15-wayland-file-managers.md`](research/2026-12-15-wayland-file-managers.md)
+- [`research/2026-12-15T171157Z-wayland-file-managers.md`](research/2026-12-15T171157Z-wayland-file-managers.md)
   — Luciole, Folio, Flea and Nautilus; source-level touch findings; why Luciole
   is primary and Nautilus the fallback.
-- [`research/2026-12-15-neovim-distributions.md`](research/2026-12-15-neovim-distributions.md)
+- [`research/2026-12-15T171246Z-neovim-distributions.md`](research/2026-12-15T171246Z-neovim-distributions.md)
   — LazyVim/AstroNvim comparison. **Deferred:** not part of v1 per the
   2026-12-17 decision; kept for a later addition.
-- [`research/2026-12-17-gate1-report.md`](research/2026-12-17-gate1-report.md)
+- [`research/2026-12-17T172936Z-gate1-report.md`](research/2026-12-17T172936Z-gate1-report.md)
   — Gate 1 report: native runtime, image/manifest, 57/57 correctness matrix,
   loader guard fail-closed, A/B benchmark results and evidence.
-- [`research/2026-12-17-gate2-report.md`](research/2026-12-17-gate2-report.md)
+- [`research/2026-12-17T222734Z-gate2-report.md`](research/2026-12-17T222734Z-gate2-report.md)
   — Gate 2 report: app-hosted Wayland server, Hyprland 0.57.2 + Aquamarine
   0.16.0, XWayland/Kitty/fuzzel/wvkbd/Vulkan, functional evidence, startup,
   idle, key-latency, scroll and 30-minute soak measurements.

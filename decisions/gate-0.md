@@ -1,6 +1,6 @@
 # Gate 0 decisions
 
-**Recorded:** 2026-12-15, updated 2026-12-17
+**Recorded:** 2026-12-15T17:09:47Z, updated 2026-12-17T15:48:27Z
 **Owner decisions:** confirmed in conversation on 2026-12-15 and 2026-12-17.
 **Status:** Gate 0 decisions are settled. Implementation plan:
 [`../PLAN.md`](../PLAN.md). Nothing is implemented yet.
@@ -120,7 +120,7 @@ adaptations. Baseline config disables animations, blur and shadows.
   build is part of the image pipeline.
 
 Evidence and performance caveats:
-[`../research/2026-12-15-hyprland-vs-sway.md`](../research/2026-12-15-hyprland-vs-sway.md).
+[`../research/2026-12-15T171101Z-hyprland-vs-sway.md`](../research/2026-12-15T171101Z-hyprland-vs-sway.md).
 
 ### D8 — File manager: Luciole, with Nautilus as gate fallback
 
@@ -133,7 +133,7 @@ Noctalia/NickH Ubuntu 26.04 arm64 package or a verified source build.
   and touch validation exist. Flea is not a v1 candidate.
 
 Evidence, source-level touch findings and sandbox notes:
-[`../research/2026-12-15-wayland-file-managers.md`](../research/2026-12-15-wayland-file-managers.md).
+[`../research/2026-12-15T171157Z-wayland-file-managers.md`](../research/2026-12-15T171157Z-wayland-file-managers.md).
 
 ### D9 — Packaging and update model
 

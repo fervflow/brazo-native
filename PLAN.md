@@ -1,6 +1,6 @@
 # Brazo Native — implementation plan
 
-**Written:** 2026-12-17
+**Written:** 2026-12-17T15:48:04Z
 **Status:** approved direction, implementation not started.
 **Owner decisions:** see [`decisions/gate-0.md`](decisions/gate-0.md).
 **Companion documents:** [`research/`](research/) for evidence,
@@ -46,7 +46,7 @@ wrapper flags used today. If Zed fails Gate 3, VS Code becomes the fallback
 candidate only after the owner agrees; it is not silently swapped in.
 
 **Neovim is deferred.** The LazyVim/AstroNvim research remains in
-[`research/2026-12-15-neovim-distributions.md`](research/2026-12-15-neovim-distributions.md)
+[`research/2026-12-15T171246Z-neovim-distributions.md`](research/2026-12-15T171246Z-neovim-distributions.md)
 for a later addition; no Neovim configuration or plugin cache is built into v1.
 
 ---
