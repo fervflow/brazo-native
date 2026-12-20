@@ -2,6 +2,7 @@
 package dev.fervflow.brazonative
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -26,10 +27,12 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -55,7 +58,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var surfaceView: SurfaceView
     private lateinit var keysBar: HorizontalScrollView
     private lateinit var keysToggle: Button
+    private lateinit var keyboardButton: Button
     private lateinit var startStopButton: Button
+    private lateinit var menuButton: Button
 
     private val worker = Executors.newSingleThreadExecutor { r ->
         Thread(r, "BrazoNativeWorker").apply { isDaemon = true }
@@ -68,8 +73,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var surfaceAttached = false
     private var surfaceReady = false
     private var sessionRunning = false
+    private var sessionStopping = false
     private var sessionHandle: GuestSession.Handle? = null
     private var sessionGeneration = 0
+    private var audioStarted = false
+    private var oskMode = "full"
+    private var oskSize = "normal"
 
     private var clipboardManager: ClipboardManager? = null
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
@@ -87,6 +96,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             window.setDecorFitsSystemWindows(false)
         }
         manager = ImageManager(this)
+        manager.recoverInterruptedUpdate()?.let { Log.i(ImageManager.TAG, it) }
 
         buildUi()
         startDisplayServer()
@@ -122,6 +132,23 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         topBar.addView(statusView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
+        val prefs = getSharedPreferences("brazo", MODE_PRIVATE)
+        oskMode = prefs.getString("osk_mode", "full") ?: "full"
+        oskSize = prefs.getString("osk_size", "normal") ?: "normal"
+        keyboardButton = Button(this).apply {
+            text = "Keyboard"
+            textSize = 12f
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(16, 0, 16, 0)
+            setOnClickListener { toggleOsk() }
+            setOnLongClickListener {
+                showKeyboardOptions()
+                true
+            }
+        }
+        topBar.addView(keyboardButton)
+
         keysToggle = Button(this).apply {
             text = "Keys"
             textSize = 12f
@@ -145,6 +172,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             }
         }
         topBar.addView(startStopButton)
+        menuButton = Button(this).apply {
+            text = "Menu"
+            textSize = 12f
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(16, 0, 16, 0)
+            setOnClickListener { showMenu() }
+        }
+        topBar.addView(menuButton)
         root.addView(topBar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -199,14 +235,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         addTapKey(keysRow, "Bksp", KeyMap.KEY_BACKSPACE)
         addTapKey(keysRow, "Enter", KeyMap.KEY_ENTER)
         val oskButton = makeKeyButton("OSK")
-        oskButton.setOnClickListener {
-            if (sessionRunning) {
-                worker.execute {
-                    val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
-                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr.trim()}")
-                }
-            }
-        }
+        oskButton.setOnClickListener { toggleOsk() }
         keysRow.addView(oskButton)
         addTapKey(keysRow, "F11", KeyMap.KEY_F11)
         keysBar.addView(keysRow)
@@ -214,6 +243,248 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         setContentView(root)
+    }
+
+    private fun showMenu() {
+        val actions = arrayOf(
+            "Import image from external files",
+            "Install or update image from URL",
+            "Rollback to previous image",
+            "Keyboard options (layout/size)",
+            "Export logs",
+            "Storage and images",
+            "Erase persistent home",
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Brazo Native")
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> runMenuImport()
+                    1 -> promptDownloadUrl()
+                    2 -> runMenuRollback()
+                    3 -> showKeyboardOptions()
+                    4 -> runMenuExportLogs()
+                    5 -> runMenuStorage()
+                    6 -> confirmEraseHome()
+                }
+            }
+            .show()
+    }
+
+    private fun showKeyboardOptions() {
+        val items = arrayOf(
+            "Full-width layout" + if (oskMode == "full") "  ✓" else "",
+            "Left one-handed layout" + if (oskMode == "left") "  ✓" else "",
+            "Right one-handed layout" + if (oskMode == "right") "  ✓" else "",
+            "Split layout" + if (oskMode == "split") "  ✓" else "",
+            "Compact height" + if (oskSize == "compact") "  ✓" else "",
+            "Normal height" + if (oskSize == "normal") "  ✓" else "",
+            "Large height" + if (oskSize == "large") "  ✓" else "",
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Keyboard options")
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> setOskConfig("full", oskSize)
+                    1 -> setOskConfig("left", oskSize)
+                    2 -> setOskConfig("right", oskSize)
+                    3 -> setOskConfig("split", oskSize)
+                    4 -> setOskConfig(oskMode, "compact")
+                    5 -> setOskConfig(oskMode, "normal")
+                    6 -> setOskConfig(oskMode, "large")
+                }
+            }
+            .show()
+    }
+
+    private fun setOskConfig(mode: String, size: String) {
+        oskMode = mode
+        oskSize = size
+        getSharedPreferences("brazo", MODE_PRIVATE).edit()
+            .putString("osk_mode", mode)
+            .putString("osk_size", size)
+            .apply()
+        worker.execute {
+            val r = GuestRunner.run(
+                manager,
+                "exec /usr/local/bin/brazo-osk-config $mode $size",
+                5_000L,
+            )
+            val ok = r.exitCode == 0 && !r.timedOut
+            val message = if (ok) "Keyboard: $mode / $size"
+            else "Keyboard options failed: ${r.stderr.trim().ifEmpty { "exit ${r.exitCode}" }}"
+            if (!ok) Log.w(ImageManager.TAG, message)
+            mainHandler.post {
+                if (!isFinishing) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun showResultPanel(text: String) {
+        if (!sessionRunning) gate1Panel.visibility = View.VISIBLE
+        setOutput(text)
+    }
+
+    private fun runMenuImport() {
+        if (sessionRunning) {
+            Toast.makeText(this, "Stop the session before importing", Toast.LENGTH_SHORT).show()
+            return
+        }
+        worker.execute {
+            setUi("Importing image ...", "")
+            val r = manager.importFromExternal(force = true) { msg ->
+                runOnUiThread { statusView.text = msg }
+            }
+            refreshStatus()
+            val out = if (r.ok) "IMPORT_OK image=${r.imageId} ${r.message}"
+            else "IMPORT_FAILED image=${r.imageId ?: ""} error=${r.error}"
+            Log.i(ImageManager.TAG, out)
+            mainHandler.post { showResultPanel(out) }
+        }
+    }
+
+    private fun promptDownloadUrl() {
+        if (sessionRunning) {
+            Toast.makeText(this, "Stop the session before updating the image", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val prefs = getSharedPreferences("brazo", MODE_PRIVATE)
+        val input = EditText(this).apply {
+            hint = "https://host/path-to-image/ (manifest.json, manifest.json.sig, rootfs.tar.gz)"
+            setSingleLine(true)
+            setText(prefs.getString("download_url", "") ?: "")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Install or update from URL")
+            .setMessage("Base URL containing manifest.json, manifest.json.sig and rootfs.tar.gz. Downloads resume from .part files.")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Download") { _, _ ->
+                val url = input.text.toString().trim()
+                if (url.isNotEmpty()) {
+                    prefs.edit().putString("download_url", url).apply()
+                    runDownload(url, null)
+                }
+            }
+            .show()
+    }
+
+    private fun runDownload(url: String, resultName: String?) {
+        if (sessionRunning) return
+        worker.execute {
+            setUi("Downloading image ...", "")
+            val r = manager.downloadAndImport(url) { msg ->
+                runOnUiThread { statusView.text = msg }
+            }
+            refreshStatus()
+            val out = if (r.ok) "DOWNLOAD_OK image=${r.imageId} ${r.message}"
+            else "DOWNLOAD_FAILED image=${r.imageId ?: ""} error=${r.error}"
+            Log.i(ImageManager.TAG, out)
+            if (!resultName.isNullOrBlank()) writeResultFile(resultName, out + "\n")
+            mainHandler.post { showResultPanel(out) }
+        }
+    }
+
+    private fun runMenuRollback() {
+        if (sessionRunning) {
+            Toast.makeText(this, "Stop the session before rolling back", Toast.LENGTH_SHORT).show()
+            return
+        }
+        worker.execute {
+            val r = manager.rollbackToPrevious()
+            refreshStatus()
+            val out = if (r.ok) "ROLLBACK_OK image=${r.imageId} ${r.message}"
+            else "ROLLBACK_FAILED image=${r.imageId ?: ""} error=${r.error}"
+            Log.i(ImageManager.TAG, out)
+            mainHandler.post { showResultPanel(out) }
+        }
+    }
+
+    private fun runMenuExportLogs() {
+        worker.execute {
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(java.util.Date())
+            val outFile = File(manager.externalDir(), "brazo-logs-$stamp.txt")
+            val sb = StringBuilder()
+            sb.appendLine("Brazo Native logs $stamp")
+            sb.appendLine("app=${ImageManager.APP_VERSION} active=${manager.activeImageId() ?: "none"} previous=${manager.previousImageId() ?: "none"}")
+            val candidates = ArrayList<File>()
+            candidates.add(File(runDir(), "session.log"))
+            candidates.add(File(manager.homeDir, "brazo-session.log"))
+            manager.logsDir.listFiles()?.forEach { candidates.add(it) }
+            for (f in candidates) {
+                if (!f.isFile) continue
+                sb.appendLine("===== ${f.absolutePath} =====")
+                try { sb.append(f.readText()) } catch (_: Exception) {}
+                sb.appendLine()
+            }
+            try { outFile.writeText(sb.toString()) } catch (_: Exception) {}
+            mainHandler.post {
+                Toast.makeText(this, "Logs exported: ${outFile.absolutePath}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun runMenuStorage() {
+        worker.execute {
+            val freeMb = manager.imagesDir.usableSpace / (1024 * 1024)
+            val lines = StringBuilder()
+            lines.appendLine("free (filesDir): $freeMb MiB")
+            lines.appendLine("active: ${manager.activeImageId() ?: "none"}")
+            lines.appendLine("previous: ${manager.previousImageId() ?: "none"}")
+            manager.imagesDir.listFiles()?.sortedBy { it.name }?.forEach { dir ->
+                val size = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                lines.appendLine("${dir.name}: ${size / (1024 * 1024)} MiB")
+            }
+            mainHandler.post { showResultPanel(lines.toString()) }
+        }
+    }
+
+    private fun confirmEraseHome() {
+        AlertDialog.Builder(this)
+            .setTitle("Erase persistent home?")
+            .setMessage("This deletes files in ${manager.homeDir.absolutePath} and keeps the installed image.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Erase") { _, _ ->
+                if (sessionRunning) {
+                    Toast.makeText(this, "Stop the session first", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                worker.execute {
+                    manager.homeDir.listFiles()?.forEach { it.deleteRecursively() }
+                    mainHandler.post { Toast.makeText(this, "Home erased", Toast.LENGTH_SHORT).show() }
+                }
+            }
+            .show()
+    }
+
+    private fun toggleOsk() {
+        if (!sessionRunning) {
+            Toast.makeText(this, "Start the Linux session first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        worker.execute {
+            val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
+            val state = r.stdout.lineSequence()
+                .map { it.trim() }
+                .firstOrNull { it.startsWith("OSK=") }
+                ?.removePrefix("OSK=")
+            val message = when {
+                r.exitCode != 0 || r.timedOut -> {
+                    val reason = r.stderr.trim().takeIf { it.isNotEmpty() }
+                        ?: if (r.timedOut) "timed out" else "exit ${r.exitCode}"
+                    Log.w(ImageManager.TAG, "osk toggle failed ($reason): ${r.stdout.trim()}")
+                    "On-screen keyboard failed: $reason"
+                }
+                state == "shown" || state == "launched" -> "On-screen keyboard shown"
+                state == "hidden" -> "On-screen keyboard hidden"
+                else -> "On-screen keyboard toggled"
+            }
+            if (r.exitCode == 0 && !r.timedOut) Log.i(ImageManager.TAG, message)
+            mainHandler.post {
+                if (!isFinishing) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -302,6 +573,20 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /* ------------------------------------------------------------------ */
 
     private fun runDir(): File = File(filesDir, "run").apply { mkdirs() }
+
+    private fun startAudioBridge() {
+        if (audioStarted) return
+        val fifo = File(runDir(), "brazo-audio.fifo")
+        audioStarted = AudioBridge.nativeStart(fifo.absolutePath, 48000, 2)
+        Log.i(ImageManager.TAG, "audio bridge start=$audioStarted fifo=${fifo.absolutePath}")
+    }
+
+    private fun stopAudioBridge() {
+        if (!audioStarted) return
+        AudioBridge.nativeStop()
+        audioStarted = false
+        Log.i(ImageManager.TAG, "audio bridge stopped")
+    }
 
     private fun startDisplayServer() {
         if (displayStarted) return
@@ -439,6 +724,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 sessionRunning = false
                 sessionHandle = null
                 SessionService.stop(this)
+                stopAudioBridge()
                 startStopButton.text = "Start"
                 releaseAllStickyModifiers()
                 statusView.text = "Image $imageId. Session exited ($code)."
@@ -457,6 +743,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         sessionHandle = handle
         sessionRunning = true
+        startAudioBridge()
         startStopButton.text = "Stop"
         statusView.text = "Image $imageId. Session running."
         setOutput(
@@ -473,13 +760,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun stopSession() {
+        if (sessionStopping) return
         val handle = sessionHandle
         sessionHandle = null
-        sessionRunning = false
+        sessionStopping = true
         sessionGeneration++
         releaseAllStickyModifiers()
         mainHandler.post {
-            startStopButton.text = "Start"
+            startStopButton.text = "Stopping ..."
             statusView.text = "Stopping session ..."
         }
         worker.execute {
@@ -494,11 +782,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                         "pkill -TERM -f /usr/bin/wvkbd-mobintl 2>/dev/null; " +
                         "pkill -TERM -f brazo-clipboard-bridge 2>/dev/null; true"
                 }
-                GuestRunner.run(manager, cmd, 15_000L)
+                GuestRunner.run(manager, cmd, 25_000L)
             }
+            stopAudioBridge()
             handle?.stop()
             SessionService.stop(this)
             mainHandler.post {
+                // Keep sessionRunning true while stopping so a Start intent cannot race the
+                // stop script and have its new session killed by the old cleanup.
+                sessionRunning = false
+                sessionStopping = false
                 startStopButton.text = "Start"
                 val id = manager.activeImageId()
                 statusView.text = if (id != null) "Image $id. Session stopped." else "No image installed."
@@ -512,6 +805,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val handle = sessionHandle
         sessionHandle = null
         sessionRunning = false
+        sessionStopping = false
         if (handle != null) {
             try {
                 manager.activeImageId()?.let { id ->
@@ -527,6 +821,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             } catch (_: Exception) {}
             handle.stop()
         }
+        stopAudioBridge()
         SessionService.stop(this)
         if (displayStarted) {
             DisplayServer.nativeStop()
@@ -672,13 +967,30 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             stopSession()
             return
         }
-        if (intent.getBooleanExtra("osk_toggle", false)) {
-            if (sessionRunning) {
+        val downloadUrl = intent.getStringExtra("download_url")
+        if (!downloadUrl.isNullOrBlank()) {
+            runDownload(downloadUrl, intent.getStringExtra("result"))
+            return
+        }
+        if (intent.getBooleanExtra("rollback", false)) {
+            if (!sessionRunning) {
                 worker.execute {
-                    val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-osk-toggle", 5_000L)
-                    if (r.exitCode != 0) Log.w(ImageManager.TAG, "osk toggle failed: ${r.stderr.trim()}")
+                    val r = manager.rollbackToPrevious()
+                    val out = if (r.ok) {
+                        "ROLLBACK_OK image=${r.imageId} ${r.message}"
+                    } else {
+                        "ROLLBACK_FAILED image=${r.imageId ?: ""} error=${r.error}"
+                    }
+                    setOutput(out)
+                    val resultName = intent.getStringExtra("result")
+                    if (!resultName.isNullOrBlank()) writeResultFile(resultName, out + "\n")
+                    refreshStatus()
                 }
             }
+            return
+        }
+        if (intent.getBooleanExtra("osk_toggle", false)) {
+            toggleOsk()
             return
         }
         if (intent.hasExtra("clipboard_set_file")) {

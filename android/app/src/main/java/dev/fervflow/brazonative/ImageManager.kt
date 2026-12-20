@@ -28,7 +28,7 @@ class ImageManager(private val context: Context) {
 
     companion object {
         const val TAG = "BrazoImage"
-        const val APP_VERSION = "0.3.0-gate2"
+        const val APP_VERSION = "0.4.0-gate3"
         const val RUNTIME_ABI = 1
         const val HOOK_ABI = 1
         const val DEFAULT_IMAGE_ID = "gate1-20261217"
@@ -40,9 +40,9 @@ class ImageManager(private val context: Context) {
         const val PUBKEY_ASSET = "brazo-manifest-pub.pem"
         // Accepted import file names in the app-specific external files dir,
         // newest naming first, with Gate 1 names kept for compatibility.
-        val IMPORT_MANIFESTS = listOf("brazo-manifest.json", "gate2-manifest.json", "gate1-manifest.json")
-        val IMPORT_SIGNATURES = listOf("brazo-manifest.json.sig", "gate2-manifest.json.sig", "gate1-manifest.json.sig")
-        val IMPORT_ARCHIVES = listOf("brazo-rootfs.tar.gz", "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
+        val IMPORT_MANIFESTS = listOf("brazo-manifest.json", "gate3-manifest.json", "gate2-manifest.json", "gate1-manifest.json")
+        val IMPORT_SIGNATURES = listOf("brazo-manifest.json.sig", "gate3-manifest.json.sig", "gate2-manifest.json.sig", "gate1-manifest.json.sig")
+        val IMPORT_ARCHIVES = listOf("brazo-rootfs.tar.gz", "gate3-rootfs.tar.gz", "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
     }
 
     data class LoaderTarget(
@@ -95,6 +95,102 @@ class ImageManager(private val context: Context) {
     fun manifestFile(imageId: String): File = File(imageDir(imageId), MANIFEST_NAME)
     fun signatureFile(imageId: String): File = File(imageDir(imageId), SIGNATURE_NAME)
     private fun activeImageFile(): File = File(stateDir, "active_image.txt")
+    private fun previousImageFile(): File = File(stateDir, "previous_image.txt")
+    private fun rollbackFile(): File = File(stateDir, "rollback.json")
+
+    fun previousImageId(): String? {
+        val f = previousImageFile()
+        if (!f.isFile) return null
+        val id = f.readText().trim()
+        if (id.isEmpty() || id == activeImageId() || !manifestFile(id).isFile) return null
+        return id
+    }
+
+    private fun recordImageSwitch(newId: String) {
+        val old = activeImageId()
+        if (!old.isNullOrEmpty() && old != newId && manifestFile(old).isFile) {
+            previousImageFile().writeText(old)
+        }
+        activeImageFile().writeText(newId)
+        rollbackFile().delete()
+    }
+
+    private fun writeRollbackState(from: String?, to: String, phase: String) {
+        try {
+            val o = JSONObject()
+            o.put("from", from ?: "")
+            o.put("to", to)
+            o.put("phase", phase)
+            o.put("timestamp", System.currentTimeMillis())
+            rollbackFile().writeText(o.toString())
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Recover safely if the process died during extraction/verification/switch. */
+    fun recoverInterruptedUpdate(): String? {
+        val f = rollbackFile()
+        if (!f.isFile) return null
+        var from = ""
+        return try {
+            val o = JSONObject(f.readText())
+            from = o.optString("from")
+            val active = activeImageId()
+            if (active == null || !verifyImage(active).ok) {
+                if (from.isNotEmpty() && manifestFile(from).isFile && verifyImage(from).ok) {
+                    activeImageFile().writeText(from)
+                }
+            }
+            imagesDir.listFiles()?.forEach { dir ->
+                File(dir, "rootfs.staging").deleteRecursively()
+                File(dir, "rootfs.old").let { old ->
+                    val root = File(dir, ROOTFS_NAME)
+                    if (!root.exists() && old.exists()) old.renameTo(root)
+                    else if (root.exists() && old.exists()) old.deleteRecursively()
+                }
+            }
+            f.delete()
+            "recovered interrupted image update (restored=${activeImageId() ?: "none"}, from=$from)"
+        } catch (e: Exception) {
+            f.delete()
+            "recovered interrupted image update (state parse error: ${e.message})"
+        }
+    }
+
+    /** Startup self-test: run /bin/true and git --version (when present), plus Hyprland presence. */
+    fun selfTestImage(imageId: String): String? {
+        val root = rootfsDir(imageId)
+        if (!root.isDirectory) return "rootfs missing"
+        val hasGit = File(root, "usr/bin/git").isFile
+        val hasHypr = File(root, "usr/bin/Hyprland").isFile
+        val cmd = buildString {
+            append("set -e\n/bin/true\n")
+            if (hasGit) append("if [ -x /usr/bin/git ]; then /usr/bin/git --version >/dev/null 2>&1; fi\n")
+            if (hasHypr) append("if [ -x /usr/bin/Hyprland ]; then test -r /usr/bin/Hyprland; fi\n")
+            append("echo BRAZO_SELFTEST_OK\n")
+        }
+        val r = GuestRunner.runWithImage(this, imageId, cmd, 30_000L)
+        if (r.exitCode != 0 || r.timedOut || !r.stdout.contains("BRAZO_SELFTEST_OK")) {
+            return "startup self-test failed (exit=${r.exitCode}, timedOut=${r.timedOut}): " +
+                (r.stderr.trim().ifEmpty { r.error ?: r.stdout.trim() }.take(300))
+        }
+        return null
+    }
+
+    fun rollbackToPrevious(): ImportResult {
+        val prev = previousImageId()
+            ?: return ImportResult(false, null, "no previous image available", "")
+        val v = verifyImage(prev)
+        if (!v.ok) return ImportResult(false, prev, "previous image failed verification: ${v.error}", "")
+        selfTestImage(prev)?.let { return ImportResult(false, prev, it, "") }
+        val old = activeImageId()
+        activeImageFile().writeText(prev)
+        if (!old.isNullOrEmpty() && old != prev && manifestFile(old).isFile) {
+            previousImageFile().writeText(old)
+        }
+        rollbackFile().delete()
+        return ImportResult(true, prev, null, "rolled back to image $prev (previous now ${old ?: "none"})")
+    }
 
     fun activeImageId(): String? {
         val f = activeImageFile()
@@ -186,6 +282,118 @@ class ImageManager(private val context: Context) {
         return Verification(true, imageId, m, null)
     }
 
+    private fun downloadFile(url: String, dest: File, expectedSize: Long, log: (String) -> Unit) {
+        val part = File(dest.parentFile, dest.name + ".part")
+        dest.parentFile?.mkdirs()
+        var existing = if (part.isFile) part.length() else 0L
+        if (existing > expectedSize) {
+            part.delete()
+            existing = 0L
+        }
+        if (existing == expectedSize && existing > 0L) {
+            if (!part.renameTo(dest)) {
+                part.copyTo(dest, overwrite = true)
+                part.delete()
+            }
+            return
+        }
+        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 15_000
+        conn.readTimeout = 30_000
+        conn.instanceFollowRedirects = true
+        if (existing > 0L) conn.setRequestProperty("Range", "bytes=$existing-")
+        val code = conn.responseCode
+        val append: Boolean
+        when (code) {
+            java.net.HttpURLConnection.HTTP_OK -> append = false
+            java.net.HttpURLConnection.HTTP_PARTIAL -> append = true
+            416 -> {
+                conn.disconnect()
+                if (existing == expectedSize && existing > 0L) {
+                    if (!part.renameTo(dest)) {
+                        part.copyTo(dest, overwrite = true)
+                        part.delete()
+                    }
+                    return
+                }
+                part.delete()
+                throw java.io.IOException("HTTP 416 for range request")
+            }
+            else -> {
+                conn.disconnect()
+                throw java.io.IOException("HTTP $code for $url")
+            }
+        }
+        val out = java.io.FileOutputStream(part, append)
+        try {
+            conn.inputStream.use { input ->
+                val buf = ByteArray(1 shl 16)
+                var total = if (append) existing else 0L
+                var lastLog = 0L
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    out.write(buf, 0, n)
+                    total += n
+                    if (total - lastLog >= 16L * 1024 * 1024 || total >= expectedSize) {
+                        lastLog = total
+                        log("downloaded ${dest.name}: ${total / (1024 * 1024)} / ${expectedSize / (1024 * 1024)} MiB")
+                    }
+                }
+            }
+            out.fd.sync()
+        } finally {
+            out.close()
+            conn.disconnect()
+        }
+        if (expectedSize > 0 && part.length() != expectedSize) {
+            throw java.io.IOException("short download ${dest.name}: got ${part.length()} expected $expectedSize")
+        }
+        if (dest.exists()) dest.delete()
+        if (!part.renameTo(dest)) {
+            part.copyTo(dest, overwrite = true)
+            part.delete()
+        }
+    }
+
+    fun downloadAndImport(baseUrl: String, log: (String) -> Unit = {}): ImportResult {
+        val base = baseUrl.trim().trimEnd('/')
+        if (base.isEmpty()) return ImportResult(false, null, "empty download URL", "")
+        if (!base.startsWith("https://") && !base.startsWith("http://127.0.0.1") &&
+            !base.startsWith("http://localhost")) {
+            return ImportResult(false, null, "download URL must be https:// (HTTP only for localhost testing)", "")
+        }
+        val ext = externalDir().apply { mkdirs() }
+        val mf = File(ext, "brazo-manifest.json")
+        val sig = File(ext, "brazo-manifest.json.sig")
+        val archive = File(ext, "brazo-rootfs.tar.gz")
+        return try {
+            log("downloading manifest ...")
+            downloadFile("$base/manifest.json", mf, 0L, log)
+            downloadFile("$base/manifest.json.sig", sig, 0L, log)
+            val mbytes = mf.readBytes()
+            val sbytes = sig.readBytes()
+            verifySignature(mbytes, sbytes)?.let {
+                return ImportResult(false, null, it, "")
+            }
+            val m = parseManifest(mbytes)
+            if (m.architecture != "arm64-v8a") {
+                return ImportResult(false, m.imageId, "unsupported image architecture '${m.architecture}'", "")
+            }
+            val required = m.archiveSize * 3L + 256L * 1024L * 1024L
+            if (imagesDir.usableSpace in 1 until required) {
+                return ImportResult(false, m.imageId,
+                    "insufficient free space for image ${m.imageId}: need ~${required / (1024 * 1024)} MiB, " +
+                        "available ${imagesDir.usableSpace / (1024 * 1024)} MiB", "")
+            }
+            log("downloading ${m.imageId} archive (${m.archiveSize / (1024 * 1024)} MiB, resumable) ...")
+            downloadFile("$base/rootfs.tar.gz", archive, m.archiveSize, log)
+            importFromExternal(force = true, log = log)
+        } catch (e: Exception) {
+            ImportResult(false, null, "download failed: ${e.javaClass.simpleName}: ${e.message}", "")
+        }
+    }
+
     fun importFromExternal(force: Boolean = true, log: (String) -> Unit = {}): ImportResult {
         val ext = externalDir().apply { mkdirs() }
         val srcManifest = IMPORT_MANIFESTS.map { File(ext, it) }.firstOrNull { it.isFile }
@@ -233,10 +441,43 @@ class ImageManager(private val context: Context) {
                     "expected sha256=${m.archiveSha256} size=${m.archiveSize}", "")
         }
 
+        val freeBytes = imagesDir.usableSpace
+        val requiredBytes = archiveSize * 3L + 256L * 1024L * 1024L
+        if (freeBytes in 1 until requiredBytes) {
+            return ImportResult(false, m.imageId,
+                "insufficient free space: need ~${requiredBytes / (1024 * 1024)} MiB, " +
+                    "available ${freeBytes / (1024 * 1024)} MiB", "")
+        }
+
         val dir = imageDir(m.imageId).apply { mkdirs() }
+        val root = rootfsDir(m.imageId)
+        val old = File(dir, "rootfs.old")
         val staging = File(dir, "rootfs.staging")
+        val mfOld = File(dir, "$MANIFEST_NAME.old")
+        val sigOld = File(dir, "$SIGNATURE_NAME.old")
+        fun restoreManifests() {
+            if (mfOld.exists()) {
+                manifestFile(m.imageId).delete()
+                mfOld.renameTo(manifestFile(m.imageId))
+            } else {
+                manifestFile(m.imageId).delete()
+            }
+            if (sigOld.exists()) {
+                signatureFile(m.imageId).delete()
+                sigOld.renameTo(signatureFile(m.imageId))
+            } else {
+                signatureFile(m.imageId).delete()
+            }
+        }
+        fun restoreOldRoot() {
+            root.deleteRecursively()
+            if (old.exists()) old.renameTo(root)
+            restoreManifests()
+            rollbackFile().delete()
+        }
         if (staging.exists()) staging.deleteRecursively()
         staging.mkdirs()
+        writeRollbackState(activeImageId(), m.imageId, "extract")
 
         log("extracting rootfs archive ...")
         val tarOut = StringBuilder()
@@ -257,10 +498,12 @@ class ImageManager(private val context: Context) {
             tarCode = p.waitFor()
         } catch (e: Exception) {
             staging.deleteRecursively()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId, "tar extraction failed to start: ${e.message}", "")
         }
         if (tarCode != 0) {
             staging.deleteRecursively()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId,
                 "tar extraction failed (exit $tarCode): ${tarOut.toString().takeLast(500)}", "")
         }
@@ -272,48 +515,68 @@ class ImageManager(private val context: Context) {
             normalizeExtractedPermissions(staging)
         } catch (e: Exception) {
             staging.deleteRecursively()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId, "permission normalisation failed: ${e.message}", "")
         }
 
+        writeRollbackState(activeImageId(), m.imageId, "verify")
         val tmpMf = File(dir, "$MANIFEST_NAME.tmp")
         val tmpSig = File(dir, "$SIGNATURE_NAME.tmp")
         tmpMf.writeBytes(mbytes)
         tmpSig.writeBytes(sbytes)
-        if (manifestFile(m.imageId).exists()) manifestFile(m.imageId).delete()
-        if (signatureFile(m.imageId).exists()) signatureFile(m.imageId).delete()
+        mfOld.delete()
+        sigOld.delete()
+        if (manifestFile(m.imageId).exists()) manifestFile(m.imageId).renameTo(mfOld)
+        if (signatureFile(m.imageId).exists()) signatureFile(m.imageId).renameTo(sigOld)
         if (!tmpMf.renameTo(manifestFile(m.imageId))) {
             staging.deleteRecursively()
+            restoreManifests()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId, "could not install manifest", "")
         }
         if (!tmpSig.renameTo(signatureFile(m.imageId))) {
             staging.deleteRecursively()
+            restoreManifests()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId, "could not install manifest signature", "")
         }
 
-        val root = rootfsDir(m.imageId)
-        val old = File(dir, "rootfs.old")
+        writeRollbackState(activeImageId(), m.imageId, "switch")
         if (old.exists()) old.deleteRecursively()
         if (root.exists()) {
             if (!root.renameTo(old)) {
                 staging.deleteRecursively()
+                restoreManifests()
+                rollbackFile().delete()
                 return ImportResult(false, m.imageId, "could not move old rootfs aside", "")
             }
         }
         if (!staging.renameTo(root)) {
             if (old.exists()) old.renameTo(root)
+            restoreManifests()
+            rollbackFile().delete()
             return ImportResult(false, m.imageId, "could not activate extracted rootfs", "")
         }
 
         val verify = verifyImage(m.imageId)
         if (!verify.ok) {
-            root.deleteRecursively()
-            if (old.exists()) old.renameTo(root)
+            restoreOldRoot()
             return ImportResult(false, m.imageId, verify.error ?: "image verification failed", "")
         }
+        log("running startup self-test ...")
+        val selfTest = selfTestImage(m.imageId)
+        if (selfTest != null) {
+            restoreOldRoot()
+            return ImportResult(false, m.imageId, selfTest, "")
+        }
         if (old.exists()) old.deleteRecursively()
-        activeImageFile().writeText(m.imageId)
+        mfOld.delete()
+        sigOld.delete()
+        recordImageSwitch(m.imageId)
         Log.i(TAG, "imported and verified image ${m.imageId}")
-        return ImportResult(true, m.imageId, null, "imported and verified image ${m.imageId} (${archiveSize} bytes)")
+        val prev = previousImageId()?.let { " (previous: $it)" } ?: ""
+        return ImportResult(true, m.imageId, null,
+            "imported and verified image ${m.imageId}$prev (${archiveSize} bytes)")
     }
 
     private fun normalizeExtractedPermissions(root: File) {

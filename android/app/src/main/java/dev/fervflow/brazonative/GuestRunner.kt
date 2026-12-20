@@ -25,10 +25,19 @@ object GuestRunner {
         command: String,
         timeoutMs: Long = 120_000L,
         log: (String) -> Unit = {},
+    ): RunResult = runWithImage(manager, manager.activeImageId(), command, timeoutMs, log)
+
+    fun runWithImage(
+        manager: ImageManager,
+        imageId: String?,
+        command: String,
+        timeoutMs: Long = 120_000L,
+        log: (String) -> Unit = {},
     ): RunResult {
-        val imageId = manager.activeImageId()
-            ?: return RunResult(-1, "", "", false,
+        if (imageId == null) {
+            return RunResult(-1, "", "", false,
                 "no image installed; push $IMAGE_HINT to ${manager.externalDir().absolutePath} and import")
+        }
         val verification = manager.verifyImage(imageId)
         if (!verification.ok) {
             return RunResult(-1, "", "", false,
@@ -132,5 +141,5 @@ object GuestRunner {
         appendLine("STDERR_END")
     }
 
-    private const val IMAGE_HINT = "rootfs tar.gz, manifest.json and manifest.json.sig (Gate 2 or Gate 1 names)"
+    private const val IMAGE_HINT = "rootfs tar.gz, manifest.json and manifest.json.sig (Gate 3/2/1 names)"
 }
