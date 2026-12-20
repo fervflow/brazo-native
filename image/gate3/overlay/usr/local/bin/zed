@@ -1,0 +1,10 @@
+#!/bin/sh
+# Official Zed arm64 build staged under /opt/zed/zed.app.
+# No user namespaces on Android: the bwrap AI sandbox is unavailable; core
+# editing runs without it.
+# zbus/rustix uses direct geteuid syscalls; trap raw id calls in this process
+# tree so the hook presents the same uid as ld.so/libc and D-Bus EXTERNAL auth
+# succeeds. Other applications (notably static Go binaries) do not get the
+# trap, so their runtimes never see an unexpected SIGSYS.
+export BRAZO_TRAP_RAW_IDS=1
+exec /opt/zed/zed.app/bin/zed "$@"
