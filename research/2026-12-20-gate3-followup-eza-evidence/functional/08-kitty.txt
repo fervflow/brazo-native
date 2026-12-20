@@ -1,0 +1,3 @@
+kitty_geom=5 5 2550 1398
+-rw------- 1 brazo brazo 0 Dec 20 21:46 /tmp/brazo-run/tmp/g3-kitty-key
+GATE3_KITTY_OK

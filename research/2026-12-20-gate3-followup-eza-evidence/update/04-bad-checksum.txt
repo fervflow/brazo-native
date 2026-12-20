@@ -1,0 +1,2 @@
+DOWNLOAD_FAILED image=gate3-badsum error=archive checksum/size mismatch: got sha256=5bde8791660b2e936d6a9e9819142df7dbb73245d46f33e3a5d46d8426fba4c0 size=4, expected sha256=0000000000000000000000000000000000000000000000000000000000000000 size=4
+active_after=gate3-20261220c marker_after=GATE3_UPDATE_PERSIST

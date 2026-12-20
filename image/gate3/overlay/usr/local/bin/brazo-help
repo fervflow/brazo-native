@@ -1,0 +1,10 @@
+#!/bin/sh
+# Show the Brazo Native guest keyboard/touch shortcuts.
+doc=/usr/share/doc/brazo-native/keyboard-shortcuts.md
+if [ -r "$doc" ]; then
+    cat "$doc"
+else
+    echo "brazo-help: $doc is missing" >&2
+    echo "Hyprland shortcuts: Super+R fuzzel, Super+Return kitty, Super+B firefox, Super+E luciole, Super+Z zed" >&2
+    exit 1
+fi

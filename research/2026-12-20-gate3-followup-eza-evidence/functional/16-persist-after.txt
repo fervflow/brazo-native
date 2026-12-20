@@ -1,0 +1,3 @@
+GATE3_PERSIST_1797803246
+/data/user/0/dev.fervflow.brazonative/files/home/.config/mozilla/firefox/profiles.ini
+/data/user/0/dev.fervflow.brazonative/files/home/.zshrc

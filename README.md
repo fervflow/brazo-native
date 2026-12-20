@@ -19,6 +19,12 @@ for shebang-less guest scripts so shells fall back to `/bin/sh`, and pins
 `gate3-20261220b`: functional checks **29/29 PASS**, update/rollback checks
 **10/10 PASS**; evidence and corrections are in the
 [`Gate 3 follow-up note`](research/2026-12-20T211353Z-gate3-followup-starship-direct-exec.md).
+
+A second fix, image `gate3-20261220c`, installs **eza** and **zoxide** so the
+personal zsh aliases (including `ll`) and zoxide integration work, and ships
+the keyboard/touch shortcut sheet plus `brazo-help`: functional checks
+**30/30 PASS**, update/rollback checks **10/10 PASS**; see the
+[`eza/shortcuts follow-up note`](research/2026-12-20T214850Z-gate3-followup-eza-shortcuts.md).
 See the dated
 [`Gate 1 report`](research/2026-12-17T172936Z-gate1-report.md),
 [`Gate 2 report`](research/2026-12-17T222734Z-gate2-report.md) and
@@ -60,8 +66,25 @@ modified by this workspace.
 | Launcher | fuzzel |
 | On-screen keyboard | wvkbd (guest layer-shell virtual-keyboard OSK; not an Android IME bridge) |
 | Shell / dotfiles | zsh + bash bridge + `fervflow/dotfiles` |
-| Dev tools | git, mise, Node LTS, Python, pnpm, Playwright Chromium, opencode, compilers |
+| Dev tools | git, mise, Node LTS, Python, pnpm, Playwright Chromium, opencode, compilers, eza, zoxide |
 | Packaging | Small APK + first-run signed Ubuntu image; atomic switch, rollback, separate home |
+
+## Guest keyboard shortcuts
+
+Inside the nested Hyprland session, **Super** is the Windows/Meta key:
+`Super+R` opens the **fuzzel** app launcher, `Super+Return` Kitty,
+`Super+B` Firefox, `Super+E` Luciole, `Super+Z` Zed; `Super+Q` closes a
+window, `Super+V` toggles floating, `Super+1…0` switches workspaces,
+`Super+Shift+1…0` moves a window, arrow keys with Super focus a direction,
+and `Super+Shift+M` exits the guest session.
+
+On the tablet without a hardware keyboard: tap **Keys** in the Android top
+bar to show the extra-keys bar, tap sticky **Super**, then **R** to open
+fuzzel; tap **Keyboard** (or **OSK**) to show the guest wvkbd keyboard and
+type the app name. Inside a guest terminal, `brazo-help` prints the full
+list and `hyprctl binds` shows the active Hyprland bindings; the configuration
+is `/etc/brazo/hypr/hyprland.lua` and the source copy of the shortcut sheet is
+[`image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
 
 ## WP0 build and install
 

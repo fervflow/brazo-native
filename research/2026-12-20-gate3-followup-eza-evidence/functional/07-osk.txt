@@ -1,0 +1,8 @@
+layers_after_topbar_show=1
+layers_after_topbar_hide=0
+status_after_show=OSK=shown
+		Layer 5563c59580: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 6810
+split_normal=		Layer 5563c59580: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 7722
+left_compact=		Layer 5563c59580: xywh: 0 1208 1484 200, a: 1, namespace: wlroots, pid: 8104
+right_large=		Layer 5563c59580: xywh: 1076 1088 1484 320, a: 1, namespace: wlroots, pid: 8478
+full_normal=		Layer 5565a4ca00: xywh: 0 1158 2560 250, a: 1, namespace: wlroots, pid: 8857

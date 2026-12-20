@@ -20,7 +20,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate3"
 IMAGE_TAG="brazo-native-gate3-rootfs"
-IMAGE_ID="gate3-20261220b"
+IMAGE_ID="gate3-20261220c"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -282,7 +282,7 @@ chmod 0755 "$STAGE_DIR/usr/local/bin/brazo-session" "$STAGE_DIR/usr/local/bin/br
     "$STAGE_DIR/usr/local/bin/firefox" "$STAGE_DIR/usr/local/bin/zed" \
     "$STAGE_DIR/usr/local/bin/brazo-osk-config" \
     "$STAGE_DIR/usr/local/bin/brazo-session-sync-env" \
-    "$STAGE_DIR/usr/local/bin/brazo-dotfiles"
+    "$STAGE_DIR/usr/local/bin/brazo-dotfiles" "$STAGE_DIR/usr/local/bin/brazo-help"
 chmod 0644 "$STAGE_DIR/etc/brazo/hypr/hyprland.lua" \
     "$STAGE_DIR/etc/xdg/xdg-desktop-portal/hyprland-portals.conf"
 python3 - "$STAGE_DIR" <<'PY'
@@ -319,8 +319,9 @@ for req in usr/bin/Hyprland usr/lib/aarch64-linux-gnu/libaquamarine.so.15 \
            usr/local/bin/mise opt/brazo/mise/bin/mise \
            usr/local/bin/pnpm usr/local/bin/opencode usr/local/bin/playwright \
            usr/bin/pulseaudio usr/bin/gnome-keyring-daemon \
-           usr/bin/wvkbd-mobintl usr/local/bin/brazo-dotfiles \
-           usr/local/bin/starship \
+           usr/bin/wvkbd-mobintl usr/local/bin/brazo-dotfiles usr/local/bin/brazo-help \
+           usr/local/bin/starship usr/bin/eza usr/bin/zoxide \
+           usr/share/doc/brazo-native/keyboard-shortcuts.md \
            usr/share/fonts/truetype/JetBrainsMonoNerdFont/JetBrainsMonoNerdFont-Regular.ttf \
            usr/libexec/xdg-desktop-portal usr/libexec/xdg-desktop-portal-gtk; do
     if [[ ! -e "$STAGE_DIR/$req" ]]; then

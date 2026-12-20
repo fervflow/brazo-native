@@ -86,7 +86,8 @@ RUN set -eux; \
         /usr/local/bin/brazo-session /usr/local/bin/brazo-session-stop \
         /usr/local/bin/brazo-clipboard-bridge /usr/local/bin/brazo-osk-toggle \
         /usr/local/bin/firefox /usr/local/bin/zed /usr/local/bin/brazo-osk-config \
-        /usr/local/bin/brazo-session-sync-env /usr/local/bin/brazo-dotfiles; \
+        /usr/local/bin/brazo-session-sync-env /usr/local/bin/brazo-dotfiles \
+        /usr/local/bin/brazo-help; \
     fc-cache -f >/dev/null 2>&1 || true; \
     chmod 644 /etc/brazo/hypr/hyprland.lua /etc/brazo/vulkan/freedreno_icd.json \
         /etc/xdg/xdg-desktop-portal/hyprland-portals.conf; \

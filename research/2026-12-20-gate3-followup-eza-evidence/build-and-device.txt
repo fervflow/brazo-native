@@ -1,0 +1,34 @@
+Gate 3 follow-up (eza/zoxide + shortcuts) evidence — build and device metadata
+Date: 2026-12-20T21:48:50Z
+
+Image ID:        gate3-20261220c
+Manifest build:  2026-12-20T21:42:09Z
+Archive:         out/gate3/gate3-rootfs.tar.gz
+Archive size:    1,499,938,433 bytes
+Archive SHA-256: 57f9f880d1b8b057db805b0376aa289945d86190cbc3c431e61a3e57a85d834d
+Manifest SHA:    2b73507ecd079b1f2118fea5847d724ec1612753f63ca851ddf9b6c6a6b0b0af
+Manifest sig:    out/gate3/gate3-manifest.json.sig
+Files entries:   32142
+Files list SHA:  73c38b14d91051d3fae9689554dbca18dd2fbc273dd65d17d39f9e46bd1333f8
+Hook SHA-256:    af831db06ec6d666405cf3f83f719b1b5ac6a99ffc431f421192dd5d0473acc2
+Hook size:       369760
+Hook build ID:   cecd2e1525c6b86f0ec7115aa9be74c5574aa3f7
+Starship:        1.28.1 (unchanged)
+eza:             0.23.4-1ubuntu1 (/usr/bin/eza)
+zoxide:          0.9.8-1 (/usr/bin/zoxide)
+Dotfiles pin:    aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae (unchanged)
+APK:             unchanged 0.4.0-gate3
+
+Device (adb devices -l):
+192.168.1.9:5555  device product:flute_global model:25099RP13G device:flute
+
+Final device state after tests:
+active_image=gate3-20261220c
+previous_image=gate2-20261217
+
+Functional suite: 30/30 PASS (functional/functional-summary.txt)
+Update suite:     10/10 PASS (update/update-summary.txt)
+
+Evidence commands:
+  tools/device-gate3-functional.sh research/2026-12-20-gate3-followup-eza-evidence/functional
+  tools/device-gate3-update.sh research/2026-12-20-gate3-followup-eza-evidence/update

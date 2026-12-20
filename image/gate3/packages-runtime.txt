@@ -12,6 +12,7 @@ dbus
 dconf-cli
 dconf-gsettings-backend
 desktop-file-utils
+eza
 file
 findutils
 fontconfig
@@ -171,4 +172,5 @@ xwayland
 xz-utils
 zip
 zlib1g
+zoxide
 zsh

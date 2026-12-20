@@ -1,0 +1,4 @@
+title=ok
+h1=Playwright works
+PLAYWRIGHT_OK
+playwright_rc=0

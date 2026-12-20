@@ -11,10 +11,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/toolchain.env.sh
 source "$ROOT/tools/toolchain.env.sh"
 
-EV="${1:-$ROOT/research/2026-12-20-gate3-followup-evidence/update}"
+EV="${1:-$ROOT/research/2026-12-20-gate3-followup-eza-evidence/update}"
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 PKG=dev.fervflow.brazonative
-GATE3_ID="${GATE3_IMAGE_ID:-gate3-20261220b}"
+GATE3_ID="${GATE3_IMAGE_ID:-gate3-20261220c}"
 PORT=18080
 BASE="http://localhost:$PORT"
 SERVE="/tmp/opencode/gate3-update-serve"

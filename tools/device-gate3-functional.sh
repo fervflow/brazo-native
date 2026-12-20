@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/toolchain.env.sh
 source "$ROOT/tools/toolchain.env.sh"
 
-EV="${1:-$ROOT/research/2026-12-20-gate3-followup-evidence/functional}"
+EV="${1:-$ROOT/research/2026-12-20-gate3-followup-eza-evidence/functional}"
 SHOTS="$EV/screenshots"
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 PKG=dev.fervflow.brazonative
@@ -204,14 +204,19 @@ printf "make: "; make --version 2>&1 | head -1
 printf "cmake: "; cmake --version 2>&1 | head -1
 printf "pulseaudio: "; pulseaudio --version 2>&1 | head -1
 printf "starship: "; starship --version 2>&1 | head -1
+printf "eza_path: "; command -v eza || echo absent
+printf "zoxide_path: "; command -v zoxide || echo absent
+printf "brazo_help_path: "; command -v brazo-help || echo absent
 printf "oh-my-posh: "; if command -v oh-my-posh >/dev/null 2>&1; then echo present; else echo absent; fi
 ' 30000 02-versions.txt)"
 echo "$VERS" > "$EV/02-stack-versions.txt"
 if echo "$VERS" | grep -q '^zed:' && echo "$VERS" | grep -q '^firefox:' && \
    echo "$VERS" | grep -q '^luciole:' && echo "$VERS" | grep -q '^node: v26' && \
    echo "$VERS" | grep -q '^playwright:' && echo "$VERS" | grep -q '^starship: starship 1\.28\.1' && \
+   echo "$VERS" | grep -q '^eza_path: /usr/bin/eza' && echo "$VERS" | grep -q '^zoxide_path: /usr/bin/zoxide' && \
+   echo "$VERS" | grep -q '^brazo_help_path: /usr/local/bin/brazo-help' && \
    echo "$VERS" | grep -q '^oh-my-posh: absent'; then
-    pass "fixed stack binaries and dev toolchain report versions (Starship; Oh My Posh absent)"
+    pass "fixed stack binaries and dev toolchain report versions (Starship, eza, zoxide; Oh My Posh absent)"
 else
     fail "fixed stack version check"
 fi
@@ -266,7 +271,7 @@ ls -l "$HOME/.zshrc" "$HOME/.config/zsh/conf.d/50-aliases.zsh" "$HOME/.config/ki
 printf "#!/usr/bin/env bash\necho HOME_SCRIPT_DIRECT_OK\n" > "$HOME/direct-script.sh" && chmod +x "$HOME/direct-script.sh" && (cd "$HOME" && ./direct-script.sh); echo "direct_script_rc=$?"
 printf "echo HOME_NOSHEBANG_OK\n" > "$HOME/plain-script.sh" && chmod +x "$HOME/plain-script.sh" && (cd "$HOME" && ./plain-script.sh); echo "plain_script_rc=$?"
 rm -f "$HOME/direct-script.sh" "$HOME/plain-script.sh"
-zsh -ic "echo ZSH_INTERACTIVE_OK; echo DOTFILES_PROMPT=\$DOTFILES_PROMPT; cd \$HOME/dotfiles && ./dotfiles list >/dev/null; echo ZSH_DOTFILES_RC=\$?" > /tmp/g3-zsh.out 2> /tmp/g3-zsh.err; echo "zsh_rc=$?"; cat /tmp/g3-zsh.out; echo "zsh_err_lines=$(wc -l < /tmp/g3-zsh.err)"
+zsh -ic "echo ALIAS_LL=\$(alias ll); echo EZA=\$(command -v eza); echo ZOXIDE=\$(command -v zoxide); echo PLUGIN_GIT=\$(whence -w gst); echo PLUGIN_EXTRACT=\$(whence -w extract); echo PLUGIN_FZF_TAB=\$(whence -w fzf-tab-complete); echo PLUGIN_AUTOSUGGEST=\$(whence -w _zsh_autosuggest_start); echo BRAZO_HELP=\$(brazo-help | head -1); echo ZSH_INTERACTIVE_OK; echo DOTFILES_PROMPT=\$DOTFILES_PROMPT; cd \$HOME/dotfiles && ./dotfiles list >/dev/null; echo ZSH_DOTFILES_RC=\$?" > /tmp/g3-zsh.out 2> /tmp/g3-zsh.err; echo "zsh_rc=$?"; cat /tmp/g3-zsh.out; echo "zsh_err_lines=$(wc -l < /tmp/g3-zsh.err)"
 starship --version | head -1; echo "starship_rc=$?"
 starship init zsh > /tmp/g3-starship-init.out 2> /tmp/g3-starship-init.err; echo "starship_init_rc=$? starship_init_bytes=$(wc -c < /tmp/g3-starship-init.out) starship_init_err=$(head -1 /tmp/g3-starship-init.err)"
 brazo-dotfiles status 2>&1 | tail -15
@@ -284,6 +289,16 @@ if echo "$DOT" | grep -q 'ZSH_INTERACTIVE_OK' && echo "$DOT" | grep -q 'DOTFILES
     pass "zsh + Starship prompt works"
 else
     fail "Starship/zsh prompt"
+fi
+if echo "$DOT" | grep -q 'ALIAS_LL=.*eza' && echo "$DOT" | grep -q 'EZA=/usr/bin/eza' && \
+   echo "$DOT" | grep -q 'ZOXIDE=/usr/bin/zoxide' && \
+   echo "$DOT" | grep -q 'PLUGIN_GIT=gst: alias' && echo "$DOT" | grep -q 'PLUGIN_EXTRACT=extract: function' && \
+   echo "$DOT" | grep -q 'PLUGIN_FZF_TAB=fzf-tab-complete: function' && \
+   echo "$DOT" | grep -q 'PLUGIN_AUTOSUGGEST=_zsh_autosuggest_start: function' && \
+   echo "$DOT" | grep -q 'BRAZO_HELP=# Brazo Native'; then
+    pass "zsh aliases (eza ll), zoxide and Antidote plugins work; brazo-help available"
+else
+    fail "zsh aliases/Antidote plugins"
 fi
 if echo "$DOT" | grep -q 'direct_dotfiles_rc=0' && echo "$DOT" | grep -q 'direct_err_lines=0' && \
    echo "$DOT" | grep -q 'HOME_SCRIPT_DIRECT_OK' && echo "$DOT" | grep -q 'direct_script_rc=0' && \

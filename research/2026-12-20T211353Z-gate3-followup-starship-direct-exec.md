@@ -1,5 +1,11 @@
 # Gate 3 follow-up — Starship, direct guest execution and dotfiles pin
 
+**Updated:** 2026-12-20T21:48:50Z — image `gate3-20261220c` adds eza and
+zoxide (the `ll`/eza aliases were inactive because the binary was absent) and
+ships the keyboard/touch shortcut sheet and `brazo-help`; see
+[`2026-12-20T214850Z-gate3-followup-eza-shortcuts.md`](2026-12-20T214850Z-gate3-followup-eza-shortcuts.md).
+The `gate3-20261220b` results below remain as recorded for that build.
+
 **Written:** 2026-12-20T21:13:53Z
 **Device:** Redmi Pad 2 Pro (`flute_global`, model `25099RP13G`), Android 16 /
 API 36, `arm64-v8a`, build `BP2A.250605.031.A3`, Adreno 810, wireless adb
