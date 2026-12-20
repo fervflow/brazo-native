@@ -1,16 +1,18 @@
 # Brazo Native
 
-**Status:** WP0, **Gate 1 (native userland spike)** and **Gate 2 (app-hosted
-Wayland display + nested Hyprland)** are implemented and verified on the Redmi
-as of 2026-12-17. Gate 2 includes the app-hosted Wayland server, Hyprland
-0.57.2 + Android-patched Aquamarine 0.16.0 SHM presentation, XWayland, Kitty,
-fuzzel, wvkbd, touch/modifier/clipboard input, rotation and background/resume,
-Vulkan 1.3 Wayland via Turnip/KGSL, 10/10 cold starts, 10/10 warm restarts,
-15-minute idle measurements and a 30-minute active soak. Awaiting owner review
-before Gate 3 (daily-driver stack: Zed, Firefox, Luciole, audio, portals,
-image install/update/rollback). See
-[`research/2026-12-17T172936Z-gate1-report.md`](research/2026-12-17T172936Z-gate1-report.md) and
-[`research/2026-12-17T222734Z-gate2-report.md`](research/2026-12-17T222734Z-gate2-report.md).
+**Status:** WP0, **Gate 1 (native userland)**, **Gate 2 (app-hosted Wayland
+display + nested Hyprland)** and **Gate 3 (daily-driver MVP)** are implemented
+and verified on the Redmi as of 2026-12-20. Gate 3 completes the fixed stack:
+Zed 1.33.0 (Vulkan/Turnip Wayland + portals/Secret Service), Firefox 162.0.1,
+Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
+`fervflow/dotfiles` (pinned), git/mise/Node 26/Python/pnpm/Playwright Chromium/
+opencode/compilers, PulseAudio→host AAudio, D-Bus session/portals/keyring,
+persistent home, and signed image import/update/rollback. Functional checks
+pass 28/28 and update/rollback/error-path checks pass 10/10. Awaiting owner
+review before Gate 4. See the dated
+[`Gate 1 report`](research/2026-12-17T172936Z-gate1-report.md),
+[`Gate 2 report`](research/2026-12-17T222734Z-gate2-report.md) and
+[`Gate 3 report`](research/2026-12-20T174500Z-gate3-report.md).
 **Parent brief:** [`../brazo-native-plan.md`](../brazo-native-plan.md)
 **Reference device:** Redmi Pad 2 Pro — Snapdragon 7s Gen 4, Adreno 810, 8 GB
 RAM, Android 16, kernel 6.1.157, 4K pages, unrooted.
@@ -46,7 +48,7 @@ modified by this workspace.
 | Browser | Firefox from Mozilla's arm64 package; Chrome/Helium optional later |
 | File manager | Luciole v1.2.0; Nautilus fallback if Gate 3 fails |
 | Launcher | fuzzel |
-| On-screen keyboard | wvkbd or equivalent |
+| On-screen keyboard | wvkbd (guest layer-shell virtual-keyboard OSK; not an Android IME bridge) |
 | Shell / dotfiles | zsh + bash bridge + `fervflow/dotfiles` |
 | Dev tools | git, mise, Node LTS, Python, pnpm, Playwright Chromium, opencode, compilers |
 | Packaging | Small APK + first-run signed Ubuntu image; atomic switch, rollback, separate home |
@@ -91,6 +93,13 @@ python3 tools/device-gate2-measure.py idle --minutes 15 --cpu-window 60
 python3 tools/device-gate2-measure.py latency --runs 2 --keys 24
 python3 tools/device-gate2-measure.py scroll --runs 2 --swipes 6
 python3 tools/device-gate2-measure.py soak --minutes 30
+
+# Gate 3 daily-driver MVP
+tools/build-audio.sh                 # libbrazo-audio.so (host AAudio sink)
+image/gate3/build-image.sh           # gate3-rootfs.tar.gz + signed manifest
+tools/device-import-gate3-image.sh   # push + in-app verify/import/self-test
+tools/device-gate3-functional.sh     # 28-check functional suite + screenshots
+tools/device-gate3-update.sh         # rollback/download/error-path suite (10 checks)
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -101,22 +110,23 @@ python3 tools/device-gate2-measure.py soak --minutes 30
 `opencode.json` optionally configures the project-local Context7 MCP for
 up-to-date library docs.
 
-## Repository layout (WP0–WP2)
+## Repository layout (WP0–WP5)
 
 ```
-android/        Kotlin Android app (image import/verify, display bridge JNI,
-                session service, UI, clipboard/OSK/touch controls)
+android/        Kotlin Android app (image manager/update/rollback, display and
+                audio JNI bridges, session service, UI, clipboard/OSK/touch)
 native/hook/    Cortex-derived hook (libbrazo-hook.so), gosys blob builder
 native/exec/    libdexec.so freestanding launcher (feeds nativeLibraryDir)
 native/display/ App-hosted Wayland server (brazo_display.c) + smoke client
-image/          Gate 1 rootfs image build, loader guard; image/gate2/ pins,
-                Dockerfile, graphics cross-build, overlay, patches, manifest
-tools/          Toolchain env, build/install/device helpers, Gate 1/2 harnesses
+native/audio/   App-hosted AAudio sink for guest PulseAudio (libbrazo-audio.so)
+image/          Gate 1 rootfs build/loader guard; image/gate2/ graphics pins and
+                patches; image/gate3/ daily-driver Dockerfile, overlay, sources
+tools/          Toolchain env, build/install/device helpers, Gate 1/2/3 harnesses
 tests/guest/    Matrix script, static C/Go/Rust + helper programs
 tests/bench/    Interleaved A/B benchmark harness + analysis
 tests/host/     Host tests (toolchain, loader guard, no-filter container)
 third_party/    Cortex Apache-2.0 and Omnihome-graphics notices/pins
-research/       Dated reports and Gate 1 / Gate 2 evidence
+research/       Dated reports and Gate 1 / Gate 2 / Gate 3 evidence
 ```
 
 ## Research documents
@@ -138,6 +148,10 @@ research/       Dated reports and Gate 1 / Gate 2 evidence
   — Gate 2 report: app-hosted Wayland server, Hyprland 0.57.2 + Aquamarine
   0.16.0, XWayland/Kitty/fuzzel/wvkbd/Vulkan, functional evidence, startup,
   idle, key-latency, scroll and 30-minute soak measurements.
+- [`research/2026-12-20T174500Z-gate3-report.md`](research/2026-12-20T174500Z-gate3-report.md)
+  — Gate 3 report: daily-driver image, Zed/Firefox/Luciole/toolchain/dotfiles,
+  audio, portals/Secret Service, persistent home, update/rollback and known
+  limitations, with 28/28 functional and 10/10 update checks.
 
 ## Ground rules for this workspace
 

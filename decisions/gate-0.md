@@ -1,6 +1,6 @@
 # Gate 0 decisions
 
-**Recorded:** 2026-12-15T17:09:47Z, updated 2026-12-17T15:48:27Z
+**Recorded:** 2026-12-15T17:09:47Z, updated 2026-12-17T15:48:27Z and 2026-12-20T17:45:00Z
 **Owner decisions:** confirmed in conversation on 2026-12-15 and 2026-12-17.
 **Status:** Gate 0 decisions are settled. Implementation plan:
 [`../PLAN.md`](../PLAN.md). Nothing is implemented yet.
@@ -167,8 +167,12 @@ Details: [`../PLAN.md`](../PLAN.md) §7.
 - Shell/dotfiles: zsh + bash bridge + `fervflow/dotfiles`, adapted where
   Brazo-owned files assume X11.
 - XWayland enabled inside Hyprland for X11 applications.
-- On-screen keyboard: wvkbd or equivalent text-input-v3 client. This provides
-  Latin/international text entry, not predictive or CJK Gboard parity.
+- On-screen keyboard: **wvkbd** as the guest layer-shell keyboard using
+  `zwp_virtual_keyboard_manager_v1` (with full/left/right/split and
+  compact/normal/large layouts), toggled from the Android UI. It is not an
+  Android/Gboard IME bridge and does not use text-input-v3/input-method; it
+  provides Latin/international text entry, not predictive or CJK parity.
+  **Updated 2026-12-20** after Gate 3 implementation.
 - Dev toolchain: git, mise, Node LTS, Python, pnpm, Playwright Chromium,
   opencode, compilers.
 - Session services without systemd: D-Bus session, portals, Secret Service,

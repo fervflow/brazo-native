@@ -1,0 +1,16 @@
+Gate 3 build and device evidence
+Recorded (UTC): 2026-12-20T17:41:12Z
+Device: 25099RP13G / 16 API 36 / BP2A.250605.031.A3 / qcom
+APK: f473af553cbb10c0dac0b57ed968ba6df86cc4b5c6aa00b33940062216c29896  android/app/build/outputs/apk/debug/app-debug.apk
+Archive: 415574aa5bcd063f7c59bb0d6b2e8881bd71b25f820041000d172b7d7caaf118  out/gate3/gate3-rootfs.tar.gz
+Manifest: 991e8404117020fc84b0e46edbf10b55e19416738122f33958d0be00bec416fc  out/gate3/manifest.json
+Manifest signature: 3ae5ba53983c763c876caeff937229d7cb2bda0b097b29ee73932aaaf7bc097b  out/gate3/manifest.json.sig
+Image ID: gate3-20261220
+Build date: 2026-12-20T17:28:14Z
+Hook: afaa73a8de8df5d8ce90f39042cf7c8bf60026074990768d280607c07ffc40b4 369704 afca5e83fa6c5cf7f2bdc155d994c0e06debf778
+Files entries: 32119
+Package count: 623
+--- app state after functional/update tests ---
+active=gate3-20261220
+previous=gate2-20261217
+installed_apk=    versionCode=4 minSdk=36 targetSdk=36     versionName=0.4.0-gate3 

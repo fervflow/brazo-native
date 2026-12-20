@@ -1,0 +1,3 @@
+clipboard
+osk.conf
+wayland-0
