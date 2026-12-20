@@ -1,0 +1,2 @@
+DOWNLOAD_FAILED image= error=manifest signature verification failed (invalid Ed25519 signature)
+active_after=gate3-20261220 marker_after=GATE3_UPDATE_PERSIST

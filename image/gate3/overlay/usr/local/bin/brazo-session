@@ -1,0 +1,117 @@
+#!/bin/bash
+# Brazo Native Gate 3 guest session.
+# Runs inside the native Ubuntu 26.04 userland as the app UID (fake uid 1000);
+# connects to the app-hosted Wayland server through WAYLAND_DISPLAY=wayland-0.
+# Starts a session D-Bus, PulseAudio -> host FIFO sink, Secret Service and
+# Hyprland without systemd; portals are D-Bus activated on demand.
+set -u
+
+: "${XDG_RUNTIME_DIR:?brazo-session: XDG_RUNTIME_DIR must be set by the app}"
+HOST_RUN="$XDG_RUNTIME_DIR"
+: "${WAYLAND_DISPLAY:=wayland-0}"
+: "${HOME:=/tmp/brazo-home}"
+export HOME
+# Some guest services (dbus-daemon, PulseAudio) require XDG_RUNTIME_DIR to be
+# owned by uid 1000. App-private /data paths appear as uid 0 under the hook, so
+# use a guest-owned runtime directory under /tmp and bridge the host socket,
+# clipboard and Hyprland runtime paths with symlinks.
+GUEST_RUN="/tmp/brazo-run"
+export BRAZO_HOST_RUN="$HOST_RUN"
+export XDG_RUNTIME_DIR="$GUEST_RUN"
+# D-Bus activated services (portals, Secret Service) inherit this environment;
+# point them at Hyprland's nested socket and XWayland display. Hyprland itself is
+# launched below with WAYLAND_DISPLAY=wayland-0 to reach the Android host.
+export WAYLAND_DISPLAY=wayland-1
+export DISPLAY=:0
+export PULSE_SERVER="unix:$GUEST_RUN/pulse/native"
+rm -rf "$GUEST_RUN"
+mkdir -m 700 -p "$GUEST_RUN"
+mkdir -p "$HOST_RUN/clipboard" "$HOME/.config" "$HOME/.cache" \
+    "$HOME/.local/state" "$HOME/.local/share"
+ln -sfn "$HOST_RUN/wayland-0" "$GUEST_RUN/wayland-0"
+ln -sfn "$HOST_RUN/clipboard" "$GUEST_RUN/clipboard"
+ln -sfn "$GUEST_RUN/hypr" "$HOST_RUN/hypr"
+printf '%s\n' "$$" > "$HOST_RUN/brazo-session.pid"
+date +%s%3N > "$HOST_RUN/session-launched" 2>/dev/null || true
+rm -f "$HOST_RUN/wvkbd.hidden" "$HOST_RUN/session-ready" "$HOST_RUN/session-env.sh" 2>/dev/null || true
+rm -f "$GUEST_RUN/wayland-1" "$GUEST_RUN/wayland-1.lock" 2>/dev/null || true
+rm -rf "$GUEST_RUN/pulse" 2>/dev/null || true
+rm -f /tmp/.X*-lock 2>/dev/null || true
+rm -f /tmp/.X11-unix/X* 2>/dev/null || true
+
+if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/brazo-env.sh" ]; then
+    # shellcheck source=/dev/null
+    . "${BRAZO_ROOT}/etc/brazo/brazo-env.sh"
+else
+    # shellcheck source=/dev/null
+    . /etc/brazo/brazo-env.sh
+fi
+
+if [ -e "$HOME/.brazo-trace" ] || [ "${BRAZO_TRACE:-0}" = 1 ]; then
+    export HYPRLAND_TRACE=1
+    export AQ_TRACE=1
+fi
+
+SESSION_LOG="$HOME/brazo-session.log"
+{
+    echo "=== brazo-session $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+    echo "uid=$(id -u 2>/dev/null || echo ?) HOME=$HOME XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR HOST_RUN=$HOST_RUN WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
+    echo "BRAZO_ROOT=${BRAZO_ROOT:-} LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}"
+} > "$SESSION_LOG" 2>&1
+
+HYPR_CONFIG="/etc/brazo/hypr/hyprland.lua"
+if [ -n "${BRAZO_ROOT:-}" ] && [ -f "${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua" ]; then
+    HYPR_CONFIG="${BRAZO_ROOT}/etc/brazo/hypr/hyprland.lua"
+fi
+export HYPR_CONFIG
+
+# Run the whole session under one session D-Bus so portals, Secret Service and
+# applications inherit the same bus address. No systemd is used.
+exec dbus-run-session -- bash -c '
+set -u
+RT="$XDG_RUNTIME_DIR"
+HOST_RUN="$BRAZO_HOST_RUN"
+HOME_DIR="$HOME"
+SESSION_LOG="$HOME/brazo-session.log"
+
+# Host audio bridge reads raw S16LE 48 kHz stereo PCM from this FIFO. The app
+# may already have opened it, so never unlink/recreate an existing FIFO.
+FIFO="$HOST_RUN/brazo-audio.fifo"
+if [ ! -p "$FIFO" ]; then
+    mkfifo -m 600 "$FIFO"
+fi
+chmod 600 "$FIFO" 2>/dev/null || true
+
+cat > "$HOST_RUN/session-env.sh" <<EOF
+export DBUS_SESSION_BUS_ADDRESS=$(printf %q "$DBUS_SESSION_BUS_ADDRESS")
+export PULSE_SERVER=unix:$RT/pulse/native
+export XDG_RUNTIME_DIR=$RT
+export BRAZO_HOST_RUN=$HOST_RUN
+export WAYLAND_DISPLAY=$WAYLAND_DISPLAY
+export DISPLAY=$DISPLAY
+EOF
+chmod 600 "$HOST_RUN/session-env.sh"
+
+# PulseAudio with only the native Unix socket and a pipe sink feeding the
+# Android app. No ALSA, udev, systemd or autospawn integration is loaded.
+cat > "$RT/pulseaudio.pa" <<EOF
+load-module module-native-protocol-unix auth-anonymous=1 socket=$RT/pulse/native
+load-module module-pipe-sink sink_name=brazo file=$FIFO format=s16le rate=48000 channels=2
+set-default-sink brazo
+EOF
+pulseaudio -n -F "$RT/pulseaudio.pa" --daemonize=no --exit-idle-time=-1 --log-target=stderr &
+PULSE_PID=$!
+
+# Secret Service for Zed and other libsecret clients. An empty unlock secret
+# creates/uses a local login keyring on first start in this single-user image.
+eval "$(printf "\n" | gnome-keyring-daemon --unlock --components=secrets 2>/dev/null)" || true
+
+{
+    echo "--- session services ---"
+    echo "dbus=$DBUS_SESSION_BUS_ADDRESS"
+    echo "pulse_pid=$PULSE_PID fifo=$FIFO"
+    echo "gnome_keyring_control=${GNOME_KEYRING_CONTROL:-}"
+} >> "$SESSION_LOG" 2>&1
+
+exec env -u DISPLAY WAYLAND_DISPLAY=wayland-0 /usr/bin/start-hyprland --path /usr/bin/Hyprland -- --config "$HYPR_CONFIG"
+'

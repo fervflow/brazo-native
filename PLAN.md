@@ -143,7 +143,7 @@ forces a documented fallback.
 | Optional browsers | Chrome / Helium | After MVP; fetched at first run, not baked into the signed image |
 | File manager | Luciole v1.2.0 | Pinned `.deb` from Noctalia/NickH Ubuntu 26.04 arm64 repo or verified source build; Nautilus 50.2.2 is the fallback |
 | Launcher / bar | fuzzel; Hyprland or lightweight bar | rofi is X11-only; touch extra keys are app-side |
-| On-screen keyboard | wvkbd (or equivalent text-input-v3 client) | Uses Hyprland input-method path; Latin/international layouts, no predictive/CJK guarantee |
+| On-screen keyboard | wvkbd | Guest layer-shell client using `zwp_virtual_keyboard_manager_v1`; manual Android UI toggle; Latin/international layouts, no prediction/CJK guarantee, no Android IME/text-input-v3 bridge |
 | Shell / dotfiles | zsh, bash bridge, `fervflow/dotfiles` | Adapt platform-owned files for Hyprland/Wayland; dotfiles stays external |
 | Session services | dbus-daemon, xdg-desktop-portal + GTK/hyprland backend, Secret Service, PulseAudio | No systemd; started by session script; portals tested with Zed |
 | Dev tools | git, mise, Node LTS, Python, pnpm, Playwright Chromium, opencode, compilers | Baked into image or seeded into home; project deps live in home |

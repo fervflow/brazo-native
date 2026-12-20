@@ -329,8 +329,9 @@ static int real_scm_credentials(const struct msghdr *msg, struct msghdr *mod, ch
         struct ucred cred;
         memcpy(&cred, CMSG_DATA(c), sizeof(cred));
         cred.pid = getpid();
-        cred.uid = (uid_t)call_orig_syscall(BRAZO_NR_REAL_GETUID, 0, 0, 0, 0, 0, 0);
-        cred.gid = (gid_t)call_orig_syscall(BRAZO_NR_REAL_GETGID, 0, 0, 0, 0, 0, 0);
+        ids_load_app();
+        cred.uid = __atomic_load_n(&g_app_uid, __ATOMIC_RELAXED);
+        cred.gid = __atomic_load_n(&g_app_gid, __ATOMIC_RELAXED);
         memcpy(CMSG_DATA(c), &cred, sizeof(cred));
     }
     return 1;
@@ -354,8 +355,12 @@ static int real_scm_credentials(const struct msghdr *msg, struct msghdr *mod, ch
 // The ids are the other process's own, as it sees them (ids.c): root's, or the user it runs as (psql
 // started by "su postgres" is postgres to the server's peer authentication).
 static void peer_cred_as_seen_here(struct ucred *cred) {
-    int is_app_uid = cred->uid == (uid_t)call_orig_syscall(BRAZO_NR_REAL_GETUID, 0, 0, 0, 0, 0, 0);
-    int is_app_gid = cred->gid == (gid_t)call_orig_syscall(BRAZO_NR_REAL_GETGID, 0, 0, 0, 0, 0, 0);
+    ids_load_app();
+    uid_t app_uid = __atomic_load_n(&g_app_uid, __ATOMIC_RELAXED);
+    gid_t app_gid = __atomic_load_n(&g_app_gid, __ATOMIC_RELAXED);
+    if (app_uid == (uid_t)-1 || app_gid == (gid_t)-1) return;
+    int is_app_uid = cred->uid == app_uid;
+    int is_app_gid = cred->gid == app_gid;
     if (!is_app_uid && !is_app_gid) return;
     brazo_ids_t peer;
     if (ids_of_pid(cred->pid, &peer) != 0) {

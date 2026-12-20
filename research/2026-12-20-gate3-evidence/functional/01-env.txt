@@ -1,0 +1,12 @@
+kernel=Linux 6.1.157-android14-11-g78a0a76cd7b7-ab15497637 aarch64
+id=uid=1000(brazo) gid=1000(brazo) groups=1000(brazo)
+os=Ubuntu 26.04.1 LTS
+HOME=/data/user/0/dev.fervflow.brazonative/files/home XDG_RUNTIME_DIR=/tmp/brazo-run WAYLAND_DISPLAY=wayland-1 DISPLAY=:0
+PULSE_SERVER=unix:/tmp/brazo-run/pulse/native
+EDITOR=zed --wait VISUAL=zed --wait BROWSER=firefox
+PLAYWRIGHT_BROWSERS_PATH=/opt/brazo/ms-playwright MOZ_SHM_NO_SEALS=1
+hook_sha256=afaa73a8de8df5d8ce90f39042cf7c8bf60026074990768d280607c07ffc40b4
+hook_size=369704
+bravo_dotfiles=/usr/local/bin/brazo-dotfiles
+home_owner=1000:1000
+nerd_fonts=4

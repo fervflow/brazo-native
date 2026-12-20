@@ -1,0 +1,11 @@
+PASS rollback Gate 3 -> Gate 2 -> Gate 3 with persistent home preserved
+PASS rollback restores active/previous state
+PASS resumable download (Range bytes=1048576-) + import + switch, home preserved
+PASS rollback back to Gate 3 after URL update, home preserved
+PASS wrong manifest signature refused, active image/home intact
+PASS wrong archive checksum refused before extraction, active/home intact
+PASS low-space guard refuses update, active/home intact
+PASS runtime ABI mismatch refused and failed update rolled back atomically, active/home intact
+PASS failed ABI update left no half-switched rootfs/manifest
+PASS Gate 3 session starts cleanly after update/rollback tests
+PASS=10 FAIL=0

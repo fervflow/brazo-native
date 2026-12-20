@@ -1,0 +1,14 @@
+#!/bin/sh
+# Mozilla Firefox arm64 packaged in the image. No user namespaces on Android:
+# keep the content/GMP/RDD/socket sandboxes disabled; Wayland is the default.
+export MOZ_ENABLE_WAYLAND=1
+# Android's kernel/SELinux refuses to re-open memfds through /proc/self/fd and does not support
+# memfd sealing the way desktop Linux does; tell every Firefox process the same so content processes
+# accept the /dev/shm handles the parent creates (MOZ_SHM_NO_SEALS avoids "PlatformHandle is not
+# safe to map" tab crashes on Android 16).
+export MOZ_SHM_NO_SEALS=1
+export MOZ_DISABLE_CONTENT_SANDBOX=1
+export MOZ_DISABLE_GMP_SANDBOX=1
+export MOZ_DISABLE_RDD_SANDBOX=1
+export MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1
+exec /usr/lib/firefox/firefox "$@"

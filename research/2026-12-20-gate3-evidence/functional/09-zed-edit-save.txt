@@ -1,0 +1,3 @@
+hello zeZEDGATE3SAVEDd
+
+zbus_errors=0

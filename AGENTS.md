@@ -64,8 +64,8 @@ section is historical; the confirmed decisions live in `decisions/gate-0.md`.
 - **File manager:** **Luciole v1.2.0**, pinned package or verified source build.
   **Nautilus 50.2.2** from the Ubuntu archive is the fallback only if Gate 3
   fails; Folio/Flea are not v1 choices.
-- **Other fixed choices:** Kitty terminal, fuzzel launcher, wvkbd (or equivalent
-  text-input-v3 OSK), zsh + `fervflow/dotfiles`, git/mise/Node LTS/Python/pnpm/
+- **Other fixed choices:** Kitty terminal, fuzzel launcher, wvkbd (guest
+  virtual-keyboard OSK), zsh + `fervflow/dotfiles`, git/mise/Node LTS/Python/pnpm/
   Playwright Chromium/opencode/compilers.
 - **Packaging:** small APK + first-run download of a signed, checksum-pinned
   Ubuntu image; staging extraction, atomic switch, startup self-test,
@@ -131,9 +131,11 @@ to a polished launcher, app catalogue, optional apps or the full desktop image.
    "just for debugging" to the image. Project dependencies live in home
    (mise/npm/pnpm/pip/Playwright); system components are baked in the image.
 8. **Touch is secondary, not absent:** single-finger tap/scroll/drag plus
-   on-screen keyboard and extra-keys overlay are acceptance criteria. wvkbd via
-   `text-input-v3`/input-method is the intended path; do not promise Gboard
-   prediction or CJK parity.
+   on-screen keyboard and extra-keys overlay are acceptance criteria. wvkbd is
+   the guest layer-shell keyboard using `zwp_virtual_keyboard_manager_v1`;
+   toggle it from the always-visible Android UI button. It is not an Android
+   IME bridge and does not use `text-input-v3`/input-method; do not promise
+   Gboard prediction or CJK parity.
 9. **HyperOS/Android quirks:** keep hardware proot/Brazo untouched. Use
    `adb devices -l` (wireless serial can change). If `adb install` returns
    `INSTALL_FAILED_USER_RESTRICTED`, use `adb push` to `/data/local/tmp` and the

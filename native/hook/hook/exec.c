@@ -216,7 +216,7 @@ static int run_execve(orig_execve_f_type f, const char *path, char *const argv[]
         errno = 0;
         return 0;
     }
-    if (use_runner && is_in_brazo_root(path)) {
+    if (use_runner && (is_in_brazo_root(path) || is_in_persistent_home(path))) {
         const char *runner = brazo_exec_runner();
         if (runner) {
             int r;
@@ -335,6 +335,18 @@ static int brazo_execve(const char *filename, char *const argv[], char *const en
     filename = absolutize_exec_path(filename, abs_buf, sizeof(abs_buf));
 
     init_brazo_hook();
+    // Programs that re-exec themselves through /proc/self/exe (Chromium/Playwright child processes)
+    // would otherwise ask the kernel for the Android runner libdexec.so. Start the current guest
+    // program instead, as /proc/self/exe names it to this process.
+    if (is_proc_self_exe(filename)) {
+        char self_buf[PATH_MAX];
+        ssize_t self_len = handle_proc_self_exe(self_buf, sizeof(self_buf) - 1);
+        if (self_len > 0) {
+            self_buf[self_len] = '\0';
+            brazo_copy_cstr(abs_buf, sizeof(abs_buf), self_buf);
+            filename = abs_buf;
+        }
+    }
     char wrapper_buf[64];
     const char *wrapper = privileged_wrapper(filename, wrapper_buf, sizeof(wrapper_buf));
     if (wrapper) filename = caller_path = wrapper;
@@ -397,8 +409,11 @@ static int brazo_execve(const char *filename, char *const argv[], char *const en
     const char *static_elf = NULL;
     char resolved_target[PATH_MAX];
 
-    // Only intercept binaries/scripts within BRAZO_ROOT
-    if (g_brazo_root[0] != '\0' && strncmp(target, g_brazo_root, g_brazo_root_len) == 0) {
+    // Guest binaries/scripts live in BRAZO_ROOT, and compiled tools/scripts live in the persistent
+    // $HOME. Both are in app storage (no kernel execve for apps targetSdk >= 29), so both go
+    // through the loader/runner path; Android host files outside them are left to the kernel.
+    if ((g_brazo_root[0] != '\0' && strncmp(target, g_brazo_root, g_brazo_root_len) == 0) ||
+        is_in_persistent_home(target)) {
         struct exec_probe probe;
         const char *elf_target = select_exec_target(target, resolved_target, sizeof(resolved_target), &probe);
         if (probe.is_elf && !probe.is_dynamic) static_elf = elf_target;
@@ -591,7 +606,7 @@ static int exec_by_fd_path(int fd, int want_dir, char *out, size_t outsz) {
     out[n] = '\0';
     if (out[0] != '/' || strstr(out, " (deleted)") != NULL) return 0;
     init_brazo_hook();
-    if (rootfs_prefix_len(out) == 0) return 0;
+    if (rootfs_prefix_len(out) == 0 && !is_in_persistent_home(out)) return 0;
     struct stat pst;
     if (stat(out, &pst) != 0 || pst.st_dev != fst.st_dev || pst.st_ino != fst.st_ino) return 0;
     return 1;
@@ -979,7 +994,7 @@ static int run_posix_spawn(orig_posix_spawn_f_type f, pid_t *pid, const char *pa
         return 0;
     }
     if (!f) return ENOSYS;
-    if (use_runner && is_in_brazo_root(path)) {
+    if (use_runner && (is_in_brazo_root(path) || is_in_persistent_home(path))) {
         const char *runner = brazo_exec_runner();
         if (runner) {
             int r;
@@ -1106,11 +1121,12 @@ static int brazo_posix_spawn(pid_t *pid, const char *path,
 
     char *const *orig_ep = envp ? envp : environ;
     int in_root = g_brazo_root[0] != '\0' && strncmp(target, g_brazo_root, g_brazo_root_len) == 0;
+    int in_guest = in_root || is_in_persistent_home(target);
 
     struct exec_probe probe;
     char resolved_target[PATH_MAX];
     const char *elf_target = target;
-    if (in_root) {
+    if (in_guest) {
         elf_target = select_exec_target(target, resolved_target, sizeof(resolved_target), &probe);
         if (!probe.is_elf && probe.n >= 2 && probe.hdr[0] == '#' && probe.hdr[1] == '!') {
             // Like the kernel, give up after a few nested "#!" interpreters.
@@ -1135,7 +1151,7 @@ static int brazo_posix_spawn(pid_t *pid, const char *path,
 
     // Android programs get Android's environment, as execve() gives them: the glibc hook in
     // LD_PRELOAD crashes them.
-    char **new_envp = in_root ? ensure_hook_in_envp(orig_ep, elf_target) : clean_env_for_system(orig_ep);
+    char **new_envp = in_guest ? ensure_hook_in_envp(orig_ep, elf_target) : clean_env_for_system(orig_ep);
 
     int ret = -1;
     if (has_ld_so && strcmp(elf_target, ld_so) != 0) {
@@ -1157,7 +1173,7 @@ static int brazo_posix_spawn(pid_t *pid, const char *path,
         }
     } else {
         const char *exec_path = target;
-        int is_static_elf = (in_root && probe.is_elf && !probe.is_dynamic);
+        int is_static_elf = (in_guest && probe.is_elf && !probe.is_dynamic);
         if (is_static_elf) {
             prepare_static_program(elf_target);
             exec_path = elf_target;

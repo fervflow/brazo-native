@@ -1,0 +1,22 @@
+#!/bin/bash
+# Called from Hyprland's hyprland.start event: wait for Hyprland's nested Wayland
+# socket, refresh the D-Bus activation environment and drop any portal process
+# that was activated before the compositor socket existed.
+set -u
+RT="${XDG_RUNTIME_DIR:-}"
+[ -z "$RT" ] && exit 0
+for _ in $(seq 1 100); do
+    [ -S "$RT/wayland-1" ] && break
+    sleep 0.05
+done
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --verbose \
+        WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE \
+        XDG_SESSION_DESKTOP XDG_RUNTIME_DIR PULSE_SERVER BRAZO_HOST_RUN \
+        GDK_BACKEND QT_QPA_PLATFORM MOZ_ENABLE_WAYLAND \
+        XDG_CONFIG_DIRS XDG_DATA_DIRS >/dev/null 2>&1 || true
+fi
+ROOT="${BRAZO_ROOT:-}"
+pat="${ROOT:+$ROOT/}usr/libexec/xdg-desktop-portal"
+pkill -TERM -f -- "$pat" 2>/dev/null || true
+exit 0

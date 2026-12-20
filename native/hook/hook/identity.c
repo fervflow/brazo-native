@@ -155,9 +155,9 @@ static uid_t real_uid(void) {
 #ifdef BRAZO_HOST_TEST
     return 10000;
 #else
-    static uid_t (*orig_getuid)(void) = NULL;
-    if (!orig_getuid) orig_getuid = (uid_t (*)(void))dlsym(RTLD_NEXT, "getuid");
-    return orig_getuid ? orig_getuid() : 0;
+    ids_load_app();
+    uid_t v = __atomic_load_n(&g_app_uid, __ATOMIC_RELAXED);
+    return v == (uid_t)-1 ? 0 : v;
 #endif
 }
 
@@ -165,9 +165,9 @@ static gid_t real_gid(void) {
 #ifdef BRAZO_HOST_TEST
     return 10000;
 #else
-    static gid_t (*orig_getgid)(void) = NULL;
-    if (!orig_getgid) orig_getgid = (gid_t (*)(void))dlsym(RTLD_NEXT, "getgid");
-    return orig_getgid ? orig_getgid() : 0;
+    ids_load_app();
+    gid_t v = __atomic_load_n(&g_app_gid, __ATOMIC_RELAXED);
+    return v == (gid_t)-1 ? 0 : v;
 #endif
 }
 

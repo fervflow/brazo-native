@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "ubuntu_image": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+  "snapshot": "20261217T000000Z",
+  "components": {
+    "zed": {
+      "version": "1.33.0",
+      "url": "https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-linux-aarch64.tar.gz",
+      "sha256": "c5070589df922cdad12f247d2da66229a79baf648961171fcf6bd4e5b463158f",
+      "license": "GPL-3.0",
+      "source_url": "https://github.com/zed-industries/zed"
+    },
+    "firefox": {
+      "version": "162.0.1~build1",
+      "architecture": "arm64",
+      "url": "https://packages.mozilla.org/apt/pool/mozilla/firefox_162.0.1~build1_arm64_8f8524c5336089bb39f929c5d95b8732.deb",
+      "sha256": "acf108d18997d6cee38e84cbe6d1554c4e6db84d4e3c1d247bc5988c268c4c15",
+      "repository": "https://packages.mozilla.org/apt",
+      "license": "MPL-2.0",
+      "source_url": "https://packages.mozilla.org/apt"
+    },
+    "luciole": {
+      "version": "1.2.0-1ubuntu1",
+      "architecture": "arm64",
+      "url": "https://pkg.noctalia.dev/deb/resolute/luciole_1.2.0-1ubuntu1_arm64.deb",
+      "sha256": "e4956fc56231379f360637850da1ebcebd7e261cc968cf6e277b908193148388",
+      "repository": "https://pkg.noctalia.dev/deb/resolute/",
+      "repository_inrelease_sha256": "c1b0ca9d8254803213083cbc42ff49e15d1853e5306238f0cef136cc2ad5d736",
+      "repository_key_fingerprint": "C2A7E07FB3D746BDF2A245CD683B67D7BC99A9B7",
+      "repository_packages_sha256": "30b89c85f49f606763a89f6806e4ebe6804c59d98bfbcec4e0dab4ef93976c61",
+      "license": "MIT",
+      "source_url": "https://github.com/noctalia-dev/luciole"
+    },
+    "fonts-noctalia-tabler": {
+      "version": "5.8.0-2ubuntu1",
+      "architecture": "all",
+      "url": "https://pkg.noctalia.dev/deb/resolute/fonts-noctalia-tabler_5.8.0-2ubuntu1_all.deb",
+      "sha256": "a85349eb890a30c4a42f7a249f112c2cd7b2fc54e87d1d5a835facdb7beeb6d4",
+      "license": "MIT"
+    },
+    "node": {
+      "version": "26.15.1",
+      "lts": "Lithium",
+      "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.xz",
+      "sha256": "47740c479c839dec174bfffccda8207540211c4d33031759fa168472f2fa6420",
+      "license": "MIT",
+      "source_url": "https://nodejs.org/en/download"
+    },
+    "mise": {
+      "version": "2026.12.14",
+      "url": "https://github.com/jdx/mise/releases/download/v2026.12.14/mise-v2026.12.14-linux-arm64.tar.gz",
+      "sha256": "c89d1af453f34a5042d274ea84bba4a4ac31f26ef129f1c7ce0a0d86dbb1e648",
+      "license": "MIT",
+      "source_url": "https://github.com/jdx/mise"
+    },
+    "pnpm": {
+      "version": "12.30.1",
+      "registry": "https://registry.npmjs.org/pnpm/-/pnpm-12.30.1.tgz",
+      "license": "MIT"
+    },
+    "opencode": {
+      "version": "1.19.6",
+      "package": "opencode-ai@1.19.6",
+      "registry": "https://registry.npmjs.org/opencode-ai/-/opencode-ai-1.19.6.tgz",
+      "license": "MIT"
+    },
+    "playwright": {
+      "version": "1.66.1",
+      "package": "playwright@1.66.1",
+      "registry": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz",
+      "browser": "chromium (Playwright 1.66.1 bundled revision)",
+      "license": "Apache-2.0"
+    },
+    "wvkbd": {
+      "version": "0.15",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261217T000000Z/pool/universe/w/wvkbd/wvkbd_0.15.orig.tar.xz",
+      "sha256": "0b82a6497a1d886599d10695732dc3e4fac27eb8ca5d6469c27bd27b6c00e6f5",
+      "patch": "patches/wvkbd-tablet-layouts.patch",
+      "patch_sha256": "bf95a7d174f0d3d27f771cefbad593eabf77fdb516c5258ea990057ed0813726",
+      "license": "GPL-3.0-only",
+      "source_url": "https://github.com/proycon/wvkbd"
+    },
+    "jetbrains-mono-nerd-font": {
+      "version": "3.5.1",
+      "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip",
+      "sha256": "fab782a66f7d3019da64f6572db9fc5d3a4bcb19f9fa13e2d8a62e3693d6396e",
+      "faces": [
+        "JetBrainsMonoNerdFont-Regular.ttf",
+        "JetBrainsMonoNerdFont-Bold.ttf",
+        "JetBrainsMonoNerdFont-Italic.ttf",
+        "JetBrainsMonoNerdFont-BoldItalic.ttf"
+      ],
+      "license": "OFL-1.1",
+      "source_url": "https://github.com/ryanoasis/nerd-fonts"
+    },
+    "oh-my-posh": {
+      "version": "33.4.2",
+      "url": "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-linux-arm64",
+      "sha256": "0b7624ee34f11d616d8d0f03a3762518d379b14e89d2d34928281975eccbd0f2",
+      "license": "MIT",
+      "license_file": "licenses/oh-my-posh-COPYING",
+      "source_url": "https://github.com/JanDeDobbeleer/oh-my-posh"
+    },
+    "dotfiles": {
+      "repo": "https://github.com/fervflow/dotfiles.git",
+      "commit": "4ceeeca536445c07901564cced8abb3c406166ec",
+      "installed_by": "/usr/local/bin/brazo-dotfiles",
+      "target": "~/dotfiles",
+      "external": true
+    }
+  }
+}

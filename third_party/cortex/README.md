@@ -33,6 +33,18 @@ an `LD_PRELOAD` library and a freestanding exec runner.
 - `native/hook/build-gosys.sh` uses the native `gcc`/`ld` toolchain when run on
   an aarch64 host (the pinned arm64 build container) as well as the cross
   toolchain fallback.
+- Gate 2/3 device fixes applied to the copied hook and gosys sources:
+  `/proc/<pid>/root` maps to the guest rootfs (portal caller checks),
+  `/proc/self/exe` resolves to the current guest program for re-exec
+  (Chromium/Playwright children), `/proc/<pid>/status` faked-uids are served
+  through an unlinked read-only temp file on Android 15/16 (Chromium checks
+  `F_GETFL`), and raw `getuid`/`geteuid`/`getgid`/`getegid` are trapped by a
+  small seccomp filter and answered from `BRAZO_IDS` (plus a gosys fast path for
+  static Go programs, e.g. Oh My Posh). The hook reads the real app uid/gid from
+  `/proc/self/status` for peer-credential translation and treats the persistent
+  `$HOME` as the guest home for ownership presentation (PulseAudio and other
+  user services require this). These changes remain under the Apache-2.0
+  notice and source obligation above.
 
 The full Apache-2.0 notice and licence are preserved in this directory; the
 Brazo Native project as a whole is distributed under GPL-3.0.

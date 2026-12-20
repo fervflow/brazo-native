@@ -37,7 +37,8 @@ enum {
     NR_INOTIFY_ADD_WATCH = 27, NR_MKNODAT = 33, NR_MKDIRAT = 34, NR_UNLINKAT = 35, NR_SYMLINKAT = 36,
     NR_LINKAT = 37, NR_RENAMEAT = 38, NR_STATFS = 43, NR_TRUNCATE = 45, NR_FACCESSAT = 48,
     NR_CHDIR = 49, NR_CHROOT = 51, NR_FCHMODAT = 53, NR_FCHOWNAT = 54, NR_OPENAT = 56,
-    NR_READLINKAT = 78, NR_NEWFSTATAT = 79, NR_UTIMENSAT = 88, NR_BIND = 200, NR_CONNECT = 203,
+    NR_READLINKAT = 78, NR_NEWFSTATAT = 79, NR_UTIMENSAT = 88, NR_GETUID = 174, NR_GETEUID = 175,
+    NR_GETGID = 176, NR_GETEGID = 177, NR_BIND = 200, NR_CONNECT = 203,
     NR_EXECVE = 221, NR_NAME_TO_HANDLE_AT = 264, NR_RENAMEAT2 = 276, NR_STATX = 291,
     NR_OPENAT2 = 437, NR_FACCESSAT2 = 439, NR_FCHMODAT2 = 452,
 };
@@ -751,6 +752,56 @@ static i64 with_paths(const struct gosys_hdr *h, u32 *held, i64 nr, i64 *a, int 
     return r;
 }
 
+// Static Go programs are not loaded through the C library hook and have no LD_PRELOAD SIGSYS
+// handler; the hook's id trap would kill them with "SIGSYS: bad system call" on raw getuid calls.
+// Answer the id calls here from BRAZO_IDS (the same presented ids the hook gives C programs).
+static int has_prefix_bytes(const char *s, const char *lit, u64 n) {
+    for (u64 i = 0; i < n; i++)
+        if (s[i] != lit[i]) return 0;
+    return 1;
+}
+
+static i64 presented_id_from_env(i64 nr) {
+    char buf[4096];
+    i64 fd = sc(NR_OPENAT, AT_FDCWD, (i64)"/proc/self/environ", 0 | 02000000, 0, 0, 0);
+    if (fd < 0) return 0;
+    i64 n = sc(NR_READ, fd, (i64)buf, (i64)sizeof(buf) - 1, 0, 0, 0);
+    sc(NR_CLOSE, fd, 0, 0, 0, 0, 0);
+    if (n <= 0) return 0;
+    for (i64 s = 0; s < n;) {
+        i64 e = s;
+        while (e < n && buf[e] != '\0') e++;
+        if (e - s > 10 && has_prefix_bytes(buf + s, "BRAZO_IDS=", 10)) {
+            const char *p = buf + s + 10;
+            const char *end = buf + e;
+            u64 vals[6];
+            int count = 0;
+            while (p < end && count < 6) {
+                if (*p == ':' || *p == ',') {
+                    p++;
+                    continue;
+                }
+                if (*p < '0' || *p > '9') break;
+                u64 v = 0;
+                while (p < end && *p >= '0' && *p <= '9') {
+                    v = v * 10 + (u64)(*p - '0');
+                    p++;
+                }
+                vals[count++] = v;
+            }
+            if (count == 6) {
+                if (nr == NR_GETUID) return (i64)vals[0];
+                if (nr == NR_GETEUID) return (i64)vals[1];
+                if (nr == NR_GETGID) return (i64)vals[3];
+                if (nr == NR_GETEGID) return (i64)vals[4];
+            }
+            break;
+        }
+        s = e + 1;
+    }
+    return 0; // no BRAZO_IDS: the same root ids the C hook presents
+}
+
 // The call itself; a slot that it takes is given back by cxgo_entry
 static i64 handle(const struct gosys_hdr *h, u32 *held, i64 nr, i64 a0, i64 a1, i64 a2, i64 a3, i64 a4, i64 a5) {
     // System calls newer than Linux 5.1 (424 and up: pidfd_*, clone3, openat2, faccessat2, ...) may
@@ -765,6 +816,8 @@ static i64 handle(const struct gosys_hdr *h, u32 *held, i64 nr, i64 a0, i64 a1, 
             return -38; // -ENOSYS
         }
     }
+    if (nr == NR_GETUID || nr == NR_GETEUID || nr == NR_GETGID || nr == NR_GETEGID)
+        return presented_id_from_env(nr);
     i64 a[6] = { a0, a1, a2, a3, a4, a5 };
     switch (nr) {
     case NR_OPENAT: case NR_FACCESSAT: case NR_FACCESSAT2: case NR_FCHMODAT: case NR_FCHMODAT2:

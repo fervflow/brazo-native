@@ -1,0 +1,48 @@
+#!/bin/bash
+# Configure the guest wvkbd tablet keyboard: full/left/right/split layouts and
+# compact/normal/large height. Restarts a visible keyboard so changes apply.
+set -u
+MODE="${1:-}"
+SIZE="${2:-}"
+case "$MODE" in full|left|right|split) ;; *) echo "BRAZO_OSK_BAD_MODE" >&2; exit 2 ;; esac
+case "$SIZE" in compact|normal|large) ;; *) echo "BRAZO_OSK_BAD_SIZE" >&2; exit 2 ;; esac
+APP_RUN="${BRAZO_HOST_RUN:-}"
+if [ -z "$APP_RUN" ] && [ -n "${BRAZO_ROOT:-}" ]; then
+    APP_RUN="$(cd "${BRAZO_ROOT}/../../.." 2>/dev/null && pwd)/run"
+fi
+if [ -z "$APP_RUN" ]; then
+    APP_RUN="${XDG_RUNTIME_DIR:-}"
+fi
+[ -z "$APP_RUN" ] && { echo "BRAZO_OSK_RUNTIME_DIR_MISSING" >&2; exit 1; }
+printf 'MODE=%s\nSIZE=%s\n' "$MODE" "$SIZE" > "$APP_RUN/osk.conf"
+
+find_wvkbd() {
+    local p
+    for p in /proc/[0-9]*; do
+        [ -r "$p/cmdline" ] || continue
+        if { tr '\0' '\n' < "$p/cmdline"; } 2>/dev/null | grep -qE '(^|.*/)usr/bin/wvkbd-mobintl$'; then
+            printf '%s\n' "${p#/proc/}"
+            return 0
+        fi
+    done
+    return 1
+}
+pid="$(find_wvkbd || true)"
+if [ -n "$pid" ]; then
+    was_hidden=0
+    [ -f "$APP_RUN/wvkbd.hidden" ] && was_hidden=1
+    kill -TERM "$pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    kill -KILL "$pid" 2>/dev/null || true
+    rm -f "$APP_RUN/wvkbd.hidden"
+    if [ "$was_hidden" = 0 ]; then
+        XDG_RUNTIME_DIR="$APP_RUN" /usr/local/bin/brazo-osk-toggle show >/dev/null 2>&1 || true
+    fi
+else
+    rm -f "$APP_RUN/wvkbd.hidden"
+fi
+echo "OSK_MODE=$MODE SIZE=$SIZE"
+exit 0

@@ -1,0 +1,114 @@
+#!/bin/bash
+# Manage the external fervflow/dotfiles user layer in the persistent home.
+# The repository is cloned at a pinned commit (override with
+# BRAZO_DOTFILES_REF / BRAZO_DOTFILES_SOURCE / BRAZO_DOTFILES_DIR).
+# Usage: brazo-dotfiles [apply [modules...]|update|status|path]
+set -euo pipefail
+if [ -r /etc/brazo/brazo-env.sh ]; then
+    # shellcheck source=/dev/null
+    . /etc/brazo/brazo-env.sh
+fi
+: "${HOME:?HOME is not set}"
+REPO="${BRAZO_DOTFILES_SOURCE:-https://github.com/fervflow/dotfiles.git}"
+REF="${BRAZO_DOTFILES_REF:-4ceeeca536445c07901564cced8abb3c406166ec}"
+BRANCH="${BRAZO_DOTFILES_BRANCH:-master}"
+DIR="${BRAZO_DOTFILES_DIR:-$HOME/dotfiles}"
+DEFAULT_MODULES=(zsh bash-bridge prompt-omp mise terminal-kitty git)
+
+ensure_checkout() {
+    if [ -d "$DIR/.git" ]; then
+        return 0
+    fi
+    if [ -e "$DIR" ]; then
+        echo "brazo-dotfiles: $DIR exists but is not a git checkout; using it as-is" >&2
+        return 0
+    fi
+    mkdir -p "$(dirname "$DIR")"
+    echo "brazo-dotfiles: cloning $REPO into $DIR"
+    git clone --depth 1 --branch "$BRANCH" "$REPO" "$DIR"
+    if [ -d "$DIR/.git" ] && [ "$REF" != "$BRANCH" ]; then
+        if git -C "$DIR" cat-file -e "$REF^{commit}" 2>/dev/null; then
+            git -C "$DIR" checkout --quiet --detach "$REF"
+        else
+            if git -C "$DIR" fetch --quiet --depth 1 origin "$REF"; then
+                git -C "$DIR" checkout --quiet --detach FETCH_HEAD
+            else
+                echo "brazo-dotfiles: could not check out $REF; staying on $BRANCH" >&2
+            fi
+        fi
+    fi
+}
+
+prepare_platform_kitty() {
+    mkdir -p "$HOME/.config/kitty"
+    local theme="$HOME/.config/kitty/brazo-theme.conf"
+    if [ ! -e "$theme" ] && [ -r /etc/brazo/kitty-theme.conf ]; then
+        cp -f /etc/brazo/kitty-theme.conf "$theme"
+        chmod 0644 "$theme"
+    fi
+    local conf="$HOME/.config/kitty/kitty.conf"
+    touch "$conf"
+    if ! grep -Fq 'include ~/.config/kitty/brazo-theme.conf' "$conf"; then
+        local tmp
+        tmp="$(mktemp "$HOME/.config/kitty/.kitty.conf.XXXXXX")"
+        printf 'include ~/.config/kitty/brazo-theme.conf\n' > "$tmp"
+        cat "$conf" >> "$tmp"
+        mv -f "$tmp" "$conf"
+        chmod 0644 "$conf"
+    fi
+}
+
+usage() {
+    echo "usage: brazo-dotfiles [apply [modules...]|update|status|path]" >&2
+}
+
+cmd="${1:-apply}"
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+case "$cmd" in
+    path)
+        echo "$DIR"
+        ;;
+    status)
+        if [ -f "$DIR/bin/dotfiles" ]; then
+            cd "$DIR"
+            DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 bash "$DIR/bin/dotfiles" status "$@"
+        else
+            echo "dotfiles checkout missing at $DIR (run: brazo-dotfiles apply)" >&2
+            exit 1
+        fi
+        ;;
+    update)
+        ensure_checkout
+        if [ -d "$DIR/.git" ]; then
+            if git -C "$DIR" diff --quiet --ignore-submodules -- &&
+               git -C "$DIR" diff --cached --quiet --ignore-submodules --; then
+                git -C "$DIR" pull --ff-only
+            else
+                echo "brazo-dotfiles: checkout is dirty; using it as-is" >&2
+            fi
+        fi
+        ;;
+    apply|install)
+        ensure_checkout
+        if [ ! -f "$DIR/bin/dotfiles" ]; then
+            echo "brazo-dotfiles: $DIR/bin/dotfiles is missing" >&2
+            exit 1
+        fi
+        prepare_platform_kitty
+        if [ "$#" -eq 0 ]; then
+            set -- "${DEFAULT_MODULES[@]}"
+        fi
+        cd "$DIR"
+        # Android W^X prevents exec of scripts inside app data; run the installer through bash.
+        DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 UV_LINK_MODE=copy \
+            bash "$DIR/bin/dotfiles" --yes apply "$@"
+        commit="$(git -C "$DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+        echo "DOTFILES_OK commit=$commit dir=$DIR modules=$*"
+        ;;
+    *)
+        usage
+        exit 2
+        ;;
+esac
