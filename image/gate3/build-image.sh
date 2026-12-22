@@ -20,7 +20,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate3"
 IMAGE_TAG="brazo-native-gate3-rootfs"
-IMAGE_ID="gate3-20261220c"
+IMAGE_ID="gate3-20261222a"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -72,6 +72,12 @@ fetch JetBrainsMono.zip \
 fetch starship-aarch64-unknown-linux-musl.tar.gz \
     "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz" \
     "d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4"
+fetch hyprtoolkit-v0.7.0.tar.gz \
+    "https://codeload.github.com/hyprwm/hyprtoolkit/tar.gz/refs/tags/v0.7.0" \
+    "7dc82a531537fd068f51110fa49c4cab01f3419d9e2cb8c2c2f2e8c49e26bcde"
+fetch xdg-desktop-portal-hyprland-v1.5.0.tar.gz \
+    "https://codeload.github.com/hyprwm/xdg-desktop-portal-hyprland/tar.gz/d1467fea8d1895cb7835829c2fbb271a0d37760a" \
+    "7ef6fc31785a6794954051e30fe11c0867cb9b216c15a1beac9d0a33bccb87f1"
 
 rm -rf "$CONTEXT"
 mkdir -p "$CONTEXT/image" "$CONTEXT/native" "$CONTEXT/licenses" \
@@ -83,6 +89,39 @@ for deb in firefox_162.0.1~build1_arm64_8f8524c5336089bb39f929c5d95b8732.deb \
            luciole_1.2.0-1ubuntu1_arm64.deb fonts-noctalia-tabler_5.8.0-2ubuntu1_all.deb; do
     cp -a "$ARTIFACTS/$deb" "$CONTEXT/artifacts/$deb"
 done
+cp -a "$ARTIFACTS/hyprtoolkit-v0.7.0.tar.gz" \
+      "$ARTIFACTS/xdg-desktop-portal-hyprland-v1.5.0.tar.gz" "$CONTEXT/artifacts/"
+
+echo "==> Staging Gate 2 development files for xdg-desktop-portal-hyprland"
+DEV="$CONTEXT/gate2-devel/usr"
+mkdir -p "$DEV/include" "$DEV/lib/aarch64-linux-gnu/pkgconfig" \
+    "$DEV/lib/aarch64-linux-gnu/cmake" "$DEV/share/pkgconfig" \
+    "$DEV/share/hyprland-protocols" "$DEV/bin"
+cp -a "$GRAPHICS_STAGE/usr/include/." "$DEV/include/"
+for pat in 'libhyprutils.so*' 'libhyprgraphics.so*' 'libaquamarine.so*' 'libhyprwire.so*'; do
+    # shellcheck disable=SC2086
+    cp -a "$GRAPHICS_STAGE"/usr/lib/aarch64-linux-gnu/$pat "$DEV/lib/aarch64-linux-gnu/"
+done
+cp -a "$GRAPHICS_STAGE"/usr/lib/aarch64-linux-gnu/pkgconfig/{hyprutils,hyprgraphics,aquamarine,hyprwire}.pc \
+    "$DEV/lib/aarch64-linux-gnu/pkgconfig/"
+cp -a "$SYSROOT/usr/bin/hyprwayland-scanner" "$DEV/bin/"
+cp -a "$SYSROOT"/usr/lib/aarch64-linux-gnu/libOpenGL.so* "$DEV/lib/aarch64-linux-gnu/"
+cp -a "$SYSROOT/usr/lib/aarch64-linux-gnu/pkgconfig/hyprwayland-scanner.pc" \
+    "$DEV/lib/aarch64-linux-gnu/pkgconfig/"
+cp -a "$SYSROOT/usr/lib/aarch64-linux-gnu/cmake/hyprwayland-scanner" \
+    "$DEV/lib/aarch64-linux-gnu/cmake/"
+cp -a "$SYSROOT/usr/share/pkgconfig/hyprland-protocols.pc" "$DEV/share/pkgconfig/"
+cp -a "$SYSROOT/usr/share/hyprland-protocols/." "$DEV/share/hyprland-protocols/"
+# Runtime libraries of libaquamarine needed when linking the share picker.
+DEVX="$CONTEXT/gate2-extra-libs/usr/lib/aarch64-linux-gnu"
+mkdir -p "$DEVX"
+cp -a "$SYSROOT"/usr/lib/aarch64-linux-gnu/libseat.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libinput.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libdisplay-info.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libmtdev.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libevdev.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libwacom.so* \
+      "$SYSROOT"/usr/lib/aarch64-linux-gnu/libgudev-1.0.so* "$DEVX/"
 
 echo "==> Building patched tablet-layout wvkbd"
 "$ROOT/image/gate3/build-wvkbd.sh"
@@ -186,6 +225,8 @@ cp -f "$ROOT/LICENSE" "$CONTEXT/licenses/LICENSE"
 cp -f "$ROOT/image/gate2/sources.json" "$CONTEXT/licenses/gate2-sources.json"
 cp -f "$ROOT/image/gate3/sources.json" "$CONTEXT/licenses/sources.json"
 cp -f "$ROOT/image/gate3/licenses/starship-LICENSE" "$CONTEXT/licenses/starship-LICENSE"
+cp -f "$ROOT/image/gate3/licenses/hyprtoolkit-LICENSE" "$CONTEXT/licenses/hyprtoolkit-LICENSE"
+cp -f "$ROOT/image/gate3/licenses/xdg-desktop-portal-hyprland-LICENSE" "$CONTEXT/licenses/xdg-desktop-portal-hyprland-LICENSE"
 cp -f "$EX/opt/zed/zed.app/licenses.md" "$CONTEXT/licenses/zed-licenses.md"
 cp -f "$EX/opt/brazo/node/LICENSE" "$CONTEXT/licenses/node-LICENSE" 2>/dev/null || true
 cp -f "$EX/opt/brazo/mise/LICENSE" "$CONTEXT/licenses/mise-LICENSE" 2>/dev/null || true
@@ -240,6 +281,10 @@ The image bundles or links the following components:
   pnpm 12.30.1 (MIT), opencode-ai 1.19.6 (MIT), Playwright 1.66.1 (Apache-2.0)
   and its bundled Chromium browser; JetBrainsMono Nerd Font 3.5.1 (SIL OFL
   1.1; JetBrainsMono-OFL.txt); Starship 1.28.1 (ISC; starship-LICENSE).
+- xdg-desktop-portal-hyprland 1.5.0 and hyprtoolkit 0.7.0 (BSD-3-Clause;
+  xdg-desktop-portal-hyprland-LICENSE and hyprtoolkit-LICENSE), built from
+  pinned sources for Hyprland 0.57.2; PipeWire 1.6.2, WirePlumber 0.5.13,
+  grim 1.4.0 and slurp 1.6.0 from the Ubuntu snapshot.
 - The user shell layer `fervflow/dotfiles` is external and cloned into the
   persistent home by `brazo-dotfiles` (not vendored in the image or repo).
 - Ubuntu 26.04 packages from the 20261217T000000Z snapshot retain their own
@@ -321,6 +366,10 @@ for req in usr/bin/Hyprland usr/lib/aarch64-linux-gnu/libaquamarine.so.15 \
            usr/bin/pulseaudio usr/bin/gnome-keyring-daemon \
            usr/bin/wvkbd-mobintl usr/local/bin/brazo-dotfiles usr/local/bin/brazo-help \
            usr/local/bin/starship usr/bin/eza usr/bin/zoxide \
+           usr/libexec/xdg-desktop-portal-hyprland usr/bin/hyprland-share-picker \
+           usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service \
+           usr/share/xdg-desktop-portal/portals/hyprland.portal \
+           usr/bin/pipewire usr/bin/wireplumber usr/bin/grim usr/bin/slurp \
            usr/share/doc/brazo-native/keyboard-shortcuts.md \
            usr/share/fonts/truetype/JetBrainsMonoNerdFont/JetBrainsMonoNerdFont-Regular.ttf \
            usr/libexec/xdg-desktop-portal usr/libexec/xdg-desktop-portal-gtk; do
@@ -425,6 +474,8 @@ manifest = {
         "playwright": g3["playwright"],
         "jetbrains_mono_nerd_font": g3["jetbrains-mono-nerd-font"],
         "starship": g3["starship"],
+        "xdg_desktop_portal_hyprland": g3["xdg-desktop-portal-hyprland"],
+        "hyprtoolkit": g3["hyprtoolkit"],
         "dotfiles_external": g3["dotfiles"],
     },
     "upstream_pins": {

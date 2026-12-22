@@ -1,0 +1,1 @@
+ready=1 active=gate3-20261222a previous=gate2-20261217 marker=GATE3_UPDATE_PERSIST

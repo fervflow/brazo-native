@@ -1,0 +1,11 @@
+(objectpath '/org/freedesktop/portal/desktop/request/1_67/gate3func',)
+Window 556d209490 -> /data/data/dev.fervflow.brazonative/files/home:
+	class: kitty
+	title: /data/data/dev.fervflow.brazonative/files/home
+Window 556d83aba0 -> files - Luciole:
+	class: dev.noctalia.luciole
+	title: files - Luciole
+Window 556d7d3c00 -> :
+	class: xdg-desktop-portal-gtk
+	title: 
+portal_windows_after_escape=0

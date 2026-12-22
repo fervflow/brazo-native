@@ -92,6 +92,19 @@ export DISPLAY=$DISPLAY
 EOF
 chmod 600 "$HOST_RUN/session-env.sh"
 
+# PipeWire provides the video/screencast streams used by
+# xdg-desktop-portal-hyprland. Audio playback remains on PulseAudio -> host
+# AAudio; no pipewire-pulse is installed. No systemd: start the user daemons
+# directly inside the session D-Bus.
+pipewire >/dev/null 2>&1 &
+PIPEWIRE_PID=$!
+wireplumber >/dev/null 2>&1 &
+WIREPLUMBER_PID=$!
+for _ in $(seq 1 50); do
+    [ -S "$RT/pipewire-0" ] && break
+    sleep 0.02
+done
+
 # PulseAudio with only the native Unix socket and a pipe sink feeding the
 # Android app. No ALSA, udev, systemd or autospawn integration is loaded.
 cat > "$RT/pulseaudio.pa" <<EOF
@@ -110,6 +123,7 @@ eval "$(printf "\n" | gnome-keyring-daemon --unlock --components=secrets 2>/dev/
     echo "--- session services ---"
     echo "dbus=$DBUS_SESSION_BUS_ADDRESS"
     echo "pulse_pid=$PULSE_PID fifo=$FIFO"
+    echo "pipewire_pid=$PIPEWIRE_PID wireplumber_pid=$WIREPLUMBER_PID"
     echo "gnome_keyring_control=${GNOME_KEYRING_CONTROL:-}"
 } >> "$SESSION_LOG" 2>&1
 

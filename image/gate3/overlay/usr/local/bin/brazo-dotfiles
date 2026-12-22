@@ -10,7 +10,7 @@ if [ -r /etc/brazo/brazo-env.sh ]; then
 fi
 : "${HOME:?HOME is not set}"
 REPO="${BRAZO_DOTFILES_SOURCE:-https://github.com/fervflow/dotfiles.git}"
-REF="${BRAZO_DOTFILES_REF:-aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae}"
+REF="${BRAZO_DOTFILES_REF:-92741106d7143878fe17fbacbedef736fd6c1bd0}"
 BRANCH="${BRAZO_DOTFILES_BRANCH:-master}"
 DIR="${BRAZO_DOTFILES_DIR:-$HOME/dotfiles}"
 DEFAULT_MODULES=(zsh bash-bridge prompt-starship mise terminal-kitty git)

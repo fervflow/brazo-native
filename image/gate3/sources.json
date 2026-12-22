@@ -101,9 +101,35 @@
       "license_file": "licenses/starship-LICENSE",
       "source_url": "https://github.com/starship/starship"
     },
+    "xdg-desktop-portal-hyprland": {
+      "version": "1.5.0",
+      "url": "https://codeload.github.com/hyprwm/xdg-desktop-portal-hyprland/tar.gz/d1467fea8d1895cb7835829c2fbb271a0d37760a",
+      "sha256": "7ef6fc31785a6794954051e30fe11c0867cb9b216c15a1beac9d0a33bccb87f1",
+      "license": "BSD-3-Clause",
+      "license_file": "licenses/xdg-desktop-portal-hyprland-LICENSE",
+      "source_url": "https://github.com/hyprwm/xdg-desktop-portal-hyprland"
+    },
+    "hyprtoolkit": {
+      "version": "0.7.0",
+      "url": "https://codeload.github.com/hyprwm/hyprtoolkit/tar.gz/refs/tags/v0.7.0",
+      "sha256": "7dc82a531537fd068f51110fa49c4cab01f3419d9e2cb8c2c2f2e8c49e26bcde",
+      "license": "BSD-3-Clause",
+      "license_file": "licenses/hyprtoolkit-LICENSE",
+      "source_url": "https://github.com/hyprwm/hyprtoolkit"
+    },
+    "pipewire-stack": {
+      "snapshot_packages": [
+        "pipewire 1.6.2-1ubuntu1.3",
+        "wireplumber 0.5.13-1ubuntu1.1",
+        "grim 1.4.0+ds-2build3",
+        "slurp 1.6.0-1"
+      ],
+      "license": "MIT",
+      "source_url": "https://snapshot.ubuntu.com/ubuntu/20261217T000000Z/"
+    },
     "dotfiles": {
       "repo": "https://github.com/fervflow/dotfiles.git",
-      "commit": "aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae",
+      "commit": "92741106d7143878fe17fbacbedef736fd6c1bd0",
       "installed_by": "/usr/local/bin/brazo-dotfiles",
       "target": "~/dotfiles",
       "external": true

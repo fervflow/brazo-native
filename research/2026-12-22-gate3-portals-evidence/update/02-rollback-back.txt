@@ -1,0 +1,2 @@
+ROLLBACK_OK image=gate3-20261222a rolled back to image gate3-20261222a (previous now gate2-20261217)
+active_after=gate3-20261222a previous_after=gate2-20261217 marker_after=GATE3_UPDATE_PERSIST

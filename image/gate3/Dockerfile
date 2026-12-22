@@ -30,6 +30,45 @@ RUN set -eux; \
         -o /out/libbrazo-hook.so native/hook/brazo-hook.c -ldl; \
     ls -l /out/libbrazo-hook.so
 
+FROM ${UBUNTU_IMAGE} AS xdph-builder
+ARG SNAPSHOT
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends ca-certificates >/dev/null 2>&1
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* && \
+    printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s/\nSuites: resolute resolute-updates resolute-security\nComponents: main restricted universe multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' "$SNAPSHOT" > /etc/apt/sources.list.d/ubuntu.sources && \
+    rm -rf /var/lib/apt/lists/* && apt-get update -qq && \
+    apt-get install -y --no-install-recommends --allow-downgrades \
+        build-essential cmake ninja-build pkg-config \
+        libpipewire-0.3-dev libspa-0.2-dev libsdbus-c++-dev \
+        libgbm-dev libdrm-dev uuid-dev wayland-protocols libwayland-dev libwayland-bin \
+        libegl-dev libgles-dev libgl-dev libpixman-1-dev libxkbcommon-dev \
+        libpango1.0-dev libcairo2-dev libiniparser-dev libabsl-dev libhyprlang-dev \
+        libpugixml1v5 libjpeg-turbo8-dev libwebp-dev librsvg2-dev libmagic-dev libpng-dev \
+        >/dev/null 2>&1
+COPY gate2-devel/usr/ /usr/
+COPY artifacts/hyprtoolkit-v0.7.0.tar.gz artifacts/xdg-desktop-portal-hyprland-v1.5.0.tar.gz /tmp/
+RUN set -eux; \
+    mkdir -p /src/hyprtoolkit /build/hyprtoolkit; \
+    tar -xzf /tmp/hyprtoolkit-v0.7.0.tar.gz -C /src/hyprtoolkit --strip-components=1; \
+    cmake -S /src/hyprtoolkit -B /build/hyprtoolkit -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib/aarch64-linux-gnu -DBUILD_TESTING=OFF; \
+    cmake --build /build/hyprtoolkit -j"$(nproc)"; \
+    cmake --install /build/hyprtoolkit
+COPY gate2-extra-libs/usr/ /usr/
+RUN set -eux; \
+    mkdir -p /src/xdph /build/xdph; \
+    tar -xzf /tmp/xdg-desktop-portal-hyprland-v1.5.0.tar.gz -C /src/xdph --strip-components=1; \
+    cmake -S /src/xdph -B /build/xdph -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib/aarch64-linux-gnu \
+        -DCMAKE_INSTALL_LIBEXECDIR=/usr/libexec \
+        -DSYSTEMD_SERVICES=OFF -DBUILD_TESTING=OFF; \
+    cmake --build /build/xdph -j"$(nproc)"; \
+    cmake --install /build/xdph; \
+    ls -l /usr/libexec/xdg-desktop-portal-hyprland /usr/bin/hyprland-share-picker /usr/lib/aarch64-linux-gnu/libhyprtoolkit.so*
+
 FROM ${UBUNTU_IMAGE} AS rootfs
 ARG SNAPSHOT
 ENV DEBIAN_FRONTEND=noninteractive
@@ -79,6 +118,11 @@ RUN set -eux; \
     /opt/brazo/node/bin/playwright install chromium
 
 COPY --from=hook-builder /out/libbrazo-hook.so /usr/lib/libbrazo-hook.so
+COPY --from=xdph-builder /usr/libexec/xdg-desktop-portal-hyprland /usr/libexec/
+COPY --from=xdph-builder /usr/bin/hyprland-share-picker /usr/bin/
+COPY --from=xdph-builder /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service /usr/share/dbus-1/services/
+COPY --from=xdph-builder /usr/share/xdg-desktop-portal/portals/hyprland.portal /usr/share/xdg-desktop-portal/portals/
+COPY --from=xdph-builder /usr/lib/aarch64-linux-gnu/libhyprtoolkit.so* /usr/lib/aarch64-linux-gnu/
 COPY image/gate3/overlay/ /
 
 RUN set -eux; \

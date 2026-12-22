@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/toolchain.env.sh
 source "$ROOT/tools/toolchain.env.sh"
 
-EV="${1:-$ROOT/research/2026-12-20-gate3-followup-eza-evidence/functional}"
+EV="${1:-$ROOT/research/2026-12-22-gate3-portals-evidence/functional}"
 SHOTS="$EV/screenshots"
 EXT=/sdcard/Android/data/dev.fervflow.brazonative/files
 PKG=dev.fervflow.brazonative
@@ -207,6 +207,11 @@ printf "starship: "; starship --version 2>&1 | head -1
 printf "eza_path: "; command -v eza || echo absent
 printf "zoxide_path: "; command -v zoxide || echo absent
 printf "brazo_help_path: "; command -v brazo-help || echo absent
+printf "pipewire_path: "; command -v pipewire || echo absent
+printf "wireplumber_path: "; command -v wireplumber || echo absent
+printf "grim_path: "; command -v grim || echo absent
+printf "xdph_path: "; if [ -x /usr/libexec/xdg-desktop-portal-hyprland ]; then echo /usr/libexec/xdg-desktop-portal-hyprland; else echo absent; fi
+printf "xdph_version: "; /usr/libexec/xdg-desktop-portal-hyprland --version 2>&1 | head -1
 printf "oh-my-posh: "; if command -v oh-my-posh >/dev/null 2>&1; then echo present; else echo absent; fi
 ' 30000 02-versions.txt)"
 echo "$VERS" > "$EV/02-stack-versions.txt"
@@ -215,8 +220,13 @@ if echo "$VERS" | grep -q '^zed:' && echo "$VERS" | grep -q '^firefox:' && \
    echo "$VERS" | grep -q '^playwright:' && echo "$VERS" | grep -q '^starship: starship 1\.28\.1' && \
    echo "$VERS" | grep -q '^eza_path: /usr/bin/eza' && echo "$VERS" | grep -q '^zoxide_path: /usr/bin/zoxide' && \
    echo "$VERS" | grep -q '^brazo_help_path: /usr/local/bin/brazo-help' && \
+   echo "$VERS" | grep -q '^pipewire_path: /usr/bin/pipewire' && \
+   echo "$VERS" | grep -q '^wireplumber_path: /usr/bin/wireplumber' && \
+   echo "$VERS" | grep -q '^grim_path: /usr/bin/grim' && \
+   echo "$VERS" | grep -q '^xdph_path: /usr/libexec/xdg-desktop-portal-hyprland' && \
+   echo "$VERS" | grep -q '^xdph_version: xdg-desktop-portal-hyprland v1\.5\.0' && \
    echo "$VERS" | grep -q '^oh-my-posh: absent'; then
-    pass "fixed stack binaries and dev toolchain report versions (Starship, eza, zoxide; Oh My Posh absent)"
+    pass "fixed stack binaries and dev toolchain report versions (Starship, eza, zoxide, PipeWire, XDPH; Oh My Posh absent)"
 else
     fail "fixed stack version check"
 fi
@@ -277,7 +287,7 @@ starship init zsh > /tmp/g3-starship-init.out 2> /tmp/g3-starship-init.err; echo
 brazo-dotfiles status 2>&1 | tail -15
 ' 180000 05-dotfiles.txt)"
 echo "$DOT" > "$EV/05-dotfiles.txt"
-if echo "$DOT" | grep -q 'DOTFILES_OK commit=aae7af2c1d3d0efb9e8b0f4b7e8b9c4ce762f9ae' && \
+if echo "$DOT" | grep -q 'DOTFILES_OK commit=92741106d7143878fe17fbacbedef736fd6c1bd0' && \
    echo "$DOT" | grep -q 'zsh_rc=0' && echo "$DOT" | grep -q 'mise.*applied' && \
    ! echo "$DOT" | grep -q 'incomplete'; then
     pass "dotfiles applied at pinned commit; zsh interactive clean; dotfiles status clean"
@@ -529,6 +539,31 @@ sleep 1
 PORTAL_AFTER="$(hypr_out 'hyprctl clients | grep -c "class: xdg-desktop-portal-gtk"' 10000 12-portal-after.txt | tr -d '\r ' | head -1)"
 echo "portal_windows_after_escape=$PORTAL_AFTER" >> "$EV/12-portal.txt"
 if [ "$PORTAL_AFTER" = "0" ]; then pass "portal FileChooser closes"; else fail "portal dialog close"; fi
+
+say "== portal Screenshot/ScreenCast (xdg-desktop-portal-hyprland + PipeWire) =="
+SCREEN="$(guest_env_out '
+SIG=$(ls -t /tmp/brazo-run/hypr | head -1); export HYPRLAND_INSTANCE_SIGNATURE=$SIG
+if [ -S /tmp/brazo-run/pipewire-0 ]; then echo "pipewire_socket=ok"; else echo "pipewire_socket=missing"; fi
+gdbus introspect --session --dest org.freedesktop.impl.portal.desktop.hyprland \
+  --object-path /org/freedesktop/portal/desktop 2>&1 | grep -E "interface org.freedesktop.impl.portal.(Screenshot|ScreenCast)" | head -4
+rm -f /tmp/brazo-run/hypr/xdph_screenshot_*.png
+gdbus call --session --dest org.freedesktop.impl.portal.PermissionStore --object-path /org/freedesktop/impl/portal/PermissionStore \
+  --method org.freedesktop.impl.portal.PermissionStore.SetPermission screenshot true screenshot "" "[\"yes\"]" >/dev/null 2>&1 || true
+gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
+  --method org.freedesktop.portal.Screenshot.Screenshot "" "{\"handle_token\": <\"gate3shot\">, \"interactive\": <false>}" 2>&1 | head -1
+for i in $(seq 1 50); do ls /tmp/brazo-run/hypr/xdph_screenshot_*.png >/dev/null 2>&1 && break; sleep 0.2; done
+ls -l /tmp/brazo-run/hypr/xdph_screenshot_*.png 2>/dev/null | head -2
+' 30000 12b-portal-screenshot.txt)"
+echo "$SCREEN" > "$EV/12b-portal-screenshot.txt"
+if echo "$SCREEN" | grep -q 'pipewire_socket=ok' && \
+   echo "$SCREEN" | grep -q 'interface org.freedesktop.impl.portal.Screenshot' && \
+   echo "$SCREEN" | grep -q 'interface org.freedesktop.impl.portal.ScreenCast' && \
+   echo "$SCREEN" | grep -q "objectpath '/org/freedesktop/portal/desktop/request" && \
+   echo "$SCREEN" | grep -q 'xdph_screenshot_.*png'; then
+    pass "portal Screenshot works via xdg-desktop-portal-hyprland; ScreenCast interface + PipeWire socket present"
+else
+    fail "portal Screenshot/ScreenCast"
+fi
 
 say "== Playwright Chromium =="
 PW="$(guest_env_out '

@@ -1,0 +1,2 @@
+DOWNLOAD_FAILED image=gate3-badabi error=runtime ABI mismatch: image=99, app=1; refusing to launch
+active_after=gate3-20261222a marker_after=GATE3_UPDATE_PERSIST

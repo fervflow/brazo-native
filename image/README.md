@@ -23,8 +23,10 @@ Vulkan Turnip/KGSL, Wayland/XWayland runtime). Gate 3 lives in `image/gate3/`:
   graphics runtime, Zed 1.33.0, Firefox 162.0.1 (Mozilla arm64 `.deb`), Luciole
   1.2.0, fonts (Noctalia Tabler + JetBrainsMono Nerd Font 3.5.1), Node 26.15.1,
   mise 2026.12.14, pnpm, opencode, Playwright 1.66.1 + Chromium, PulseAudio,
-  D-Bus/portals/keyring, Starship 1.28.1, eza, zoxide and the patched wvkbd
-  0.15 build.
+  D-Bus/portals/keyring, Starship 1.28.1, eza, zoxide, PipeWire 1.6.2 +
+  WirePlumber 0.5.13, grim/slurp, xdg-desktop-portal-hyprland 1.5.0 + hyprtoolkit
+  0.7.0 (built in an arm64 builder stage from pinned sources for Hyprland
+  0.57.2) and the patched wvkbd 0.15 build.
 - `overlay/` — session bootstrap (`brazo-session`, `brazo-session-stop`,
   `brazo-session-sync-env`), clipboard bridge, `brazo-osk-toggle` /
   `brazo-osk-config`, `brazo-dotfiles` (external `fervflow/dotfiles` pinned
@@ -38,5 +40,8 @@ Vulkan Turnip/KGSL, Wayland/XWayland runtime). Gate 3 lives in `image/gate3/`:
   `research/2026-12-20T174500Z-gate3-report.md` and
   `research/2026-12-20-gate3-evidence/` (follow-ups: image `gate3-20261220b`
   Starship prompt, direct home exec and hook ENOEXEC fallback; image
-  `gate3-20261220c` adds eza/zoxide and the keyboard shortcut help; see the
-  dated follow-up notes under `research/`).
+  `gate3-20261220c` adds eza/zoxide and the keyboard shortcut help; image
+  `gate3-20261222a` adds PipeWire/WirePlumber and xdg-desktop-portal-hyprland
+  with the hyprland portal config for Screenshot/ScreenCast; see the dated
+  follow-up notes under `research/`, in particular
+  [`2026-12-22T144413Z-gate3-portals-pipewire.md`](../research/2026-12-22T144413Z-gate3-portals-pipewire.md)).

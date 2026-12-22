@@ -26,6 +26,7 @@ gcc
 git
 gnome-keyring
 grep
+grim
 gsettings-desktop-schemas
 gvfs
 gvfs-backends
@@ -63,6 +64,7 @@ libglx0
 libgtk-3-0t64
 libharfbuzz0b
 libhyprlang2
+libiniparser4
 libinput10
 libjpeg-turbo8
 liblcms2-2
@@ -74,6 +76,7 @@ libnss3
 libopengl0
 libpango-1.0-0
 libpangocairo-1.0-0
+libpipewire-0.3-0t64
 libpixman-1-0
 libpng16-16t64
 libpugixml1v5
@@ -85,6 +88,7 @@ libseat1
 libsecret-1-0
 libsecret-tools
 libsensors5
+libsdbus-c++2
 libstdc++6
 libtomlplusplus3t64
 libudev1
@@ -143,6 +147,7 @@ libzip5
 libzstd1
 make
 pkg-config
+pipewire
 procps
 pulseaudio
 pulseaudio-utils
@@ -151,6 +156,7 @@ python3-pip
 python3-venv
 sed
 shared-mime-info
+slurp
 tar
 tzdata
 unzip
@@ -158,6 +164,7 @@ vulkan-tools
 wayland-protocols
 wayland-utils
 wget
+wireplumber
 wl-clipboard
 wvkbd
 x11-apps

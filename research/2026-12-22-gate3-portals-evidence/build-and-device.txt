@@ -1,0 +1,41 @@
+Gate 3 follow-up (PipeWire/portal + dotfiles zsh requirements) evidence
+Date: 2026-12-22T14:44:13Z
+
+Image ID:        gate3-20261222a
+Manifest build:  2026-12-22T14:34:10Z
+Archive:         out/gate3/gate3-rootfs.tar.gz
+Archive size:    1,506,242,203 bytes
+Archive SHA-256: 90b0af8ac224d9b0dbd539646e8961ad34e5f8af610a4f2f41e30f0a682b2957
+Manifest SHA:    ed1a543fe048ca09619c4879ab1a130aebb989b0b8623de93153f5984613dce4
+Manifest sig:    out/gate3/gate3-manifest.json.sig
+Files entries:   32502
+Files list SHA:  31c35e9be792f384e52c849579f8b54aca6137a1d88f418cbb5f761dbc972494
+Hook SHA-256:    af831db06ec6d666405cf3f83f719b1b5ac6a99ffc431f421192dd5d0473acc2
+Hook size:       369760
+Hook build ID:   cecd2e1525c6b86f0ec7115aa9be74c5574aa3f7
+Starship:        1.28.1 (unchanged)
+eza / zoxide:    0.23.4-1ubuntu1 / 0.9.8-1 (unchanged)
+PipeWire stack:  pipewire 1.6.2-1ubuntu1.3, wireplumber 0.5.13-1ubuntu1.1,
+                 grim 1.4.0+ds-2build3, slurp 1.6.0-1
+xdg-desktop-portal-hyprland: 1.5.0
+  source commit d1467fea8d1895cb7835829c2fbb271a0d37760a
+  tarball SHA-256 7ef6fc31785a6794954051e30fe11c0867cb9b216c15a1beac9d0a33bccb87f1
+hyprtoolkit:     0.7.0 (tag v0.7.0)
+  tarball SHA-256 7dc82a531537fd068f51110fa49c4cab01f3419d9e2cb8c2c2f2e8c49e26bcde
+Dotfiles pin:    92741106d7143878fe17fbacbedef736fd6c1bd0 (fervflow/dotfiles master)
+APK:             unchanged 0.4.0-gate3
+
+Device (adb devices -l):
+192.168.1.9:5555  device product:flute_global model:25099RP13G device:flute
+
+Final device state after tests:
+active_image=gate3-20261222a
+previous_image=gate2-20261217
+
+Functional suite: 31/31 PASS (functional/functional-summary.txt)
+Update suite:     10/10 PASS (update/update-summary.txt)
+Dotfiles tests:   93 passed, 0 failed (host: /home/fer/Projects/dotfiles tests/run.sh)
+
+Evidence commands:
+  tools/device-gate3-functional.sh research/2026-12-22-gate3-portals-evidence/functional
+  tools/device-gate3-update.sh research/2026-12-22-gate3-portals-evidence/update

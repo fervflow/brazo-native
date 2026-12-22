@@ -1,0 +1,79 @@
+=== dumpsys meminfo (dev.fervflow.brazonative) ===
+Applications Memory Usage (in Kilobytes):
+Uptime: 253573049 Realtime: 747741229
+
+** MEMINFO in pid 3892 [dev.fervflow.brazonative] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    33311    33168      132       24    34768    46964    38006     4662
+  Dalvik Heap    16933    16916        8       51    17992    28036     3460    24576
+ Dalvik Other    11834     2212        4        0    21740                           
+        Stack     1312     1312        0        0     1324                           
+       Ashmem       33        0        0        0     2684                           
+      Gfx dev     2340     2340        0        0     2344                           
+    Other dev       30        8       20        0      584                           
+     .so mmap     4176      308     2372        1    51788                           
+    .jar mmap     3990        0     2316        0    53104                           
+    .apk mmap     2667        0     2624        0     4568                           
+    .ttf mmap      148        0      124        0      912                           
+    .dex mmap       17        0       12        0      892                           
+    .oat mmap       11        0        0        0     1912                           
+    .art mmap     9132     7948      832       26    19576                           
+   Other mmap    14121        4        0        0    29228                           
+   EGL mtrack    64320    64320        0        0    64320                           
+    GL mtrack      564      564        0        0      564                           
+      Unknown      928      704      220        2     1612                           
+        TOTAL   165971   129804     8664      104   309912    75000    41466    29238
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    25696                          37568
+         Native Heap:    33168                          34768
+                Code:     7884                         132536
+               Stack:     1312                           1324
+            Graphics:    67224                          67228
+       Private Other:     3184
+              System:    27503
+             Unknown:                                   36488
+ 
+           TOTAL PSS:   165971            TOTAL RSS:   309912       TOTAL SWAP PSS:      104
+ 
+ Objects
+               Views:       35         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       58        AssetManagers:        0
+=== dumpsys battery ===
+  Max charging voltage: 0
+  status: 3
+  level: 72
+  voltage: 4056
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +8d15h33m45s836ms
+ The last voltage value sent via the battery changed broadcast: 4058
+  temperature: 320
+  Capacity level: -1
+=== dumpsys cpuinfo (top) ===
+Load: 3.65 / 3.98 / 3.94
+CPU usage from 528327ms to 228199ms ago (2026-12-22 10:46:47.719 to 2026-12-22 10:51:47.847):
+  6.5% 2410/system_server: 3.3% user + 3.1% kernel / faults: 73463 minor 1532 major
+    0.5% 2492/BpfServicePoll: 0.1% user + 0.3% kernel
+    0.4% 3431/Thread-21: 0.2% user + 0.1% kernel
+    0.2% 2504/BpfServiceTr: 0% user + 0.2% kernel
+    0.2% 3414/PowerStrategyMo: 0.1% user + 0% kernel
+    0.2% 3424/stability_work_: 0.1% user + 0.1% kernel
+    0.2% 3338/WifiHandlerThre: 0.1% user + 0% kernel
+    0.2% 3349/AmlMiuiWifiServ: 0.1% user + 0.1% kernel
+    0.2% 3432/BpfClientLib: 0% user + 0.1% kernel
+    0.2% 3447/SmartPowerServi: 0% user + 0.1% kernel
+    0.2% 3169/SensorService: 0% user + 0.1% kernel
+    0.1% 3355/ConnectivitySer: 0.1% user + 0% kernel
+    0.1% 4831/binder:2410_15: 0.1% user + 0% kernel
+    0.1% 4839/binder:2410_1A: 0.1% user + 0% kernel
+    0.1% 2759/android.bg: 0% user + 0.1% kernel
+    0.1% 3391/ConnectivityThr: 0.1% user + 0% kernel
+    0.1% 3460/CameraOpt_Dispa: 0% user + 0% kernel
+    0.1% 3174/eduling.default: 0.1% user + 0% kernel
+=== session ready/launched ===
+ready=1797951239492
+launched=1797951238381

@@ -25,6 +25,13 @@ personal zsh aliases (including `ll`) and zoxide integration work, and ships
 the keyboard/touch shortcut sheet plus `brazo-help`: functional checks
 **30/30 PASS**, update/rollback checks **10/10 PASS**; see the
 [`eza/shortcuts follow-up note`](research/2026-12-20T214850Z-gate3-followup-eza-shortcuts.md).
+
+An intermediate post-Gate-3 update, image `gate3-20261222a`, adds PipeWire +
+WirePlumber and **xdg-desktop-portal-hyprland 1.5.0** (+ hyprtoolkit 0.7.0)
+with `ScreenCast`/`Screenshot` portal backends and the dotfiles `eza`/`zoxide`
+requirement fix: functional checks **31/31 PASS**, update/rollback **10/10
+PASS**; see the
+[`PipeWire/portal follow-up note`](research/2026-12-22T144413Z-gate3-portals-pipewire.md).
 See the dated
 [`Gate 1 report`](research/2026-12-17T172936Z-gate1-report.md),
 [`Gate 2 report`](research/2026-12-17T222734Z-gate2-report.md) and
@@ -185,6 +192,15 @@ research/       Dated reports and Gate 1 / Gate 2 / Gate 3 evidence
   — Gate 3 report: daily-driver image, Zed/Firefox/Luciole/toolchain/dotfiles,
   audio, portals/Secret Service, persistent home, update/rollback and known
   limitations, with 28/28 functional and 10/10 update checks.
+- [`research/2026-12-22T144413Z-gate3-portals-pipewire.md`](research/2026-12-22T144413Z-gate3-portals-pipewire.md)
+  — intermediate Gate 3/Gate 4 follow-up: image `gate3-20261222a` adds
+  PipeWire/WirePlumber and xdg-desktop-portal-hyprland 1.5.0 for
+  Screenshot/ScreenCast, and pins the dotfiles eza/zoxide requirement fix.
+- [`research/2026-12-22T133409Z-sandbox-options-shizuku-avf.md`](research/2026-12-22T133409Z-sandbox-options-shizuku-avf.md)
+  — why Shizuku, Brazo fake root and similar helpers cannot enable Zed bwrap
+  or Firefox's namespace sandbox on the reference device (kernel has
+  `CONFIG_USER_NS`/`CONFIG_PID_NS` off), and what AVF/root/custom-kernel
+  options would require.
 
 ## Ground rules for this workspace
 

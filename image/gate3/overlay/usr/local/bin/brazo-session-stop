@@ -23,7 +23,9 @@ for rel in usr/bin/start-hyprland usr/bin/Hyprland usr/bin/Xwayland usr/bin/kitt
            usr/bin/firefox usr/bin/firefox-bin usr/bin/luciole usr/bin/zsh \
            opt/zed/zed.app/bin/zed opt/zed/zed.app/libexec/zed-editor \
            usr/bin/pulseaudio usr/bin/gnome-keyring-daemon \
+           usr/bin/pipewire usr/bin/wireplumber usr/bin/hyprland-share-picker \
            usr/libexec/xdg-desktop-portal usr/libexec/xdg-desktop-portal-gtk \
+           usr/libexec/xdg-desktop-portal-hyprland \
            usr/libexec/xdg-document-portal usr/libexec/xdg-permission-store \
            usr/libexec/gvfsd usr/libexec/gvfs-afc-volume-monitor usr/libexec/gvfs-goa-volume-monitor \
            usr/libexec/gvfs-gphoto2-volume-monitor usr/libexec/gvfs-mtp-volume-monitor \
