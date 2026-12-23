@@ -1,0 +1,318 @@
+diff --git a/keyboard.c b/keyboard.c
+index c66fab5..068c1c7 100644
+--- a/keyboard.c
++++ b/keyboard.c
+@@ -643,8 +643,12 @@ kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
+         kbd_init_layout(&layouts[i], kb->w, kb->h);
+         if (kb->split) {
+             uint32_t width = kb->w;
+-            uint32_t gap = width / 25;
+-            if (gap < 2) gap = 2;
++            int gap_pct = kb->split_gap;
++            if (gap_pct < 0) gap_pct = 0;
++            if (gap_pct > 60) gap_pct = 60;
++            uint32_t gap = width * (uint32_t)gap_pct / 100;
++            if (gap > width / 2) gap = width / 2;
++            if (gap < 2 && width >= 4) gap = 2;
+             double half = (double)(width - gap) / 2.0;
+             double scale = half / ((double)width / 2.0);
+             struct key *k = layouts[i].keys;
+diff --git a/keyboard.h b/keyboard.h
+index 24d81b8..ee91676 100644
+--- a/keyboard.h
++++ b/keyboard.h
+@@ -102,6 +102,7 @@ struct kbd {
+ 	double preferred_scale, preferred_fractional_scale;
+ 	bool landscape;
+ 	bool split;
++	int split_gap;
+ 	uint8_t mods;
+ 	uint8_t compose;
+ 	struct key *last_press;
+diff --git a/main.c b/main.c
+index 465e706..3acff8b 100644
+--- a/main.c
++++ b/main.c
+@@ -4,6 +4,7 @@
+ #include "proto/fractional-scale-v1-client-protocol.h"
+ #include "proto/viewporter-client-protocol.h"
+ #include <errno.h>
++#include <fcntl.h>
+ #include <linux/input-event-codes.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -82,6 +83,15 @@ static bool hidden = false;
+ static int width_percent = 100;
+ static int align_mode = 0; /* 0 full/center, 1 left, 2 right */
+ static bool split_mode = false;
++static int split_gap_percent = 16;
++static bool floating = false;
++static int float_x = 0, float_y = 0;
++static const char *ctl_path = NULL;
++static const char *geom_path = NULL;
++static int ctl_fd = -1;
++static char ctl_buf[512];
++static size_t ctl_len = 0;
++static uint32_t geom_x = 0, geom_y = 0, geom_w = 0, geom_h = 0;
+ 
+ /* event handler prototypes */
+ static void wl_pointer_enter(void *data, struct wl_pointer *wl_pointer,
+@@ -185,12 +195,118 @@ output_width(void)
+     return 0;
+ }
+ 
++static uint32_t
++output_height(void)
++{
++    if (current_output && current_output->mode_h > 0)
++        return current_output->mode_h;
++    if (current_output && current_output->h > 0)
++        return current_output->h;
++    if (wl_outputs_size > 0 && wl_outputs[0].mode_h > 0)
++        return wl_outputs[0].mode_h;
++    if (wl_outputs_size > 0 && wl_outputs[0].h > 0)
++        return wl_outputs[0].h;
++    return 0;
++}
++
++static void
++write_geom_file(void)
++{
++    if (!geom_path || geom_w == 0 || geom_h == 0)
++        return;
++    FILE *f = fopen(geom_path, "w");
++    if (!f)
++        return;
++    fprintf(f, "x=%u\ny=%u\nw=%u\nh=%u\nfloat=%d\n", geom_x, geom_y, geom_w,
++            geom_h, floating ? 1 : 0);
++    fclose(f);
++}
++
++static void apply_layer_geometry(void);
++
++static void
++handle_ctl_data(void)
++{
++    if (ctl_fd < 0)
++        return;
++    char tmp[256];
++    ssize_t n = read(ctl_fd, tmp, sizeof(tmp));
++    if (n <= 0)
++        return;
++    if (ctl_len + (size_t)n >= sizeof(ctl_buf))
++        ctl_len = 0;
++    memcpy(ctl_buf + ctl_len, tmp, (size_t)n);
++    ctl_len += (size_t)n;
++    ctl_buf[ctl_len] = '\0';
++    char *nl;
++    while ((nl = strchr(ctl_buf, '\n')) != NULL) {
++        *nl = '\0';
++        int nx, ny;
++        if (sscanf(ctl_buf, "move %d %d", &nx, &ny) == 2) {
++            float_x = nx;
++            float_y = ny;
++            if (floating && layer_surface) {
++                apply_layer_geometry();
++                wl_surface_commit(draw_surf.surf);
++                write_geom_file();
++            }
++        }
++        size_t consumed = (size_t)(nl - ctl_buf) + 1;
++        memmove(ctl_buf, ctl_buf + consumed, ctl_len - consumed);
++        ctl_len -= consumed;
++        ctl_buf[ctl_len] = '\0';
++    }
++}
++
+ static void
+ apply_layer_geometry(void)
+ {
+     if (!layer_surface)
+         return;
+     uint32_t outw = output_width();
++    uint32_t outh = output_height();
++    if (floating) {
++        uint32_t w = outw;
++        uint32_t h = height;
++        if (width_percent > 0 && width_percent < 100 && outw > 0)
++            w = outw * (uint32_t)width_percent / 100;
++        if (w < 1)
++            w = 1;
++        if (outh > 0 && h > outh)
++            h = outh;
++        if (float_x < 0)
++            float_x = 0;
++        if (float_y < 0)
++            float_y = 0;
++        if (outw > w) {
++            int max_x = (int)(outw - w);
++            if (float_x > max_x)
++                float_x = max_x;
++        } else if (outw > 0) {
++            float_x = 0;
++        }
++        if (outh > h) {
++            int max_y = (int)(outh - h);
++            if (float_y > max_y)
++                float_y = max_y;
++        } else if (outh > 0) {
++            float_y = 0;
++        }
++        zwlr_layer_surface_v1_set_size(layer_surface, w, h);
++        zwlr_layer_surface_v1_set_anchor(
++            layer_surface, ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP |
++                               ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT);
++        zwlr_layer_surface_v1_set_margin(layer_surface, float_y, 0, 0,
++                                         float_x);
++        zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, 0);
++        geom_x = (uint32_t)float_x;
++        geom_y = (uint32_t)float_y;
++        geom_w = w;
++        geom_h = h;
++        if (outw > 0 && outh > 0)
++            write_geom_file();
++        return;
++    }
+     uint32_t w = 0;
+     uint32_t a = ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM |
+                  ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT |
+@@ -707,6 +823,13 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
+         zwlr_layer_surface_v1_ack_configure(surface, serial);
+         kbd_resize(&keyboard, layouts, NumLayouts);
+         drwsurf_flip(&draw_surf);
++        geom_w = w;
++        geom_h = h;
++        if (floating) {
++            geom_x = (uint32_t)float_x;
++            geom_y = (uint32_t)float_y;
++        }
++        write_geom_file();
+     } else {
+         zwlr_layer_surface_v1_ack_configure(surface, serial);
+     }
+@@ -761,6 +884,12 @@ usage(char *argv0)
+     fprintf(stderr, "  --width-percent [int]  - Keyboard width as percent of output (1-100)\n");
+     fprintf(stderr, "  --align [left|right|center] - One-sided/centered placement\n");
+     fprintf(stderr, "  --split                - Split layout with a center gap\n");
++    fprintf(stderr, "  --split-gap-percent [int] - Center gap of split layout (0-60)\n");
++    fprintf(stderr, "  --float                - Floating keyboard (no exclusive zone)\n");
++    fprintf(stderr, "  --float-x [int]        - Floating keyboard X position in pixels\n");
++    fprintf(stderr, "  --float-y [int]        - Floating keyboard Y position in pixels\n");
++    fprintf(stderr, "  --ctl-file [path]      - Control FIFO for live move commands\n");
++    fprintf(stderr, "  --geom-file [path]     - Write current keyboard geometry here\n");
+ }
+ 
+ void
+@@ -897,6 +1026,18 @@ main(int argc, char **argv)
+     }
+     if ((tmp = getenv("WVKBD_SPLIT")))
+         split_mode = !strcmp(tmp, "1") || !strcmp(tmp, "true");
++    if ((tmp = getenv("WVKBD_SPLIT_GAP_PERCENT")))
++        split_gap_percent = atoi(tmp);
++    if ((tmp = getenv("WVKBD_FLOAT")))
++        floating = !strcmp(tmp, "1") || !strcmp(tmp, "true");
++    if ((tmp = getenv("WVKBD_FLOAT_X")))
++        float_x = atoi(tmp);
++    if ((tmp = getenv("WVKBD_FLOAT_Y")))
++        float_y = atoi(tmp);
++    if ((tmp = getenv("WVKBD_CTL_FIFO")))
++        ctl_path = estrdup(tmp);
++    if ((tmp = getenv("WVKBD_GEOM_FILE")))
++        geom_path = estrdup(tmp);
+ 
+     /* keyboard settings */
+     keyboard.layers = (enum layout_id *)&layers;
+@@ -1058,6 +1199,42 @@ main(int argc, char **argv)
+                 align_mode = 0;
+         } else if (!strcmp(argv[i], "--split")) {
+             split_mode = true;
++        } else if (!strcmp(argv[i], "--split-gap-percent")) {
++            if (i >= argc - 1) {
++                usage(argv[0]);
++                exit(1);
++            }
++            split_gap_percent = atoi(argv[++i]);
++            if (split_gap_percent < 0)
++                split_gap_percent = 0;
++            if (split_gap_percent > 60)
++                split_gap_percent = 60;
++        } else if (!strcmp(argv[i], "--float")) {
++            floating = true;
++        } else if (!strcmp(argv[i], "--float-x") ||
++                   !strcmp(argv[i], "--float-y")) {
++            if (i >= argc - 1) {
++                usage(argv[0]);
++                exit(1);
++            }
++            bool is_x = !strcmp(argv[i], "--float-x");
++            int v = atoi(argv[++i]);
++            if (is_x)
++                float_x = v;
++            else
++                float_y = v;
++        } else if (!strcmp(argv[i], "--ctl-file")) {
++            if (i >= argc - 1) {
++                usage(argv[0]);
++                exit(1);
++            }
++            ctl_path = estrdup(argv[++i]);
++        } else if (!strcmp(argv[i], "--geom-file")) {
++            if (i >= argc - 1) {
++                usage(argv[0]);
++                exit(1);
++            }
++            geom_path = estrdup(argv[++i]);
+         } else if ((!strcmp(argv[i], "-hidden")) ||
+                    (!strcmp(argv[i], "--hidden"))) {
+             hidden = true;
+@@ -1091,6 +1268,7 @@ main(int argc, char **argv)
+             schemes[i].rounding = rounding;
+     }
+     keyboard.split = split_mode;
++    keyboard.split_gap = split_gap_percent;
+ 
+     display = wl_display_connect(NULL);
+     if (display == NULL) {
+@@ -1142,11 +1320,23 @@ main(int argc, char **argv)
+     if (!hidden)
+         show();
+ 
+-    struct pollfd fds[2];
++    struct pollfd fds[3];
+     int WAYLAND_FD = 0;
+     int SIGNAL_FD = 1;
++    int CTL_FD = 2;
+     fds[WAYLAND_FD].events = POLLIN;
+     fds[SIGNAL_FD].events = POLLIN;
++    fds[CTL_FD].events = POLLIN;
++    fds[CTL_FD].fd = -1;
++    if (ctl_path) {
++        ctl_fd = open(ctl_path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
++        if (ctl_fd >= 0) {
++            fds[CTL_FD].fd = ctl_fd;
++        } else {
++            fprintf(stderr, "wvkbd: cannot open ctl fifo %s: %s\n", ctl_path,
++                    strerror(errno));
++        }
++    }
+ 
+     fds[WAYLAND_FD].fd = wl_display_get_fd(display);
+     if (fds[WAYLAND_FD].fd == -1) {
+@@ -1170,7 +1360,7 @@ main(int argc, char **argv)
+ 
+     while (run_display) {
+         wl_display_flush(display);
+-        poll(fds, 2, -1);
++        poll(fds, 3, -1);
+ 
+         if (fds[WAYLAND_FD].revents & POLLIN)
+             wl_display_dispatch(display);
+@@ -1180,6 +1370,8 @@ main(int argc, char **argv)
+         if (fds[WAYLAND_FD].revents & POLLHUP) {
+             die("Wayland socket has been disconnected.\n");
+         }
++        if (fds[CTL_FD].fd >= 0 && (fds[CTL_FD].revents & POLLIN))
++            handle_ctl_data();
+ 
+         if (fds[SIGNAL_FD].revents & POLLIN) {
+             struct signalfd_siginfo si;

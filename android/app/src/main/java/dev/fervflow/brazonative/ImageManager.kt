@@ -28,7 +28,7 @@ class ImageManager(private val context: Context) {
 
     companion object {
         const val TAG = "BrazoImage"
-        const val APP_VERSION = "0.4.0-gate3"
+        const val APP_VERSION = "0.5.0-gate4"
         const val RUNTIME_ABI = 1
         const val HOOK_ABI = 1
         const val DEFAULT_IMAGE_ID = "gate1-20261217"
@@ -40,9 +40,15 @@ class ImageManager(private val context: Context) {
         const val PUBKEY_ASSET = "brazo-manifest-pub.pem"
         // Accepted import file names in the app-specific external files dir,
         // newest naming first, with Gate 1 names kept for compatibility.
-        val IMPORT_MANIFESTS = listOf("brazo-manifest.json", "gate3-manifest.json", "gate2-manifest.json", "gate1-manifest.json")
-        val IMPORT_SIGNATURES = listOf("brazo-manifest.json.sig", "gate3-manifest.json.sig", "gate2-manifest.json.sig", "gate1-manifest.json.sig")
-        val IMPORT_ARCHIVES = listOf("brazo-rootfs.tar.gz", "gate3-rootfs.tar.gz", "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
+        val IMPORT_MANIFESTS = listOf(
+            "brazo-manifest.json", "gate4-manifest.json", "gate3-manifest.json",
+            "gate2-manifest.json", "gate1-manifest.json")
+        val IMPORT_SIGNATURES = listOf(
+            "brazo-manifest.json.sig", "gate4-manifest.json.sig", "gate3-manifest.json.sig",
+            "gate2-manifest.json.sig", "gate1-manifest.json.sig")
+        val IMPORT_ARCHIVES = listOf(
+            "brazo-rootfs.tar.gz", "gate4-rootfs.tar.gz", "gate3-rootfs.tar.gz",
+            "gate2-rootfs.tar.gz", "gate1-rootfs.tar.gz")
     }
 
     data class LoaderTarget(

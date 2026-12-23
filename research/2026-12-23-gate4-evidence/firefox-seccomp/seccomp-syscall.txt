@@ -1,0 +1,8 @@
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+seccomp_syscall_rc= -1 errno= 38
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

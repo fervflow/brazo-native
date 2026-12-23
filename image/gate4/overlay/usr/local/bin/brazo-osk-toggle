@@ -1,0 +1,194 @@
+#!/bin/bash
+# Toggle the guest wvkbd on-screen keyboard: launch it on first use through
+# Hyprland, then use wvkbd's SIGUSR1 (hide) / SIGUSR2 (show) controls.
+# Reads layout/size/placement options from $BRAZO_HOST_RUN/osk.conf.
+# Gate 4: floating overlay mode with exclusive zone 0, translucent colors,
+# per-mode widths, split gap, live move FIFO and geometry reporting.
+# Usage: brazo-osk-toggle [toggle|show|hide|status]
+set -u
+ACTION="${1:-toggle}"
+APP_RUN="${BRAZO_HOST_RUN:-}"
+if [ -z "$APP_RUN" ] && [ -n "${BRAZO_ROOT:-}" ]; then
+    APP_RUN="$(cd "${BRAZO_ROOT}/../../.." 2>/dev/null && pwd)/run"
+fi
+if [ -z "$APP_RUN" ]; then
+    APP_RUN="${XDG_RUNTIME_DIR:-}"
+fi
+[ -z "$APP_RUN" ] && { echo "BRAZO_OSK_RUNTIME_DIR_MISSING" >&2; exit 1; }
+SESSION_RT="${XDG_RUNTIME_DIR:-}"
+if [ -d /tmp/brazo-run/hypr ] || [ -d /tmp/brazo-run ]; then
+    SESSION_RT=/tmp/brazo-run
+fi
+[ -z "$SESSION_RT" ] && SESSION_RT="$APP_RUN"
+export XDG_RUNTIME_DIR="$SESSION_RT"
+
+MODE=full
+SIZE=normal
+FLOAT=0
+FLOAT_X=0
+FLOAT_Y=0
+if [ -f "$APP_RUN/osk.conf" ]; then
+    # shellcheck disable=SC1091
+    . "$APP_RUN/osk.conf"
+fi
+
+find_wvkbd() {
+    local p pid
+    for p in /proc/[0-9]*; do
+        [ -r "$p/cmdline" ] || continue
+        # Match the full executable path token so the transient `sh -c
+        # wvkbd-mobintl` wrapper Hyprland spawns is never selected.
+        if { tr '\0' '\n' < "$p/cmdline"; } 2>/dev/null | grep -qE '(^|.*/)usr/bin/wvkbd-mobintl$'; then
+            pid="${p#/proc/}"
+            printf '%s\n' "$pid"
+            return 0
+        fi
+    done
+    return 1
+}
+
+hypr_sig() {
+    ls -t "$SESSION_RT/hypr" 2>/dev/null | head -1
+}
+
+layer_count() {
+    local sig
+    sig="$(hypr_sig)"
+    [ -n "$sig" ] || { echo 0; return; }
+    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl layers 2>/dev/null \
+        | grep -c 'namespace: wlroots' || true
+}
+
+wait_layer() { # expected timeout_tenths
+    local want="$1" tries="${2:-50}" got i
+    for ((i=0; i<tries; i++)); do
+        got="$(layer_count)"
+        [ "$got" -ge "$want" ] 2>/dev/null && return 0
+        sleep 0.1
+    done
+    return 1
+}
+
+wait_geom() {
+    local i
+    for ((i=0; i<30; i++)); do
+        [ -s "$APP_RUN/osk.geom" ] && return 0
+        sleep 0.05
+    done
+    return 1
+}
+
+launch_wvkbd() {
+    local sig args=() cmd w
+    sig="$(hypr_sig)"
+    [ -z "$sig" ] && { echo "BRAZO_OSK_HYPRLAND_NOT_READY" >&2; return 1; }
+    [ -p "$APP_RUN/osk.ctl" ] || mkfifo -m 600 "$APP_RUN/osk.ctl" 2>/dev/null || true
+    rm -f "$APP_RUN/osk.geom"
+    case "$SIZE" in
+        compact) args+=(-H 200 -L 200) ;;
+        large) args+=(-H 320 -L 310) ;;
+        *) ;;
+    esac
+    if [ "$FLOAT" = "1" ]; then
+        case "$MODE" in
+            left|right) w=32 ;;
+            *) w=72 ;;
+        esac
+        args+=(--float --width-percent "$w" --float-x "${FLOAT_X:-0}" --float-y "${FLOAT_Y:-0}" --alpha 180)
+        if [ "$MODE" = "split" ]; then
+            args+=(--split --split-gap-percent 16)
+        fi
+    else
+        case "$MODE" in
+            split) args+=(--split --split-gap-percent 16) ;;
+            left) args+=(--width-percent 32 --align left) ;;
+            right) args+=(--width-percent 32 --align right) ;;
+            *) ;;
+        esac
+    fi
+    args+=(--ctl-file "$APP_RUN/osk.ctl" --geom-file "$APP_RUN/osk.geom")
+    cmd="wvkbd-mobintl"
+    for a in "${args[@]}"; do
+        cmd="$cmd $a"
+    done
+    HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl dispatch \
+        "hl.dsp.exec_cmd(\"$cmd\")" >/dev/null 2>&1 || {
+        echo "BRAZO_OSK_LAUNCH_FAILED" >&2
+        return 1
+    }
+    return 0
+}
+
+marker="$APP_RUN/wvkbd.hidden"
+pid="$(find_wvkbd || true)"
+
+case "$ACTION" in
+    status)
+        if [ -z "$pid" ]; then
+            echo "OSK=stopped"
+        elif [ -f "$marker" ]; then
+            echo "OSK=hidden"
+        else
+            echo "OSK=shown"
+        fi
+        exit 0
+        ;;
+    show|on)
+        if [ -n "$pid" ]; then
+            kill -USR2 "$pid" 2>/dev/null || exit $?
+            rm -f "$marker"
+            wait_layer 1 20 || true
+            echo "OSK=shown"
+            exit 0
+        fi
+        ACTION=launch
+        ;;
+    hide|off)
+        if [ -n "$pid" ]; then
+            kill -USR1 "$pid" 2>/dev/null || exit $?
+            : > "$marker"
+            echo "OSK=hidden"
+            exit 0
+        fi
+        rm -f "$marker"
+        echo "OSK=stopped"
+        exit 0
+        ;;
+    toggle|"")
+        if [ -n "$pid" ]; then
+            # Keep our own state marker so each Android OSK tap is deterministic.
+            if [ -f "$marker" ]; then
+                kill -USR2 "$pid" 2>/dev/null || exit $?
+                rm -f "$marker"
+                wait_layer 1 20 || true
+                echo "OSK=shown"
+            else
+                kill -USR1 "$pid" 2>/dev/null || exit $?
+                : > "$marker"
+                echo "OSK=hidden"
+            fi
+            exit 0
+        fi
+        ACTION=launch
+        ;;
+    *)
+        echo "usage: brazo-osk-toggle [toggle|show|hide|status]" >&2
+        exit 2
+        ;;
+esac
+
+rm -f "$marker"
+launch_wvkbd || exit 1
+for _ in $(seq 1 50); do
+    pid="$(find_wvkbd || true)"
+    [ -n "$pid" ] && break
+    sleep 0.1
+done
+if [ -z "$pid" ]; then
+    echo "BRAZO_OSK_PROCESS_NOT_FOUND" >&2
+    exit 1
+fi
+wait_layer 1 30 || true
+wait_geom || true
+echo "OSK=shown"
+exit 0

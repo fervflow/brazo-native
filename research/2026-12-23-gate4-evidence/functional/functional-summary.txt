@@ -1,0 +1,29 @@
+PASS Gate 4 image active (gate4-20261223a, previous gate3-20261222a) and APK 0.5.0-gate4
+PASS session ready
+PASS SurfaceView is full-screen [0,0][2560,1600]
+PASS no permanent top bar or bottom keys bar; only the edge dock control is visible
+PASS floating menu shows image status, session, keyboard controls and all image actions directly
+PASS no nested Menu button
+PASS floating extra-keys panel shows keys and move handle
+PASS extra-keys panel drag handle moves the floating panel
+PASS Keys toggle hides the extra-keys panel
+PASS docked full normal keyboard geometry (full-screen output, no bars)
+PASS one-handed left/right layouts use narrow 32% width keys (819px)
+PASS split layout retains full width with a wider 16% center gap
+PASS keyboard height presets still work in the floating menu (compact 200)
+PASS floating keyboard geometry (72% width at saved position, exclusive zone 0)
+PASS floating keyboard runs translucent (--alpha 180) with control FIFO and geometry reporting
+PASS floating keyboard does not reserve desktop space (Kitty stays 2550,1590; docked was 2550,1340)
+PASS floating keyboard move handle is visible above the keyboard center
+PASS dragging the handle moves the floating keyboard live and persists its position (80,701)
+PASS touch on floating transparent keyboard types into Kitty (diff=100.929 px)
+PASS Docked switch restores docked geometry and hides the move handle
+PASS Keyboard chip hides wvkbd and its move handle
+PASS Storage and images opens the floating output card with active/previous info
+PASS output card closes
+PASS dock drags and snaps to the left screen edge
+PASS menu opens inward from the left-side dock
+PASS menu Stop ends the session and flips the control to Start
+PASS menu Rollback switches to the previous image (gate3-20261222a)
+PASS rollback back to Gate 4 works and persistent home marker is preserved
+PASS=28 FAIL=0

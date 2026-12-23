@@ -7,12 +7,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.system.Os
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -25,15 +27,15 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.EditText
-import android.widget.HorizontalScrollView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.nio.file.StandardOpenOption
 import java.util.concurrent.Executors
 
 /**
@@ -52,15 +54,9 @@ import java.util.concurrent.Executors
 class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private lateinit var manager: ImageManager
-    private lateinit var statusView: TextView
-    private lateinit var outputView: TextView
-    private lateinit var gate1Panel: ScrollView
+    private lateinit var prefs: SharedPreferences
+    private lateinit var overlay: ShellOverlay
     private lateinit var surfaceView: SurfaceView
-    private lateinit var keysBar: HorizontalScrollView
-    private lateinit var keysToggle: Button
-    private lateinit var keyboardButton: Button
-    private lateinit var startStopButton: Button
-    private lateinit var menuButton: Button
 
     private val worker = Executors.newSingleThreadExecutor { r ->
         Thread(r, "BrazoNativeWorker").apply { isDaemon = true }
@@ -68,7 +64,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val stickyModifiers = linkedMapOf<Int, Boolean>()
-    private val stickyButtons = mutableMapOf<Int, Button>()
+    private val stickyButtons = mutableMapOf<Int, TextView>()
     private var displayStarted = false
     private var surfaceAttached = false
     private var surfaceReady = false
@@ -79,6 +75,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var audioStarted = false
     private var oskMode = "full"
     private var oskSize = "normal"
+    private var oskFloating = false
+    private var oskVisible = false
+    private var oskCtlChannel: FileChannel? = null
 
     private var clipboardManager: ClipboardManager? = null
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
@@ -112,220 +111,223 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /* ------------------------------------------------------------------ */
 
     private fun buildUi() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-        }
-
-        val topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xCC111111.toInt())
-            setPadding(12, 4, 8, 4)
-        }
-        statusView = TextView(this).apply {
-            textSize = 12f
-            setTextColor(Color.LTGRAY)
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setText(R.string.wp0_placeholder)
-        }
-        topBar.addView(statusView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-        val prefs = getSharedPreferences("brazo", MODE_PRIVATE)
+        prefs = getSharedPreferences("brazo", MODE_PRIVATE)
         oskMode = prefs.getString("osk_mode", "full") ?: "full"
         oskSize = prefs.getString("osk_size", "normal") ?: "normal"
-        keyboardButton = Button(this).apply {
-            text = "Keyboard"
-            textSize = 12f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(16, 0, 16, 0)
-            setOnClickListener { toggleOsk() }
-            setOnLongClickListener {
-                showKeyboardOptions()
-                true
-            }
-        }
-        topBar.addView(keyboardButton)
+        oskFloating = prefs.getBoolean("osk_float", false)
 
-        keysToggle = Button(this).apply {
-            text = "Keys"
-            textSize = 12f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(16, 0, 16, 0)
-            setOnClickListener {
-                keysBar.visibility = if (keysBar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
         }
-        topBar.addView(keysToggle)
-
-        startStopButton = Button(this).apply {
-            text = "Start"
-            textSize = 12f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(16, 0, 16, 0)
-            setOnClickListener {
-                if (sessionRunning) stopSession() else startSession(null, null, null)
-            }
-        }
-        topBar.addView(startStopButton)
-        menuButton = Button(this).apply {
-            text = "Menu"
-            textSize = 12f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(16, 0, 16, 0)
-            setOnClickListener { showMenu() }
-        }
-        topBar.addView(menuButton)
-        root.addView(topBar, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
         val surfaceHolder = SurfaceView(this).also { surfaceView = it }.holder
         surfaceHolder.addCallback(this)
         surfaceView.setOnTouchListener { _, ev ->
             handleTouch(ev)
             true
         }
-        root.addView(surfaceView, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(surfaceView, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        gate1Panel = ScrollView(this).apply {
-            visibility = View.GONE
-            setBackgroundColor(0xF0000000.toInt())
-        }
-        outputView = TextView(this).apply {
-            textSize = 12f
-            typeface = android.graphics.Typeface.MONOSPACE
-            setTextColor(Color.WHITE)
-            setTextIsSelectable(true)
-            setPadding(16, 8, 16, 8)
-        }
-        gate1Panel.addView(outputView)
-        root.addView(gate1Panel, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(140)))
-
-        keysBar = HorizontalScrollView(this).apply {
-            setBackgroundColor(0xFF1A1A1A.toInt())
-            isHorizontalScrollBarEnabled = false
-        }
-        val keysRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(4, 4, 4, 4)
-        }
-        addStickyKey(keysRow, "Ctrl", KeyMap.KEY_LEFTCTRL)
-        addStickyKey(keysRow, "Alt", KeyMap.KEY_LEFTALT)
-        addStickyKey(keysRow, "Shift", KeyMap.KEY_LEFTSHIFT)
-        addStickyKey(keysRow, "Super", KeyMap.KEY_LEFTMETA)
-        addTapKey(keysRow, "Esc", KeyMap.KEY_ESC)
-        addTapKey(keysRow, "Tab", KeyMap.KEY_TAB)
-        addTapKey(keysRow, "←", KeyMap.KEY_LEFT)
-        addTapKey(keysRow, "↑", KeyMap.KEY_UP)
-        addTapKey(keysRow, "↓", KeyMap.KEY_DOWN)
-        addTapKey(keysRow, "→", KeyMap.KEY_RIGHT)
-        addTapKey(keysRow, "Home", KeyMap.KEY_HOME)
-        addTapKey(keysRow, "End", KeyMap.KEY_END)
-        addTapKey(keysRow, "PgUp", KeyMap.KEY_PAGEUP)
-        addTapKey(keysRow, "PgDn", KeyMap.KEY_PAGEDOWN)
-        addTapKey(keysRow, "Del", KeyMap.KEY_DELETE)
-        addTapKey(keysRow, "Bksp", KeyMap.KEY_BACKSPACE)
-        addTapKey(keysRow, "Enter", KeyMap.KEY_ENTER)
-        val oskButton = makeKeyButton("OSK")
-        oskButton.setOnClickListener { toggleOsk() }
-        keysRow.addView(oskButton)
-        addTapKey(keysRow, "F11", KeyMap.KEY_F11)
-        keysBar.addView(keysRow)
-        root.addView(keysBar, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
+        overlay = ShellOverlay(this, root, prefs, object : ShellOverlay.Listener {
+            override fun onToggleKeyboard() = toggleOsk()
+            override fun onStartStop() {
+                if (sessionRunning) stopSession() else startSession(null, null, null)
+            }
+            override fun onOskConfigChanged(mode: String, size: String, floating: Boolean) =
+                setOskConfig(mode, size, floating)
+            override fun onImportImage() = runMenuImport()
+            override fun onDownloadImage() = promptDownloadUrl()
+            override fun onRollbackImage() = runMenuRollback()
+            override fun onExportLogs() = runMenuExportLogs()
+            override fun onShowStorage() = runMenuStorage()
+            override fun onEraseHome() = confirmEraseHome()
+            override fun onKeyboardMoved(x: Int, y: Int, finished: Boolean) {
+                sendOskMove(x, y)
+                if (finished) {
+                    worker.execute { writeOskConfFile(oskMode, oskSize, oskFloating, x, y) }
+                }
+            }
+        })
+        overlay.setOskConfig(oskMode, oskSize, oskFloating)
+        overlay.setStatusText(getString(R.string.wp0_placeholder))
+        buildExtraKeys()
         setContentView(root)
     }
 
-    private fun showMenu() {
-        val actions = arrayOf(
-            "Import image from external files",
-            "Install or update image from URL",
-            "Rollback to previous image",
-            "Keyboard options (layout/size)",
-            "Export logs",
-            "Storage and images",
-            "Erase persistent home",
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Brazo Native")
-            .setItems(actions) { _, which ->
-                when (which) {
-                    0 -> runMenuImport()
-                    1 -> promptDownloadUrl()
-                    2 -> runMenuRollback()
-                    3 -> showKeyboardOptions()
-                    4 -> runMenuExportLogs()
-                    5 -> runMenuStorage()
-                    6 -> confirmEraseHome()
-                }
-            }
-            .show()
+    private fun buildExtraKeys() {
+        val keysRow = overlay.keysRow
+        addStickyKey("Ctrl", KeyMap.KEY_LEFTCTRL)
+        addStickyKey("Alt", KeyMap.KEY_LEFTALT)
+        addStickyKey("Shift", KeyMap.KEY_LEFTSHIFT)
+        addStickyKey("Super", KeyMap.KEY_LEFTMETA)
+        addTapKey("Esc", KeyMap.KEY_ESC)
+        addTapKey("Tab", KeyMap.KEY_TAB)
+        addTapKey("←", KeyMap.KEY_LEFT)
+        addTapKey("↑", KeyMap.KEY_UP)
+        addTapKey("↓", KeyMap.KEY_DOWN)
+        addTapKey("→", KeyMap.KEY_RIGHT)
+        addTapKey("Home", KeyMap.KEY_HOME)
+        addTapKey("End", KeyMap.KEY_END)
+        addTapKey("PgUp", KeyMap.KEY_PAGEUP)
+        addTapKey("PgDn", KeyMap.KEY_PAGEDOWN)
+        addTapKey("Del", KeyMap.KEY_DELETE)
+        addTapKey("Bksp", KeyMap.KEY_BACKSPACE)
+        addTapKey("Enter", KeyMap.KEY_ENTER)
+        val oskButton = makeKeyButton("OSK")
+        oskButton.setOnClickListener { toggleOsk() }
+        keysRow.addView(oskButton)
+        addTapKey("F11", KeyMap.KEY_F11)
     }
 
-    private fun showKeyboardOptions() {
-        val items = arrayOf(
-            "Full-width layout" + if (oskMode == "full") "  ✓" else "",
-            "Left one-handed layout" + if (oskMode == "left") "  ✓" else "",
-            "Right one-handed layout" + if (oskMode == "right") "  ✓" else "",
-            "Split layout" + if (oskMode == "split") "  ✓" else "",
-            "Compact height" + if (oskSize == "compact") "  ✓" else "",
-            "Normal height" + if (oskSize == "normal") "  ✓" else "",
-            "Large height" + if (oskSize == "large") "  ✓" else "",
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Keyboard options")
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> setOskConfig("full", oskSize)
-                    1 -> setOskConfig("left", oskSize)
-                    2 -> setOskConfig("right", oskSize)
-                    3 -> setOskConfig("split", oskSize)
-                    4 -> setOskConfig(oskMode, "compact")
-                    5 -> setOskConfig(oskMode, "normal")
-                    6 -> setOskConfig(oskMode, "large")
-                }
-            }
-            .show()
-    }
-
-    private fun setOskConfig(mode: String, size: String) {
+    private fun setOskConfig(mode: String, size: String, floating: Boolean) {
         oskMode = mode
         oskSize = size
-        getSharedPreferences("brazo", MODE_PRIVATE).edit()
+        oskFloating = floating
+        prefs.edit()
             .putString("osk_mode", mode)
             .putString("osk_size", size)
+            .putBoolean("osk_float", floating)
             .apply()
+        overlay.setOskConfig(mode, size, floating)
+        val dm = resources.displayMetrics
+        val pos = currentFloatPos(dm.widthPixels, dm.heightPixels)
+        val placement = if (floating) "float" else "docked"
+        val fx = pos[0]
+        val fy = pos[1]
         worker.execute {
+            writeOskConfFile(mode, size, floating, fx, fy)
             val r = GuestRunner.run(
                 manager,
-                "exec /usr/local/bin/brazo-osk-config $mode $size",
+                "exec /usr/local/bin/brazo-osk-config $mode $size $placement $fx $fy",
                 5_000L,
             )
             val ok = r.exitCode == 0 && !r.timedOut
-            val message = if (ok) "Keyboard: $mode / $size"
-            else "Keyboard options failed: ${r.stderr.trim().ifEmpty { "exit ${r.exitCode}" }}"
+            if (ok) writeOskConfFile(mode, size, floating, fx, fy)
+            var geom: IntArray? = null
+            if (ok && oskVisible && floating) geom = waitOskGeometry()
+            val message = if (ok) {
+                "Keyboard: $mode / $size / " + if (floating) "floating" else "docked"
+            } else {
+                "Keyboard options failed: ${r.stderr.trim().ifEmpty { "exit ${r.exitCode}" }}"
+            }
             if (!ok) Log.w(ImageManager.TAG, message)
+            if (ok) Log.i(ImageManager.TAG, message)
             mainHandler.post {
-                if (!isFinishing) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                if (isFinishing) return@post
+                if (geom != null && sessionRunning) {
+                    overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
+                }
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun currentFloatPos(width: Int, height: Int): IntArray {
+        val xf = prefs.getFloat("osk_float_x_frac", 0.14f)
+        val yf = prefs.getFloat("osk_float_y_frac", 0.68f)
+        return intArrayOf(
+            (width * xf).toInt().coerceAtLeast(0),
+            (height * yf).toInt().coerceAtLeast(0),
+        )
+    }
+
+    private fun writeOskConfFile(mode: String, size: String, floating: Boolean, x: Int, y: Int) {
+        try {
+            val f = File(runDir(), "osk.conf")
+            f.writeText(
+                "MODE=$mode\nSIZE=$size\nFLOAT=${if (floating) 1 else 0}\n" +
+                    "FLOAT_X=$x\nFLOAT_Y=$y\n",
+            )
+        } catch (e: Exception) {
+            Log.w(ImageManager.TAG, "write osk.conf failed: ${e.message}")
+        }
+    }
+
+    private fun readOskGeometryFile(): IntArray? {
+        val f = File(runDir(), "osk.geom")
+        if (!f.isFile) return null
+        return try {
+            val m = f.readLines().mapNotNull { line ->
+                val i = line.indexOf('=')
+                if (i <= 0) null else line.substring(0, i).trim() to line.substring(i + 1).trim()
+            }.toMap()
+            val x = m["x"]?.toIntOrNull() ?: return null
+            val y = m["y"]?.toIntOrNull() ?: return null
+            val w = m["w"]?.toIntOrNull() ?: return null
+            val h = m["h"]?.toIntOrNull() ?: return null
+            if (w <= 0 || h <= 0) return null
+            intArrayOf(x, y, w, h)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun waitOskGeometry(timeoutMs: Long = 2_000L): IntArray? {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (true) {
+            readOskGeometryFile()?.let { return it }
+            if (SystemClock.uptimeMillis() >= deadline) return null
+            try {
+                Thread.sleep(80)
+            } catch (_: InterruptedException) {
+                return null
+            }
+        }
+    }
+
+    private fun refreshOskGeometry(delayMs: Long = 0L) {
+        worker.execute {
+            if (delayMs > 0L) {
+                try {
+                    Thread.sleep(delayMs)
+                } catch (_: InterruptedException) {
+                    return@execute
+                }
+            }
+            val geom = waitOskGeometry(1_200L) ?: return@execute
+            mainHandler.post {
+                if (!isFinishing && sessionRunning) {
+                    overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
+                }
+            }
+        }
+    }
+
+    private fun sendOskMove(x: Int, y: Int) {
+        worker.execute {
+            try {
+                val fifo = File(runDir(), "osk.ctl")
+                if (!fifo.exists()) {
+                    try {
+                        Os.mkfifo(fifo.absolutePath, 384)
+                    } catch (e: android.system.ErrnoException) {
+                        if (e.errno != 17) throw e // EEXIST
+                    }
+                }
+                val ch = oskCtlChannel?.takeIf { it.isOpen } ?: FileChannel.open(
+                    fifo.toPath(),
+                    StandardOpenOption.READ,
+                    StandardOpenOption.WRITE,
+                ).also { oskCtlChannel = it }
+                ch.write(ByteBuffer.wrap("move $x $y\n".toByteArray()))
+            } catch (e: Exception) {
+                Log.w(ImageManager.TAG, "osk move failed: ${e.message}")
             }
         }
     }
 
     private fun showResultPanel(text: String) {
-        if (!sessionRunning) gate1Panel.visibility = View.VISIBLE
-        setOutput(text)
+        overlay.showOutput(text)
+    }
+
+    private fun setStatusText(text: String) {
+        mainHandler.post {
+            if (!isFinishing) overlay.setStatusText(text)
+        }
     }
 
     private fun runMenuImport() {
+        overlay.closeMenu()
         if (sessionRunning) {
             Toast.makeText(this, "Stop the session before importing", Toast.LENGTH_SHORT).show()
             return
@@ -333,7 +335,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         worker.execute {
             setUi("Importing image ...", "")
             val r = manager.importFromExternal(force = true) { msg ->
-                runOnUiThread { statusView.text = msg }
+                runOnUiThread { overlay.setStatusText(msg) }
             }
             refreshStatus()
             val out = if (r.ok) "IMPORT_OK image=${r.imageId} ${r.message}"
@@ -344,11 +346,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun promptDownloadUrl() {
+        overlay.closeMenu()
         if (sessionRunning) {
             Toast.makeText(this, "Stop the session before updating the image", Toast.LENGTH_SHORT).show()
             return
         }
-        val prefs = getSharedPreferences("brazo", MODE_PRIVATE)
         val input = EditText(this).apply {
             hint = "https://host/path-to-image/ (manifest.json, manifest.json.sig, rootfs.tar.gz)"
             setSingleLine(true)
@@ -374,7 +376,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         worker.execute {
             setUi("Downloading image ...", "")
             val r = manager.downloadAndImport(url) { msg ->
-                runOnUiThread { statusView.text = msg }
+                runOnUiThread { overlay.setStatusText(msg) }
             }
             refreshStatus()
             val out = if (r.ok) "DOWNLOAD_OK image=${r.imageId} ${r.message}"
@@ -386,6 +388,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun runMenuRollback() {
+        overlay.closeMenu()
         if (sessionRunning) {
             Toast.makeText(this, "Stop the session before rolling back", Toast.LENGTH_SHORT).show()
             return
@@ -401,6 +404,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun runMenuExportLogs() {
+        overlay.closeMenu()
         worker.execute {
             val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
                 .format(java.util.Date())
@@ -426,6 +430,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun runMenuStorage() {
+        overlay.closeMenu()
         worker.execute {
             val freeMb = manager.imagesDir.usableSpace / (1024 * 1024)
             val lines = StringBuilder()
@@ -441,6 +446,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun confirmEraseHome() {
+        overlay.closeMenu()
         AlertDialog.Builder(this)
             .setTitle("Erase persistent home?")
             .setMessage("This deletes files in ${manager.homeDir.absolutePath} and keeps the installed image.")
@@ -469,42 +475,41 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 .map { it.trim() }
                 .firstOrNull { it.startsWith("OSK=") }
                 ?.removePrefix("OSK=")
+            val ok = r.exitCode == 0 && !r.timedOut
+            val shown = state == "shown" || state == "launched"
+            var geom: IntArray? = null
+            if (ok && shown && oskFloating) geom = waitOskGeometry()
             val message = when {
-                r.exitCode != 0 || r.timedOut -> {
+                !ok -> {
                     val reason = r.stderr.trim().takeIf { it.isNotEmpty() }
                         ?: if (r.timedOut) "timed out" else "exit ${r.exitCode}"
                     Log.w(ImageManager.TAG, "osk toggle failed ($reason): ${r.stdout.trim()}")
                     "On-screen keyboard failed: $reason"
                 }
-                state == "shown" || state == "launched" -> "On-screen keyboard shown"
+                shown -> "On-screen keyboard shown"
                 state == "hidden" -> "On-screen keyboard hidden"
                 else -> "On-screen keyboard toggled"
             }
-            if (r.exitCode == 0 && !r.timedOut) Log.i(ImageManager.TAG, message)
+            if (ok) Log.i(ImageManager.TAG, message)
             mainHandler.post {
-                if (!isFinishing) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                if (isFinishing) return@post
+                if (ok) {
+                    oskVisible = shown
+                    overlay.setKeyboardVisible(shown)
+                    if (shown && geom != null) {
+                        overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
+                    }
+                }
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private fun makeKeyButton(label: String): Button =
-        Button(this).apply {
-            text = label
-            textSize = 13f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(dp(10), 0, dp(10), 0)
-            isAllCaps = false
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply {
-                marginStart = dp(2)
-                marginEnd = dp(2)
-            }
-        }
+    private fun makeKeyButton(label: String): TextView = overlay.createKeyButton(label)
 
-    private fun addTapKey(parent: LinearLayout, label: String, evdev: Int) {
+    private fun addTapKey(label: String, evdev: Int) {
         val b = makeKeyButton(label)
         b.setOnClickListener {
             val t = SystemClock.uptimeMillis()
@@ -513,10 +518,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 DisplayServer.nativeKey(evdev, false, SystemClock.uptimeMillis())
             }, 35)
         }
-        parent.addView(b)
+        overlay.keysRow.addView(b)
     }
 
-    private fun addStickyKey(parent: LinearLayout, label: String, evdev: Int) {
+    private fun addStickyKey(label: String, evdev: Int) {
         val b = makeKeyButton(label)
         stickyModifiers[evdev] = false
         stickyButtons[evdev] = b
@@ -526,15 +531,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             DisplayServer.nativeKey(evdev, now, SystemClock.uptimeMillis())
             updateStickyButton(evdev)
         }
-        parent.addView(b)
+        overlay.keysRow.addView(b)
         updateStickyButton(evdev)
     }
 
     private fun updateStickyButton(evdev: Int) {
         val b = stickyButtons[evdev] ?: return
-        val active = stickyModifiers[evdev] ?: false
-        b.setBackgroundColor(if (active) 0xFF3F51B5.toInt() else 0xFF2A2A2A.toInt())
-        b.setTextColor(if (active) Color.WHITE else Color.LTGRAY)
+        overlay.styleKeyButton(b, stickyModifiers[evdev] ?: false)
     }
 
     private fun releaseAllStickyModifiers() {
@@ -566,6 +569,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         showSystemBarsImmersive()
+        if (::overlay.isInitialized) {
+            overlay.onDisplayChanged()
+            if (oskVisible && oskFloating && sessionRunning) refreshOskGeometry(800L)
+        }
     }
 
     /* ------------------------------------------------------------------ */
@@ -686,7 +693,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun startSession(cmd: String?, logName: String?, resultFile: String?) {
         if (sessionRunning) return
-        gate1Panel.visibility = View.GONE
+        overlay.hideOutput()
         val imageId = manager.activeImageId()
         if (imageId == null) {
             setUi("No image installed.", "[session] no image installed")
@@ -703,6 +710,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         try {
             File(runDir(), "session-ready").delete()
             File(runDir(), "session-launched").delete()
+            File(runDir(), "osk.geom").delete()
+            val dm = resources.displayMetrics
+            val fp = currentFloatPos(dm.widthPixels, dm.heightPixels)
+            writeOskConfFile(oskMode, oskSize, oskFloating, fp[0], fp[1])
+            oskVisible = false
+            overlay.setKeyboardVisible(false)
             val cdir = clipboardDir()
             cdir.listFiles()?.forEach { it.delete() }
             lastObservedGuestFile = ""
@@ -725,9 +738,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 sessionHandle = null
                 SessionService.stop(this)
                 stopAudioBridge()
-                startStopButton.text = "Start"
                 releaseAllStickyModifiers()
-                statusView.text = "Image $imageId. Session exited ($code)."
+                oskVisible = false
+                overlay.setRunning(false)
+                overlay.setKeyboardVisible(false)
+                overlay.setStatusText("Image $imageId. Session exited ($code).")
                 if (!resultFile.isNullOrBlank()) {
                     writeResultFile(
                         resultFile,
@@ -744,8 +759,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         sessionHandle = handle
         sessionRunning = true
         startAudioBridge()
-        startStopButton.text = "Stop"
-        statusView.text = "Image $imageId. Session running."
+        oskVisible = false
+        overlay.setRunning(true)
+        overlay.setKeyboardVisible(false)
+        overlay.setStatusText("Image $imageId. Session running.")
         setOutput(
             "Session started: $command\n" +
                 "Log: ${logFile.absolutePath}\n" +
@@ -767,8 +784,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         sessionGeneration++
         releaseAllStickyModifiers()
         mainHandler.post {
-            startStopButton.text = "Stopping ..."
-            statusView.text = "Stopping session ..."
+            overlay.setRunning(true, stopping = true)
+            overlay.setStatusText("Stopping session ...")
         }
         worker.execute {
             val imageId = manager.activeImageId()
@@ -792,9 +809,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 // stop script and have its new session killed by the old cleanup.
                 sessionRunning = false
                 sessionStopping = false
-                startStopButton.text = "Start"
+                oskVisible = false
+                overlay.setRunning(false)
+                overlay.setKeyboardVisible(false)
                 val id = manager.activeImageId()
-                statusView.text = if (id != null) "Image $id. Session stopped." else "No image installed."
+                overlay.setStatusText(
+                    if (id != null) "Image $id. Session stopped." else "No image installed.")
             }
         }
     }
@@ -1024,11 +1044,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             return
         }
         if (intent.getBooleanExtra("import", false)) {
-            if (!sessionRunning) gate1Panel.visibility = View.VISIBLE
+            if (!sessionRunning) overlay.showOutput("")
             worker.execute {
                 setUi("Importing image ...", "")
                 val r = manager.importFromExternal(force = true) { msg ->
-                    runOnUiThread { statusView.text = msg }
+                    runOnUiThread { overlay.setStatusText(msg) }
                 }
                 refreshStatus()
                 val out = if (r.ok) {
@@ -1047,7 +1067,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val command = intent.getStringExtra("command") ?: intent.getStringExtra("script")
         val scriptFile = intent.getStringExtra("script_file")
         if (command != null || scriptFile != null) {
-            if (!sessionRunning) gate1Panel.visibility = View.VISIBLE
+            if (!sessionRunning) overlay.showOutput("")
             val resultName = intent.getStringExtra("result")
             val timeout = intent.getLongExtra("timeout_ms", 300_000L)
             worker.execute {
@@ -1121,11 +1141,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 }
             }
             mainHandler.post {
+                if (isFinishing) return@post
                 if (sessionRunning) {
                     val id2 = manager.activeImageId()
-                    statusView.text = if (id2 != null) "Image $id2. Session running." else "Session running."
-                } else if (sessionHandle == null) {
-                    statusView.text = text
+                    overlay.setStatusText(
+                        if (id2 != null) "Image $id2. Session running." else "Session running.")
+                } else if (sessionHandle == null && !sessionStopping) {
+                    overlay.setStatusText(text)
                 }
             }
         }
@@ -1133,12 +1155,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun setUi(status: String?, output: String?) {
         mainHandler.post {
-            if (status != null) statusView.text = status
-            if (output != null) outputView.text = output
+            if (isFinishing) return@post
+            if (status != null) overlay.setStatusText(status)
+            if (output != null) overlay.setOutputText(output)
         }
     }
 
     private fun setOutput(text: String) {
-        mainHandler.post { outputView.text = text }
+        mainHandler.post { if (!isFinishing) overlay.setOutputText(text) }
     }
 }

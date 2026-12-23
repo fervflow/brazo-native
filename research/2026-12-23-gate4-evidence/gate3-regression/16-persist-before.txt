@@ -1,0 +1,10 @@
+/tmp/opencode/brazo-g3-cmd.pI7asJ: 1 file pushed, 0 skipped. 6.7 MB/s (258 bytes in 0.000s)
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+GATE3_PERSIST_1798068999
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

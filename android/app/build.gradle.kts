@@ -12,8 +12,8 @@ android {
         applicationId = "dev.fervflow.brazonative"
         minSdk = 36
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0-gate3"
+        versionCode = 5
+        versionName = "0.5.0-gate4"
 
         ndk {
             abiFilters += "arm64-v8a"

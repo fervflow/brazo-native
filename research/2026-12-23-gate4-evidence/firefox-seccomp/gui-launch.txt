@@ -1,0 +1,31 @@
+ERROR=
+EXIT=0
+TIMED_OUT=false
+STDOUT_BEGIN
+--- clients
+	at: 5,5
+	size: 1272,1590
+	class: kitty
+	title: bash
+	at: 1283,5
+	size: 1272,1590
+	class: firefox
+	title: Mozilla Firefox
+--- firefox procs
+9799 /tmp/brazo-run/tmp/ff-seccomp-gui file:///tmp/brazo-run/tmp/ff-seccomp-page.html
+9984 1 forkserver
+10040 1 forkserver
+10049 1 forkserver
+10123 1 forkserver
+10386 1 forkserver
+10397 1 forkserver
+10400 1 forkserver
+10404 1 forkserver
+10531 1 forkserver
+--- log
+WARNING: Glycin running without sandbox.
+[9799] Sandbox: Couldn't list /dev
+WARNING: Glycin running without sandbox.
+STDOUT_END
+STDERR_BEGIN
+STDERR_END

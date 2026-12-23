@@ -1,0 +1,7 @@
+Window 557215b4b0 -> bash:
+	class: kitty
+	title: bash
+Window 55722663f0 -> files - Luciole:
+	class: dev.noctalia.luciole
+	title: files - Luciole
+23:36:20.628 [[32mINF[0m] [[34mrender[0m] OpenGL ES vendor="freedreno" renderer="Adreno (TM) 810" version="OpenGL ES 3.2 Mesa 27.0.0-devel"

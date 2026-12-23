@@ -1,15 +1,24 @@
 # Brazo Native
 
 **Status:** WP0, **Gate 1 (native userland)**, **Gate 2 (app-hosted Wayland
-display + nested Hyprland)** and **Gate 3 (daily-driver MVP)** are implemented
-and verified on the Redmi as of 2026-12-20. Gate 3 completes the fixed stack:
+display + nested Hyprland)**, **Gate 3 (daily-driver MVP)** and **Gate 4
+(floating shell UX + keyboard controls)** are implemented and verified on the
+Redmi. Gate 3 completes the fixed stack:
 Zed 1.33.0 (Vulkan/Turnip Wayland + portals/Secret Service), Firefox 162.0.1,
 Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
 `fervflow/dotfiles` (pinned), git/mise/Node 26/Python/pnpm/Playwright Chromium/
 opencode/compilers, PulseAudio→host AAudio, D-Bus session/portals/keyring,
 persistent home, and signed image import/update/rollback. Functional checks
-pass 28/28 and update/rollback/error-path checks pass 10/10. Awaiting owner
-review before Gate 4.
+pass 28/28 and update/rollback/error-path checks pass 10/10.
+
+Gate 4 (APK `0.5.0-gate4`, image `gate4-20261223a`) moves the launcher
+controls into an edge-docked translucent button with a floating menu (status,
+Start/Stop, Keyboard, Keys, keyboard layout/size/Docked/Floating, image
+actions), replaces the top/bottom bars with a full-screen Wayland surface,
+adds a draggable translucent extra-keys panel, a dismissible output card, and
+floating/docked translucent `wvkbd` with narrower one-hand keys, a 16% split
+gap, a draggable move handle and live position geometry. Optional apps remain
+deferred.
 
 A follow-up on the same day switched the prompt from Oh My Posh to Starship
 1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
@@ -85,10 +94,15 @@ window, `Super+V` toggles floating, `Super+1…0` switches workspaces,
 `Super+Shift+1…0` moves a window, arrow keys with Super focus a direction,
 and `Super+Shift+M` exits the guest session.
 
-On the tablet without a hardware keyboard: tap **Keys** in the Android top
-bar to show the extra-keys bar, tap sticky **Super**, then **R** to open
-fuzzel; tap **Keyboard** (or **OSK**) to show the guest wvkbd keyboard and
-type the app name. Inside a guest terminal, `brazo-help` prints the full
+On the tablet without a hardware keyboard: tap the small translucent **edge
+dock button** on the right or left screen edge to open the floating menu, then
+tap **Keys** to show the draggable extra-keys panel and tap sticky **Super**,
+then **R** to open fuzzel. Tap **Keyboard** in the same menu to show or hide
+the guest wvkbd keyboard; choose **Full / Left / Right / Split**,
+**Compact / Normal / Large** and **Docked / Floating** directly in the menu.
+A floating keyboard overlays the desktop and is moved by dragging its top
+cross handle; drag the extra-keys panel by its own handle. The dock button and
+both panels can be dragged anywhere and remember their positions. Inside a guest terminal, `brazo-help` prints the full
 list and `hyprctl binds` shows the active Hyprland bindings; the configuration
 is `/etc/brazo/hypr/hyprland.lua` and the source copy of the shortcut sheet is
 [`image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
@@ -140,6 +154,12 @@ image/gate3/build-image.sh           # gate3-rootfs.tar.gz + signed manifest
 tools/device-import-gate3-image.sh   # push + in-app verify/import/self-test
 tools/device-gate3-functional.sh     # 28-check functional suite + screenshots
 tools/device-gate3-update.sh         # rollback/download/error-path suite (10 checks)
+
+# Gate 4 floating shell UX + keyboard controls
+image/gate4/build-image.sh           # gate4-rootfs.tar.gz + signed manifest
+tools/device-import-gate4-image.sh   # push + in-app verify/import/self-test
+tools/device-gate4-functional.sh     # floating UI/keyboard functional suite + screenshots
+tools/device-gate4-screencast.sh     # full ScreenCast portal handshake probe
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -160,8 +180,9 @@ native/exec/    libdexec.so freestanding launcher (feeds nativeLibraryDir)
 native/display/ App-hosted Wayland server (brazo_display.c) + smoke client
 native/audio/   App-hosted AAudio sink for guest PulseAudio (libbrazo-audio.so)
 image/          Gate 1 rootfs build/loader guard; image/gate2/ graphics pins and
-                patches; image/gate3/ daily-driver Dockerfile, overlay, sources
-tools/          Toolchain env, build/install/device helpers, Gate 1/2/3 harnesses
+                patches; image/gate3/ daily-driver Dockerfile, overlay, sources;
+                image/gate4/ floating wvkbd controls, overlay scripts and pins
+tools/          Toolchain env, build/install/device helpers, Gate 1/2/3/4 harnesses
 tests/guest/    Matrix script, static C/Go/Rust + helper programs
 tests/bench/    Interleaved A/B benchmark harness + analysis
 tests/host/     Host tests (toolchain, loader guard, no-filter container)
@@ -201,6 +222,14 @@ research/       Dated reports and Gate 1 / Gate 2 / Gate 3 evidence
   or Firefox's namespace sandbox on the reference device (kernel has
   `CONFIG_USER_NS`/`CONFIG_PID_NS` off), and what AVF/root/custom-kernel
   options would require.
+- [`research/2026-12-23T233946Z-gate4-report.md`](research/2026-12-23T233946Z-gate4-report.md)
+  — Gate 4 report: floating shell UX (edge dock, floating menu, extra-keys
+  panel, output card), floating/docked translucent wvkbd with narrow one-hand
+  keys and 16 % split gap, live move handle, ScreenCast portal handshake
+  probe, 28/28 Gate 4 and 30/30 Gate 3 regression checks.
+- [`research/2026-12-23T233946Z-firefox-seccomp-experiment.md`](research/2026-12-23T233946Z-firefox-seccomp-experiment.md)
+  — negative result: unsetting `MOZ_DISABLE_CONTENT_SANDBOX` loads pages but
+  installs no seccomp filter because the hook returns `ENOSYS` for `seccomp()`.
 
 ## Ground rules for this workspace
 

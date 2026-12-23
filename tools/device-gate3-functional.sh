@@ -26,6 +26,33 @@ say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 pass() { echo "PASS $*" | tee -a "$SUMMARY" "$LOG"; }
 fail() { echo "FAIL $*" | tee -a "$SUMMARY" "$LOG"; }
 shot() { adb exec-out screencap -p > "$SHOTS/$1.png"; }
+ui_dump() { adb shell uiautomator dump /data/local/tmp/brazo-ui.xml >/dev/null 2>&1 || true; }
+ui_bounds_text() { # exact text -> x1 y1 x2 y2
+    ui_dump
+    adb shell cat /data/local/tmp/brazo-ui.xml 2>/dev/null | tr '>' '\n' \
+        | grep -F "text=\"$1\"" | head -1 \
+        | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
+}
+ui_bounds_desc() { # content-desc prefix -> x1 y1 x2 y2
+    ui_dump
+    adb shell cat /data/local/tmp/brazo-ui.xml 2>/dev/null | tr '>' '\n' \
+        | grep -F "content-desc=\"$1" | head -1 \
+        | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
+}
+tap_bounds() { # x1 y1 x2 y2
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+ui_tap_text() { # exact text
+    local b; b="$(ui_bounds_text "$1")"
+    [ -n "$b" ] || { echo "ui_tap_text: not found: $1" >&2; return 1; }
+    tap_bounds $b
+}
+ui_tap_desc() { # content-desc prefix
+    local b; b="$(ui_bounds_desc "$1")"
+    [ -n "$b" ] || { echo "ui_tap_desc: not found: $1" >&2; return 1; }
+    tap_bounds $b
+}
+dock_open_menu() { ui_tap_desc "Brazo controls" && sleep 0.7; }
 
 ENV_PREFIX='. /etc/brazo/brazo-env.sh; . /data/user/0/dev.fervflow.brazonative/files/run/session-env.sh; export TMPDIR=/tmp/brazo-run/tmp; mkdir -p "$TMPDIR"; '
 guest() { # cmd timeout name
@@ -339,10 +366,11 @@ else
     fail "audio bridge"
 fi
 
-say "== OSK: Android top-bar controls, long-press options, menu and tablet layouts =="
-adb shell input tap 2183 52
+say "== OSK: Android floating menu controls and tablet layouts =="
+dock_open_menu
+ui_tap_text "Keyboard"
 OSK_SHOW="$(wait_layer 1 6 || true)"
-adb shell input tap 2183 52
+ui_tap_text "Keyboard"
 OSK_HIDE="$(wait_layer 0 6 || true)"
 UI_OSK="$(guest_env_out '
 export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t /tmp/brazo-run/hypr | head -1)
@@ -350,52 +378,50 @@ export XDG_RUNTIME_DIR=/tmp/brazo-run
 brazo-osk-toggle show >/dev/null 2>&1; sleep 0.8
 echo "status_after_show=$(brazo-osk-toggle status)"
 hyprctl layers | grep "namespace: wlroots" | head -1
-brazo-osk-config split normal >/dev/null 2>&1; sleep 0.8
+brazo-osk-config split normal docked 0 0 >/dev/null 2>&1; sleep 0.8
 echo "split_normal=$(hyprctl layers | grep "namespace: wlroots" | head -1)"
-brazo-osk-config left compact >/dev/null 2>&1; sleep 0.8
+brazo-osk-config left compact docked 0 0 >/dev/null 2>&1; sleep 0.8
 echo "left_compact=$(hyprctl layers | grep "namespace: wlroots" | head -1)"
-brazo-osk-config right large >/dev/null 2>&1; sleep 0.8
+brazo-osk-config right large docked 0 0 >/dev/null 2>&1; sleep 0.8
 echo "right_large=$(hyprctl layers | grep "namespace: wlroots" | head -1)"
-brazo-osk-config full normal >/dev/null 2>&1; sleep 0.8
+brazo-osk-config full normal docked 0 0 >/dev/null 2>&1; sleep 0.8
 echo "full_normal=$(hyprctl layers | grep "namespace: wlroots" | head -1)"
 brazo-osk-toggle hide >/dev/null 2>&1
 ' 20000 07-osk-geometry.txt)"
-echo "layers_after_topbar_show=$OSK_SHOW" > "$EV/07-osk.txt"
-echo "layers_after_topbar_hide=$OSK_HIDE" >> "$EV/07-osk.txt"
+echo "layers_after_menu_show=$OSK_SHOW" > "$EV/07-osk.txt"
+echo "layers_after_menu_hide=$OSK_HIDE" >> "$EV/07-osk.txt"
 echo "$UI_OSK" >> "$EV/07-osk.txt"
-if [ "$OSK_SHOW" = "1" ] && [ "$OSK_HIDE" = "0" ]; then pass "top-bar Keyboard button shows/hides wvkbd"; else fail "top-bar OSK toggle show=$OSK_SHOW hide=$OSK_HIDE"; fi
-if echo "$UI_OSK" | grep -q 'left_compact=.*xywh: 0 1208 1484 200' && \
-   echo "$UI_OSK" | grep -q 'right_large=.*xywh: 1076 1088 1484 320' && \
-   echo "$UI_OSK" | grep -q 'full_normal=.*xywh: 0 1158 2560 250' && \
-   echo "$UI_OSK" | grep -q 'split_normal=.*xywh: 0 1158 2560 250'; then
-    pass "OSK full/left/right/split + compact/large geometry"
+if [ "$OSK_SHOW" = "1" ] && [ "$OSK_HIDE" = "0" ]; then pass "floating-menu Keyboard chip shows/hides wvkbd"; else fail "OSK toggle show=$OSK_SHOW hide=$OSK_HIDE"; fi
+if echo "$UI_OSK" | grep -q 'left_compact=.*xywh: 0 1400 819 200' && \
+   echo "$UI_OSK" | grep -q 'right_large=.*xywh: 1741 1280 819 320' && \
+   echo "$UI_OSK" | grep -q 'full_normal=.*xywh: 0 1350 2560 250' && \
+   echo "$UI_OSK" | grep -q 'split_normal=.*xywh: 0 1350 2560 250'; then
+    pass "OSK full/left/right/split + compact/large geometry (full-screen output)"
 else
     fail "OSK tablet layout geometry"
 fi
 shot 07-osk-full
-adb shell input swipe 2183 52 2183 52 900
-sleep 0.8
-adb shell uiautomator dump "$EXT/ui-osk-dialog.xml" >/dev/null 2>&1 || true
-adb shell "cat $EXT/ui-osk-dialog.xml" 2>/dev/null | grep -o 'text="[^"]*"' | head -30 > "$EV/07-osk-dialog.txt" || true
-if grep -q 'Keyboard options' "$EV/07-osk-dialog.txt"; then pass "long-press Keyboard opens layout/size dialog"; else fail "long-press Keyboard dialog"; fi
-adb shell input keyevent KEYCODE_BACK
-sleep 0.5
-adb shell input tap 2501 52
-sleep 0.8
-adb shell uiautomator dump "$EXT/ui-menu.xml" >/dev/null 2>&1 || true
-adb shell "cat $EXT/ui-menu.xml" 2>/dev/null | grep -o 'text="[^"]*"' | head -40 > "$EV/07-menu.txt" || true
-if grep -q 'Rollback to previous image' "$EV/07-menu.txt" && grep -q 'Install or update image from URL' "$EV/07-menu.txt" && grep -q 'Keyboard options' "$EV/07-menu.txt"; then
-    pass "app Menu exposes import/update/rollback/keyboard/logs/storage/erase"
+# The floating menu already exposes keyboard controls directly (no dialog).
+ui_dump
+adb shell cat /data/local/tmp/brazo-ui.xml 2>/dev/null | tr '>' '\n' > "$EV/07-menu-nodes.txt" || true
+adb shell cat /data/local/tmp/brazo-ui.xml 2>/dev/null | grep -o 'text="[^"]*"' > "$EV/07-menu.txt" || true
+if grep -q 'Rollback to previous image' "$EV/07-menu.txt" && \
+   grep -q 'Install or update image from URL' "$EV/07-menu.txt" && \
+   grep -q 'Floating' "$EV/07-menu.txt" && \
+   grep -q 'Split' "$EV/07-menu.txt" && \
+   grep -q 'Compact' "$EV/07-menu.txt"; then
+    pass "floating menu exposes image/session actions and keyboard layout/size/placement directly"
 else
-    fail "app Menu entries"
+    fail "floating menu entries"
 fi
-adb shell input keyevent KEYCODE_BACK
+shot 07-menu
+ui_tap_desc "Brazo controls"
 sleep 0.5
 
 say "== Kitty terminal input =="
 read -r KX KY KW KH < <(win_geom kitty)
 echo "kitty_geom=$KX $KY $KW $KH" > "$EV/08-kitty.txt"
-adb shell input tap $((KX + KW / 2)) $((104 + KY + KH / 2))
+adb shell input tap $((KX + KW / 2)) $((KY + KH / 2))
 sleep 0.4
 adb shell "input text 'touch%s/tmp/brazo-run/tmp/g3-kitty-key'"
 sleep 0.2
@@ -414,7 +440,7 @@ printf "hello zed\n" > "$HOME/gate3-demo/zed-edit.txt"
 rm -f "$HOME/.local/share/zed/logs/Zed.log"
 (setsid zed --foreground "$HOME/gate3-demo/zed-edit.txt" > /tmp/brazo-run/tmp/zed-run.log 2>&1 < /dev/null &)
 for i in $(seq 1 60); do hyprctl clients 2>/dev/null | grep -q "class: dev.zed.Zed" && break; sleep 0.25; done
-sleep 2
+sleep 4
 echo "clients:"; hyprctl clients | grep -E "Window |class:|title:|at:|size:" | head -30
 ' 30000 09-zed-launch.txt)"
 echo "$ZED" > "$EV/09-zed-launch.txt"
@@ -422,20 +448,34 @@ if echo "$ZED" | grep -q 'class: dev.zed.Zed'; then pass "Zed window mapped (Way
 read -r ZX ZY ZW ZH < <(win_geom dev.zed.Zed)
 echo "zed_geom=$ZX $ZY $ZW $ZH" >> "$EV/09-zed-launch.txt"
 # Accept Zed's Restricted Mode prompt if present (first file in an untrusted dir).
-adb shell input tap $((ZX + ZW * 65 / 100)) $((104 + ZY + ZH * 27 / 100))
-sleep 1
-adb shell input tap $((ZX + ZW * 14 / 100)) $((104 + ZY + 130))
+for _ in 1 2; do
+    adb shell input tap $((ZX + ZW * 67 / 100)) $((ZY + ZH * 231 / 1000))
+    sleep 1
+done
+adb shell input tap $((ZX + ZW * 14 / 100)) $((ZY + 130))
 sleep 0.3
 adb shell input keyevent KEYCODE_MOVE_END
 sleep 0.2
 adb shell "input text ZEDGATE3SAVED"
 sleep 0.4
-adb shell input tap 50 1556
+dock_open_menu
+ui_tap_text "Keys"
+ui_tap_desc "Brazo controls"
+sleep 0.5
+# Move the floating keys panel to the lower-left so the Zed text area is clear.
+read -r HX1 HY1 HX2 HY2 < <(ui_bounds_desc "Move extra keys")
+adb shell input swipe $(( (HX1 + HX2) / 2 )) $(( (HY1 + HY2) / 2 )) 200 1440 600
+sleep 0.5
+ui_tap_text "Ctrl"
 sleep 0.2
 adb shell input keyevent KEYCODE_S
 sleep 0.2
-adb shell input tap 50 1556
+ui_tap_text "Ctrl"
 sleep 1
+dock_open_menu
+ui_tap_text "Keys"
+ui_tap_desc "Brazo controls"
+sleep 0.5
 shot 09-zed
 ZEDFILE="$(guest_env_out 'cat "$HOME/gate3-demo/zed-edit.txt"; echo; echo "zbus_errors=$(grep -acE "D-Bus handshake|EXTERNAL rejected|zbus error" "$HOME/.local/share/zed/logs/Zed.log" 2>/dev/null || true)"; grep -a "wayland_backend" "$HOME/.local/share/zed/logs/Zed.log" 2>/dev/null | head -2' 10000 09-zed-edit.txt)"
 echo "$ZEDFILE" > "$EV/09-zed-edit-save.txt"

@@ -1,0 +1,12 @@
+clients:
+Window 557215b4b0 -> bash:
+	at: 5,5
+	size: 1272,1590
+	class: kitty
+	title: bash
+Window 55722dc1f0 -> zed-edit.txt — zed-edit.txt:
+	at: 1283,5
+	size: 1272,1590
+	class: dev.zed.Zed
+	title: zed-edit.txt — zed-edit.txt
+zed_geom=1283 5 1272 1590
