@@ -146,7 +146,7 @@ index 24d81b8..a9de842 100644
  double kbd_get_row_length(struct key *k);
  void kbd_next_layer(struct kbd *kb, struct key *k, bool invert);
 diff --git a/main.c b/main.c
-index 465e706..7816b6a 100644
+index 465e706..caa1e59 100644
 --- a/main.c
 +++ b/main.c
 @@ -4,6 +4,7 @@
@@ -173,7 +173,45 @@ index 465e706..7816b6a 100644
  
  /* event handler prototypes */
  static void wl_pointer_enter(void *data, struct wl_pointer *wl_pointer,
-@@ -185,33 +195,162 @@ output_width(void)
+@@ -171,47 +181,197 @@ static const struct wl_registry_listener registry_listener = {
+     .global_remove = handle_global_remove,
+ };
+ 
++static double
++effective_output_scale(void)
++{
++    if (keyboard.preferred_fractional_scale > 0.01)
++        return keyboard.preferred_fractional_scale;
++    if (keyboard.preferred_scale > 0.01)
++        return keyboard.preferred_scale;
++    return 1.0;
++}
++
++static uint32_t
++logical_length(uint32_t pixels)
++{
++    if (pixels == 0)
++        return 0;
++    double scaled = (double)pixels / effective_output_scale();
++    uint32_t result = (uint32_t)(scaled + 0.5);
++    return result > 0 ? result : 1;
++}
++
+ static uint32_t
+ output_width(void)
+ {
+     if (current_output && current_output->mode_w > 0)
+-        return current_output->mode_w;
++        return logical_length(current_output->mode_w);
+     if (current_output && current_output->w > 0)
+-        return current_output->w;
++        return logical_length(current_output->w);
+     if (wl_outputs_size > 0 && wl_outputs[0].mode_w > 0)
+-        return wl_outputs[0].mode_w;
++        return logical_length(wl_outputs[0].mode_w);
+     if (wl_outputs_size > 0 && wl_outputs[0].w > 0)
+-        return wl_outputs[0].w;
++        return logical_length(wl_outputs[0].w);
      return 0;
  }
  
@@ -181,13 +219,13 @@ index 465e706..7816b6a 100644
 +output_height(void)
 +{
 +    if (current_output && current_output->mode_h > 0)
-+        return current_output->mode_h;
++        return logical_length(current_output->mode_h);
 +    if (current_output && current_output->h > 0)
-+        return current_output->h;
++        return logical_length(current_output->h);
 +    if (wl_outputs_size > 0 && wl_outputs[0].mode_h > 0)
-+        return wl_outputs[0].mode_h;
++        return logical_length(wl_outputs[0].mode_h);
 +    if (wl_outputs_size > 0 && wl_outputs[0].h > 0)
-+        return wl_outputs[0].h;
++        return logical_length(wl_outputs[0].h);
 +    return 0;
 +}
 +
@@ -269,33 +307,34 @@ index 465e706..7816b6a 100644
 +            w = 1;
 +        if (outh > 0 && h > outh)
 +            h = outh;
-+        if (float_x < 0)
-+            float_x = 0;
-+        if (float_y < 0)
-+            float_y = 0;
++        int px = float_x;
++        int py = float_y;
++        if (px < 0)
++            px = 0;
++        if (py < 0)
++            py = 0;
 +        if (outw > w) {
 +            int max_x = (int)(outw - w);
-+            if (float_x > max_x)
-+                float_x = max_x;
++            if (px > max_x)
++                px = max_x;
 +        } else if (outw > 0) {
-+            float_x = 0;
++            px = 0;
 +        }
 +        if (outh > h) {
 +            int max_y = (int)(outh - h);
-+            if (float_y > max_y)
-+                float_y = max_y;
++            if (py > max_y)
++                py = max_y;
 +        } else if (outh > 0) {
-+            float_y = 0;
++            py = 0;
 +        }
 +        zwlr_layer_surface_v1_set_size(layer_surface, w, h);
 +        zwlr_layer_surface_v1_set_anchor(
 +            layer_surface, ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP |
 +                               ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT);
-+        zwlr_layer_surface_v1_set_margin(layer_surface, float_y, 0, 0,
-+                                         float_x);
++        zwlr_layer_surface_v1_set_margin(layer_surface, py, 0, 0, px);
 +        zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, 0);
-+        geom_x = (uint32_t)float_x;
-+        geom_y = (uint32_t)float_y;
++        geom_x = (uint32_t)px;
++        geom_y = (uint32_t)py;
 +        geom_w = w;
 +        geom_h = h;
 +        if (outw > 0 && outh > 0)
@@ -337,21 +376,51 @@ index 465e706..7816b6a 100644
  }
  
  static const struct zwlr_layer_surface_v1_listener layer_surface_listener = {
-@@ -707,6 +846,13 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
+@@ -598,7 +758,16 @@ wp_fractional_scale_preferred_scale(
+     void *data, struct wp_fractional_scale_v1 *wp_fractional_scale_v1,
+     uint32_t scale)
+ {
+-    keyboard.preferred_fractional_scale = (double)scale / 120;
++    double new_scale = (double)scale / 120;
++    if (new_scale < 0.01)
++        return;
++    if (keyboard.preferred_fractional_scale == new_scale)
++        return;
++    keyboard.preferred_fractional_scale = new_scale;
++    if (layer_surface) {
++        apply_layer_geometry();
++        wl_surface_commit(draw_surf.surf);
++    }
+ }
+ 
+ static const struct wp_fractional_scale_v1_listener
+@@ -707,6 +876,25 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
          zwlr_layer_surface_v1_ack_configure(surface, serial);
          kbd_resize(&keyboard, layouts, NumLayouts);
          drwsurf_flip(&draw_surf);
 +        geom_w = w;
 +        geom_h = h;
 +        if (floating) {
-+            geom_x = (uint32_t)float_x;
-+            geom_y = (uint32_t)float_y;
++            uint32_t lw = output_width();
++            uint32_t lh = output_height();
++            int px = float_x;
++            int py = float_y;
++            if (px < 0)
++                px = 0;
++            if (py < 0)
++                py = 0;
++            if (lw > w && px > (int)(lw - w))
++                px = (int)(lw - w);
++            if (lh > h && py > (int)(lh - h))
++                py = (int)(lh - h);
++            geom_x = (uint32_t)px;
++            geom_y = (uint32_t)py;
 +        }
 +        write_geom_file();
      } else {
          zwlr_layer_surface_v1_ack_configure(surface, serial);
      }
-@@ -761,6 +907,12 @@ usage(char *argv0)
+@@ -761,6 +949,12 @@ usage(char *argv0)
      fprintf(stderr, "  --width-percent [int]  - Keyboard width as percent of output (1-100)\n");
      fprintf(stderr, "  --align [left|right|center] - One-sided/centered placement\n");
      fprintf(stderr, "  --split                - Split layout with a center gap\n");
@@ -364,7 +433,7 @@ index 465e706..7816b6a 100644
  }
  
  void
-@@ -897,6 +1049,18 @@ main(int argc, char **argv)
+@@ -897,6 +1091,18 @@ main(int argc, char **argv)
      }
      if ((tmp = getenv("WVKBD_SPLIT")))
          split_mode = !strcmp(tmp, "1") || !strcmp(tmp, "true");
@@ -383,7 +452,7 @@ index 465e706..7816b6a 100644
  
      /* keyboard settings */
      keyboard.layers = (enum layout_id *)&layers;
-@@ -1058,6 +1222,42 @@ main(int argc, char **argv)
+@@ -1058,6 +1264,42 @@ main(int argc, char **argv)
                  align_mode = 0;
          } else if (!strcmp(argv[i], "--split")) {
              split_mode = true;
@@ -426,7 +495,7 @@ index 465e706..7816b6a 100644
          } else if ((!strcmp(argv[i], "-hidden")) ||
                     (!strcmp(argv[i], "--hidden"))) {
              hidden = true;
-@@ -1091,6 +1291,7 @@ main(int argc, char **argv)
+@@ -1091,6 +1333,7 @@ main(int argc, char **argv)
              schemes[i].rounding = rounding;
      }
      keyboard.split = split_mode;
@@ -434,7 +503,7 @@ index 465e706..7816b6a 100644
  
      display = wl_display_connect(NULL);
      if (display == NULL) {
-@@ -1142,11 +1343,23 @@ main(int argc, char **argv)
+@@ -1142,11 +1385,23 @@ main(int argc, char **argv)
      if (!hidden)
          show();
  
@@ -459,7 +528,7 @@ index 465e706..7816b6a 100644
  
      fds[WAYLAND_FD].fd = wl_display_get_fd(display);
      if (fds[WAYLAND_FD].fd == -1) {
-@@ -1170,7 +1383,7 @@ main(int argc, char **argv)
+@@ -1170,7 +1425,7 @@ main(int argc, char **argv)
  
      while (run_display) {
          wl_display_flush(display);
@@ -468,7 +537,7 @@ index 465e706..7816b6a 100644
  
          if (fds[WAYLAND_FD].revents & POLLIN)
              wl_display_dispatch(display);
-@@ -1180,6 +1393,8 @@ main(int argc, char **argv)
+@@ -1180,6 +1435,8 @@ main(int argc, char **argv)
          if (fds[WAYLAND_FD].revents & POLLHUP) {
              die("Wayland socket has been disconnected.\n");
          }

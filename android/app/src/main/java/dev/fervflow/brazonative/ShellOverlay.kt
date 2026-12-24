@@ -51,6 +51,8 @@ class ShellOverlay(
         fun onStartStop()
         fun onOskConfigChanged(mode: String, size: String, floating: Boolean)
         fun onSplitGapChanged(gapPercent: Int, finished: Boolean)
+        fun onDisplayResolutionChanged(width: Int, height: Int)
+        fun onDisplayScaleChanged(percent: Int)
         fun onImportImage()
         fun onDownloadImage()
         fun onRollbackImage()
@@ -85,6 +87,12 @@ class ShellOverlay(
     private var oskSize = prefs.getString("osk_size", "normal") ?: "normal"
     private var oskFloating = prefs.getBoolean("osk_float", false)
     private var oskSplitGap = prefs.getInt("osk_split_gap", 32).coerceIn(8, 48)
+    private var displayResW = prefs.getInt("display_res_w", 2560)
+    private var displayResH = prefs.getInt("display_res_h", 1600)
+    private var displayScalePct = normalizeDisplayScalePct(prefs.getInt("display_scale_pct", 100))
+    // Guest (Hyprland logical) coordinate unit -> Android overlay pixels.
+    private var guestToScreenX = 1f
+    private var guestToScreenY = 1f
 
     private var sessionRunning = false
     private var sessionStopping = false
@@ -143,6 +151,8 @@ class ShellOverlay(
     private val splitRow: LinearLayout
     private val splitSeek: SeekBar
     private val splitValue: TextView
+    private val resChips = linkedMapOf<Pair<Int, Int>, ChipButton>()
+    private val scaleChips = linkedMapOf<Int, ChipButton>()
 
     private val keysPanel: LinearLayout
     private val keysBody: LinearLayout
@@ -509,6 +519,90 @@ class ShellOverlay(
         menuCard.addView(hintLabel(
             "Enable the keyboard to use these controls. Floating keyboard moves by its top handle."))
 
+        // Display configuration.
+        menuCard.addView(sectionLabel("DISPLAY"))
+        val resLabelRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), dp(2))
+        }
+        resLabelRow.addView(iconView(R.drawable.ic_display, 13, textSecondary))
+        resLabelRow.addView(TextView(activity).apply {
+            text = "Resolution"
+            textSize = 10.5f
+            setTextColor(textSecondary)
+            setPadding(dp(6), 0, 0, 0)
+        })
+        menuCard.addView(resLabelRow)
+        val resList = listOf(
+            2560 to 1600, 2240 to 1400, 1920 to 1200,
+            1600 to 1000, 1280 to 800, 960 to 600,
+        )
+        for ((rowIdx, slice) in resList.chunked(3).withIndex()) {
+            val resRow = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, if (rowIdx == 0) 0 else dp(3), 0, 0)
+            }
+            for ((w, h) in slice) {
+                val chip = ChipButton(activity, "$w×$h", small = true).apply {
+                    textSize = 10.5f
+                    setPadding(dp(3), 0, dp(3), 0)
+                    layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
+                        marginStart = dp(3); marginEnd = dp(3)
+                    }
+                    setOnClickListener {
+                        if (displayResW == w && displayResH == h) return@setOnClickListener
+                        displayResW = w
+                        displayResH = h
+                        prefs.edit()
+                            .putInt("display_res_w", w)
+                            .putInt("display_res_h", h)
+                            .apply()
+                        refreshDisplayChips()
+                        listener.onDisplayResolutionChanged(w, h)
+                    }
+                }
+                resChips[w to h] = chip
+                resRow.addView(chip)
+            }
+            menuCard.addView(resRow)
+        }
+        val scaleLabelRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(2))
+        }
+        scaleLabelRow.addView(iconView(R.drawable.ic_scale, 13, textSecondary))
+        scaleLabelRow.addView(TextView(activity).apply {
+            text = "Scale"
+            textSize = 10.5f
+            setTextColor(textSecondary)
+            setPadding(dp(6), 0, 0, 0)
+        })
+        menuCard.addView(scaleLabelRow)
+        val scaleRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        for (pct in listOf(100, 125, 133, 160, 200)) {
+            val chip = ChipButton(activity, "$pct%", small = true).apply {
+                textSize = 10.5f
+                setPadding(dp(3), 0, dp(3), 0)
+                layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
+                    marginStart = dp(3); marginEnd = dp(3)
+                }
+                setOnClickListener {
+                    if (displayScalePct == pct) return@setOnClickListener
+                    displayScalePct = pct
+                    prefs.edit().putInt("display_scale_pct", pct).apply()
+                    refreshDisplayChips()
+                    listener.onDisplayScaleChanged(pct)
+                }
+            }
+            scaleChips[pct] = chip
+            scaleRow.addView(chip)
+        }
+        menuCard.addView(scaleRow)
+
         // Image & session actions.
         menuCard.addView(sectionLabel("IMAGE & SESSION"))
         menuCard.addView(actionRow("Import image from external files", R.drawable.ic_import) { listener.onImportImage() })
@@ -568,6 +662,7 @@ class ShellOverlay(
             if (r - l != or - ol || b - t != ob - ot) layoutOverlay()
         }
         refreshOskChips()
+        refreshDisplayChips()
         refreshQuickChips()
         refreshDockDot()
         applyKeysVisibility()
@@ -660,9 +755,15 @@ class ShellOverlay(
 
     fun onDisplayChanged() {
         closeMenu()
+        onDisplayMetricsChanged()
+    }
+
+    fun onDisplayMetricsChanged() {
         keysPanel.post {
-            measureKeysPanel()
-            positionKeysPanel()
+            if (keysVisible) {
+                measureKeysPanel()
+                positionKeysPanel()
+            }
             layoutOverlay()
         }
     }
@@ -852,7 +953,7 @@ class ShellOverlay(
         val parentH = root.height
         if (parentW == 0 || parentH == 0) return
         val cardW = min(dp(380), parentW - dp(24))
-        val maxH = (parentH * 0.88f).toInt()
+        val maxH = (parentH * 0.96f).toInt()
         val dockLp = dockButton.layoutParams as FrameLayout.LayoutParams
         val dockCenterY = dockLp.topMargin + dockButton.height / 2
         val specW = View.MeasureSpec.makeMeasureSpec(cardW, View.MeasureSpec.EXACTLY)
@@ -951,15 +1052,18 @@ class ShellOverlay(
         kbMoveBtn.visibility = if (floatingNow) View.VISIBLE else View.GONE
         val pillW = if (floatingNow) dp(88) else dp(44)
         val pillH = dp(38)
+        val gx = (kbGeomX * guestToScreenX).roundToInt()
+        val gy = (kbGeomY * guestToScreenY).roundToInt()
+        val gw = (kbGeomW * guestToScreenX).roundToInt()
         val x: Int
         val y: Int
         if (floatingNow) {
-            x = kbGeomX + kbGeomW / 2 - pillW / 2
+            x = gx + gw / 2 - pillW / 2
             // Fully above the keyboard top edge, not overlapping the keys.
-            y = kbGeomY - pillH - dp(4)
+            y = gy - pillH - dp(4)
         } else {
-            x = kbGeomX + kbGeomW - pillW - dp(8)
-            y = kbGeomY - pillH - dp(4)
+            x = gx + gw - pillW - dp(8)
+            y = gy - pillH - dp(4)
         }
         val lp = kbHandle.layoutParams as FrameLayout.LayoutParams
         lp.width = pillW
@@ -992,10 +1096,12 @@ class ShellOverlay(
                 }
                 MotionEvent.ACTION_MOVE -> {
                     if (!kbHandleDragging) return@setOnTouchListener false
-                    val dx = (ev.rawX - kbDownRawX).toInt()
-                    val dy = (ev.rawY - kbDownRawY).toInt()
-                    kbGeomX = (kbStartX + dx).coerceIn(0, max(0, root.width - kbGeomW))
-                    kbGeomY = (kbStartY + dy).coerceIn(0, max(0, root.height - kbGeomH))
+                    val dx = ((ev.rawX - kbDownRawX) / guestToScreenX).roundToInt()
+                    val dy = ((ev.rawY - kbDownRawY) / guestToScreenY).roundToInt()
+                    val logicalW = (root.width / guestToScreenX).roundToInt()
+                    val logicalH = (root.height / guestToScreenY).roundToInt()
+                    kbGeomX = (kbStartX + dx).coerceIn(0, max(0, logicalW - kbGeomW))
+                    kbGeomY = (kbStartY + dy).coerceIn(0, max(0, logicalH - kbGeomH))
                     positionKeyboardHandle()
                     updateGestureExclusion()
                     listener.onKeyboardMoved(kbGeomX, kbGeomY, false)
@@ -1005,10 +1111,12 @@ class ShellOverlay(
                     if (!kbHandleDragging) return@setOnTouchListener false
                     kbHandleDragging = false
                     handle.alpha = 1f
-                    if (root.width > 0 && root.height > 0) {
+                    val logicalW = root.width / guestToScreenX
+                    val logicalH = root.height / guestToScreenY
+                    if (logicalW > 0f && logicalH > 0f) {
                         prefs.edit()
-                            .putFloat("osk_float_x_frac", kbGeomX / root.width.toFloat())
-                            .putFloat("osk_float_y_frac", kbGeomY / root.height.toFloat())
+                            .putFloat("osk_float_x_frac", kbGeomX / logicalW)
+                            .putFloat("osk_float_y_frac", kbGeomY / logicalH)
                             .apply()
                     }
                     listener.onKeyboardMoved(kbGeomX, kbGeomY, true)
@@ -1083,6 +1191,32 @@ class ShellOverlay(
         splitValue.text = "$oskSplitGap%"
         splitRow.alpha = if (dim) 0.5f else 1f
         splitSeek.isEnabled = allowed
+    }
+
+    fun setDisplayState(resW: Int, resH: Int, scalePct: Int) {
+        displayResW = resW
+        displayResH = resH
+        displayScalePct = normalizeDisplayScalePct(scalePct)
+        refreshDisplayChips()
+    }
+
+    fun setGuestToScreenScale(scaleX: Float, scaleY: Float) {
+        if (scaleX <= 0f || scaleY <= 0f) return
+        guestToScreenX = scaleX
+        guestToScreenY = scaleY
+        if (kbGeomW > 0) {
+            positionKeyboardHandle()
+            updateGestureExclusion()
+        }
+    }
+
+    private fun refreshDisplayChips() {
+        for ((key, chip) in resChips) {
+            chip.setActive(key.first == displayResW && key.second == displayResH)
+        }
+        for ((pct, chip) in scaleChips) {
+            chip.setActive(pct == displayScalePct)
+        }
     }
 
     private fun refreshDockDot() {
@@ -1363,4 +1497,9 @@ class ShellOverlay(
             canvas.drawLine(cx - half, cy + gap, cx + half, cy + gap, paint)
         }
     }
+}
+
+internal fun normalizeDisplayScalePct(pct: Int): Int {
+    val allowed = listOf(100, 125, 133, 160, 200)
+    return allowed.minByOrNull { kotlin.math.abs(it - pct) } ?: 100
 }

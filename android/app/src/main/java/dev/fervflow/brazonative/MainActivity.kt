@@ -37,6 +37,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * Gate 2 main UI: a full-screen SurfaceView hosting the app's Wayland display
@@ -79,6 +80,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var oskSplitGap = 32
     private var oskVisible = false
     private var oskCtlChannel: FileChannel? = null
+    private var outputW = 2560
+    private var outputH = 1600
+    private var displayResW = 2560
+    private var displayResH = 1600
+    private var displayScalePct = 100
 
     private var clipboardManager: ClipboardManager? = null
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
@@ -117,6 +123,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         oskSize = prefs.getString("osk_size", "normal") ?: "normal"
         oskFloating = prefs.getBoolean("osk_float", false)
         oskSplitGap = prefs.getInt("osk_split_gap", 32).coerceIn(8, 48)
+        displayResW = prefs.getInt("display_res_w", 2560)
+        displayResH = prefs.getInt("display_res_h", 1600)
+        displayScalePct = normalizeDisplayScalePct(prefs.getInt("display_scale_pct", 100))
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -143,10 +152,55 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 prefs.edit().putInt("osk_split_gap", gapPercent).apply()
                 sendOskControl("gap $gapPercent")
                 if (finished) {
-                    val dm = resources.displayMetrics
-                    val pos = currentFloatPos(dm.widthPixels, dm.heightPixels)
+                    val (lw, lh) = logicalOutputSizeInt()
+                    val pos = currentFloatPos(lw, lh)
                     worker.execute {
                         writeOskConfFile(oskMode, oskSize, oskFloating, pos[0], pos[1], oskSplitGap)
+                    }
+                }
+            }
+            override fun onDisplayResolutionChanged(width: Int, height: Int) {
+                displayResW = width
+                displayResH = height
+                writeDisplayConf()
+                val (w, h) = effectiveOutputSize()
+                val oldGeom = readOskGeometryFile()
+                if (w != outputW || h != outputH) {
+                    outputW = w
+                    outputH = h
+                    if (displayStarted) DisplayServer.setOutputSize(w, h)
+                }
+                overlay.setDisplayState(displayResW, displayResH, displayScalePct)
+                updateOverlayDisplayMapping()
+                overlay.onDisplayMetricsChanged()
+                if (sessionRunning && oskVisible) refreshOskGeometryAfter(oldGeom, 700L)
+            }
+            override fun onDisplayScaleChanged(percent: Int) {
+                displayScalePct = percent
+                writeDisplayConf()
+                overlay.setDisplayState(displayResW, displayResH, displayScalePct)
+                updateOverlayDisplayMapping()
+                overlay.onDisplayMetricsChanged()
+                if (!sessionRunning) return
+                val oldGeom = readOskGeometryFile()
+                val kbVisible = oskVisible
+                worker.execute {
+                    val r = GuestRunner.run(manager, "exec /usr/local/bin/brazo-display-apply", 6_000L)
+                    if (r.exitCode != 0 || r.timedOut) {
+                        val reason = r.stderr.trim().ifEmpty {
+                            if (r.timedOut) "timed out" else "exit ${r.exitCode}"
+                        }
+                        Log.w(ImageManager.TAG, "display scale apply failed ($reason)")
+                    }
+                    val geom = if (kbVisible) waitOskGeometryChanged(oldGeom, 3_000L) else null
+                    mainHandler.post {
+                        if (isFinishing) return@post
+                        overlay.setDisplayState(displayResW, displayResH, displayScalePct)
+                        updateOverlayDisplayMapping()
+                        if (geom != null && sessionRunning) {
+                            overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
+                        }
+                        overlay.onDisplayMetricsChanged()
                     }
                 }
             }
@@ -164,6 +218,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             }
         })
         overlay.setOskConfig(oskMode, oskSize, oskFloating)
+        overlay.setDisplayState(displayResW, displayResH, displayScalePct)
         overlay.setStatusText(getString(R.string.wp0_placeholder))
         buildExtraKeys()
         setContentView(root)
@@ -213,8 +268,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             .putBoolean("osk_float", floating)
             .apply()
         overlay.setOskConfig(mode, size, floating)
-        val dm = resources.displayMetrics
-        val pos = currentFloatPos(dm.widthPixels, dm.heightPixels)
+        val (lw, lh) = logicalOutputSizeInt()
+        val pos = currentFloatPos(lw, lh)
         val placement = if (floating) "float" else "docked"
         val fx = pos[0]
         val fy = pos[1]
@@ -228,7 +283,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             val ok = r.exitCode == 0 && !r.timedOut
             if (ok) writeOskConfFile(mode, size, floating, fx, fy, oskSplitGap)
             var geom: IntArray? = null
-            if (ok && oskVisible && floating) geom = waitOskGeometry()
+            if (ok && oskVisible) geom = waitOskGeometry()
             val message = if (ok) {
                 "Keyboard: $mode / $size / " + if (floating) "floating" else "docked"
             } else {
@@ -254,6 +309,63 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             (width * xf).toInt().coerceAtLeast(0),
             (height * yf).toInt().coerceAtLeast(0),
         )
+    }
+
+    private fun isLandscapeDisplay(): Boolean {
+        val dm = resources.displayMetrics
+        return dm.widthPixels >= dm.heightPixels
+    }
+
+    private fun effectiveOutputSize(): Pair<Int, Int> =
+        if (isLandscapeDisplay()) displayResW to displayResH else displayResH to displayResW
+
+    private fun displayScale(): Float = displayScalePct / 100f
+
+    private fun logicalOutputSize(): Pair<Float, Float> {
+        val s = displayScale()
+        return (outputW / s) to (outputH / s)
+    }
+
+    private fun logicalOutputSizeInt(): Pair<Int, Int> {
+        val (w, h) = logicalOutputSize()
+        return maxOf(1, w.roundToInt()) to maxOf(1, h.roundToInt())
+    }
+
+    private fun displayScaleString(): String = when (displayScalePct) {
+        100 -> "1.0"
+        125 -> "1.25"
+        133 -> "1.3333333333"
+        160 -> "1.6"
+        200 -> "2.0"
+        else -> String.format(java.util.Locale.US, "%.4f", displayScalePct / 100f)
+    }
+
+    private fun writeDisplayConf() {
+        try {
+            File(runDir(), "display.conf").writeText(
+                "WIDTH=$displayResW\nHEIGHT=$displayResH\nSCALE=${displayScaleString()}\n",
+            )
+        } catch (e: Exception) {
+            Log.w(ImageManager.TAG, "write display.conf failed: ${e.message}")
+        }
+    }
+
+    private fun syncOutputSizeForOrientation(): Boolean {
+        val (w, h) = effectiveOutputSize()
+        if (w == outputW && h == outputH) return false
+        outputW = w
+        outputH = h
+        if (displayStarted) DisplayServer.setOutputSize(w, h)
+        return true
+    }
+
+    private fun updateOverlayDisplayMapping() {
+        if (!::overlay.isInitialized) return
+        val (lw, lh) = logicalOutputSize()
+        if (lw <= 0f || lh <= 0f) return
+        val sw = if (surfaceView.width > 0) surfaceView.width else resources.displayMetrics.widthPixels
+        val sh = if (surfaceView.height > 0) surfaceView.height else resources.displayMetrics.heightPixels
+        overlay.setGuestToScreenScale(sw / lw, sh / lh)
     }
 
     private fun writeOskConfFile(mode: String, size: String, floating: Boolean, x: Int, y: Int, gap: Int) {
@@ -296,6 +408,42 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 Thread.sleep(80)
             } catch (_: InterruptedException) {
                 return null
+            }
+        }
+    }
+
+    private fun waitOskGeometryChanged(previous: IntArray?, timeoutMs: Long): IntArray? {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        var last: IntArray? = null
+        while (true) {
+            val g = readOskGeometryFile()
+            if (g != null) {
+                last = g
+                if (previous == null || !g.contentEquals(previous)) return g
+            }
+            if (SystemClock.uptimeMillis() >= deadline) return last
+            try {
+                Thread.sleep(80)
+            } catch (_: InterruptedException) {
+                return last
+            }
+        }
+    }
+
+    private fun refreshOskGeometryAfter(previous: IntArray?, delayMs: Long = 0L) {
+        worker.execute {
+            if (delayMs > 0L) {
+                try {
+                    Thread.sleep(delayMs)
+                } catch (_: InterruptedException) {
+                    return@execute
+                }
+            }
+            val geom = waitOskGeometryChanged(previous, 3_000L) ?: return@execute
+            mainHandler.post {
+                if (!isFinishing && sessionRunning) {
+                    overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
+                }
             }
         }
     }
@@ -520,7 +668,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             val ok = r.exitCode == 0 && !r.timedOut
             val shown = state == "shown" || state == "launched"
             var geom: IntArray? = null
-            if (ok && shown && oskFloating) geom = waitOskGeometry()
+            if (ok && shown) geom = waitOskGeometry()
             val message = when {
                 !ok -> {
                     val reason = r.stderr.trim().takeIf { it.isNotEmpty() }
@@ -617,8 +765,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         super.onConfigurationChanged(newConfig)
         showSystemBarsImmersive()
         if (::overlay.isInitialized) {
+            val oldGeom = readOskGeometryFile()
+            syncOutputSizeForOrientation()
             overlay.onDisplayChanged()
-            if (oskVisible && oskFloating && sessionRunning) refreshOskGeometry(800L)
+            updateOverlayDisplayMapping()
+            if (oskVisible && sessionRunning) refreshOskGeometryAfter(oldGeom, 800L)
         }
     }
 
@@ -651,29 +802,36 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             60
         }
         val socketPath = File(runDir(), "wayland-0").absolutePath
-        val ok = DisplayServer.nativeStart(socketPath, dm.widthPixels, dm.heightPixels, refresh)
+        val (w, h) = effectiveOutputSize()
+        outputW = w
+        outputH = h
+        val ok = DisplayServer.nativeStart(socketPath, w, h, refresh)
         displayStarted = ok
-        Log.i(ImageManager.TAG, "DisplayServer start=$ok socket=$socketPath refresh=${refresh}Hz")
+        Log.i(ImageManager.TAG, "DisplayServer start=$ok socket=$socketPath output=${w}x${h} refresh=${refresh}Hz")
         if (!ok) setOutput("[display] failed to start Wayland server at $socketPath")
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         surfaceReady = true
         surfaceAttached = false
-        val w = surfaceView.width
-        val h = surfaceView.height
-        if (w > 0 && h > 0) {
-            surfaceAttached = DisplayServer.nativeAttachSurface(holder.surface, w, h)
-            DisplayServer.nativeResize(w, h)
+        if (surfaceView.width > 0 && surfaceView.height > 0) {
+            surfaceAttached = DisplayServer.nativeAttachSurface(holder.surface, outputW, outputH)
+            updateOverlayDisplayMapping()
         }
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (!surfaceReady) return
+        val oldGeom = readOskGeometryFile()
+        val resizedOutput = syncOutputSizeForOrientation()
         if (!surfaceAttached) {
-            surfaceAttached = DisplayServer.nativeAttachSurface(holder.surface, width, height)
+            surfaceAttached = DisplayServer.nativeAttachSurface(holder.surface, outputW, outputH)
         }
-        DisplayServer.nativeResize(width, height)
+        updateOverlayDisplayMapping()
+        if (resizedOutput) {
+            overlay.onDisplayMetricsChanged()
+            if (oskVisible && sessionRunning) refreshOskGeometryAfter(oldGeom, 700L)
+        }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
@@ -684,25 +842,31 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun handleTouch(ev: MotionEvent) {
         val t = ev.eventTime
+        val vw = surfaceView.width
+        val vh = surfaceView.height
+        val sx = if (vw > 0) outputW.toFloat() / vw else 1f
+        val sy = if (vh > 0) outputH.toFloat() / vh else 1f
+        fun px(i: Int) = ev.getX(i) * sx
+        fun py(i: Int) = ev.getY(i) * sy
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                DisplayServer.nativeTouchDown(ev.getPointerId(0), ev.x, ev.y, t)
+                DisplayServer.nativeTouchDown(ev.getPointerId(0), px(0), py(0), t)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = ev.actionIndex
-                DisplayServer.nativeTouchDown(ev.getPointerId(i), ev.getX(i), ev.getY(i), t)
+                DisplayServer.nativeTouchDown(ev.getPointerId(i), px(i), py(i), t)
             }
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until ev.pointerCount) {
-                    DisplayServer.nativeTouchMove(ev.getPointerId(i), ev.getX(i), ev.getY(i), t)
+                    DisplayServer.nativeTouchMove(ev.getPointerId(i), px(i), py(i), t)
                 }
             }
             MotionEvent.ACTION_POINTER_UP -> {
                 val i = ev.actionIndex
-                DisplayServer.nativeTouchUp(ev.getPointerId(i), ev.getX(i), ev.getY(i), t)
+                DisplayServer.nativeTouchUp(ev.getPointerId(i), px(i), py(i), t)
             }
             MotionEvent.ACTION_UP -> {
-                DisplayServer.nativeTouchUp(ev.getPointerId(0), ev.x, ev.y, t)
+                DisplayServer.nativeTouchUp(ev.getPointerId(0), px(0), py(0), t)
             }
             MotionEvent.ACTION_CANCEL -> {
                 DisplayServer.nativeTouchCancel(t)
@@ -758,9 +922,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             File(runDir(), "session-ready").delete()
             File(runDir(), "session-launched").delete()
             File(runDir(), "osk.geom").delete()
-            val dm = resources.displayMetrics
-            val fp = currentFloatPos(dm.widthPixels, dm.heightPixels)
+            val (lw, lh) = logicalOutputSizeInt()
+            val fp = currentFloatPos(lw, lh)
             writeOskConfFile(oskMode, oskSize, oskFloating, fp[0], fp[1], oskSplitGap)
+            writeDisplayConf()
             oskVisible = false
             overlay.setKeyboardVisible(false)
             val cdir = clipboardDir()

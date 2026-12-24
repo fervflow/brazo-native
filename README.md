@@ -1,9 +1,10 @@
 # Brazo Native
 
 **Status:** WP0, **Gate 1 (native userland)**, **Gate 2 (app-hosted Wayland
-display + nested Hyprland)**, **Gate 3 (daily-driver MVP)** and **Gate 4
-(floating shell UX + keyboard controls)** are implemented and verified on the
-Redmi. Gate 3 completes the fixed stack:
+display + nested Hyprland)**, **Gate 3 (daily-driver MVP)**, **Gate 4
+(floating shell UX + keyboard controls)** and **Gate 4.1 (live display
+resolution & scale)** are implemented and verified on the Redmi. Gate 3
+completes the fixed stack:
 Zed 1.33.0 (Vulkan/Turnip Wayland + portals/Secret Service), Firefox 162.0.1,
 Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
 `fervflow/dotfiles` (pinned), git/mise/Node 26/Python/pnpm/Playwright Chromium/
@@ -20,8 +21,18 @@ panel with close/move buttons, a dismissible output card, and floating/docked
 translucent `wvkbd` with narrower one-hand keys, a 32% default split gap,
 move+close handle above the keyboard, live position/gap control and live
 geometry. Sticky modifiers such as Super now combine correctly with on-screen
-keyboard keys. Optional apps remain deferred; display resolution/scale is the
-next follow-up (Gate 4.1).
+keyboard keys. Optional apps remain deferred.
+
+Gate 4.1 (APK `0.6.0-gate4.1`, image `gate4.1-20261224b`) adds a **DISPLAY**
+section to the floating menu with six 16:10 resolution presets (`2560×1600`,
+`2240×1400`, `1920×1200`, `1600×1000`, `1280×800`, `960×600`) and five scale
+presets (`100%`, `125%`, `133%`, `160%`, `200%`). Changes apply live to the
+host Wayland output and Hyprland monitor (via `brazo-display-apply` and
+`display.conf`), resize/reflow wvkbd in logical coordinates, scale touch input
+and keyboard-handle mapping, and persist across session restarts. Functional
+checks: **22/22 PASS** (Gate 4.1), **31/31 PASS** (Gate 4 regression) and
+**30/30 PASS** (Gate 3 regression); see the
+[`Gate 4.1 report`](research/2026-12-24T020642Z-gate41-display-mode.md).
 
 A follow-up on the same day switched the prompt from Oh My Posh to Starship
 1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
@@ -103,6 +114,10 @@ tap **Keys** to show the draggable extra-keys panel and tap sticky **Super**,
 then **R** to open fuzzel. Tap **Keyboard** in the same menu to show or hide
 the guest wvkbd keyboard; choose **Full / Left / Right / Split**,
 **Compact / Normal / Large** and **Docked / Floating** directly in the menu.
+The **DISPLAY** section changes the guest resolution (six 16:10 presets from
+`2560×1600` down to `960×600`) and scale (`100%`, `125%`, `133%`, `160%`,
+`200%`) live; touch input and wvkbd follow the logical output size, and the
+choice persists across sessions.
 A floating keyboard overlays the desktop and is moved by dragging its top
 cross handle; the X beside it closes the keyboard, as does the X on the
 extra-keys panel. Drag the extra-keys panel by its own handle. The dock button
@@ -113,7 +128,7 @@ enabled while the keyboard is hidden. Window drag/resize use Super+Shift with
 left/right drag. Inside a guest terminal, `brazo-help` prints the full
 list and `hyprctl binds` shows the active Hyprland bindings; the configuration
 is `/etc/brazo/hypr/hyprland.lua` and the source copy of the shortcut sheet is
-[`image/gate4/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
+[`image/gate4/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate4/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
 
 ## WP0 build and install
 
@@ -168,6 +183,9 @@ image/gate4/build-image.sh           # gate4-rootfs.tar.gz + signed manifest
 tools/device-import-gate4-image.sh   # push + in-app verify/import/self-test
 tools/device-gate4-functional.sh     # floating UI/keyboard functional suite + screenshots
 tools/device-gate4-screencast.sh     # full ScreenCast portal handshake probe
+
+# Gate 4.1 live display resolution & scale
+tools/device-gate41-display.sh       # resolution/scale presets, touch/wvkbd mapping, persistence
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -189,13 +207,13 @@ native/display/ App-hosted Wayland server (brazo_display.c) + smoke client
 native/audio/   App-hosted AAudio sink for guest PulseAudio (libbrazo-audio.so)
 image/          Gate 1 rootfs build/loader guard; image/gate2/ graphics pins and
                 patches; image/gate3/ daily-driver Dockerfile, overlay, sources;
-                image/gate4/ floating wvkbd controls, overlay scripts and pins
+                image/gate4/ floating wvkbd controls, display mode, overlay scripts and pins
 tools/          Toolchain env, build/install/device helpers, Gate 1/2/3/4 harnesses
 tests/guest/    Matrix script, static C/Go/Rust + helper programs
 tests/bench/    Interleaved A/B benchmark harness + analysis
 tests/host/     Host tests (toolchain, loader guard, no-filter container)
 third_party/    Cortex Apache-2.0 and Omnihome-graphics notices/pins
-research/       Dated reports and Gate 1 / Gate 2 / Gate 3 evidence
+research/       Dated reports and Gate 1–4.1 evidence
 ```
 
 ## Research documents

@@ -151,10 +151,11 @@ ACTIVE="$(cat "$EV/active-image.txt")"
 PREVIOUS="$(adb shell "run-as $PKG cat files/state/previous_image.txt 2>/dev/null" | tr -d '\r')"
 VERSION="$(adb shell dumpsys package $PKG | grep -m1 versionName | tr -d '\r' | awk '{print $1}')"
 echo "active=$ACTIVE previous=$PREVIOUS apk=$VERSION" | tee -a "$LOG"
-if [[ "$ACTIVE" == gate4-* && "$VERSION" == versionName=0.5.1-gate4 ]]; then
-    pass "Gate 4 image active ($ACTIVE, previous $PREVIOUS) and APK 0.5.1-gate4"
+EXPECT_APK_VERSION="${EXPECT_APK_VERSION:-0.5.1-gate4}"
+if [[ "$ACTIVE" == gate4* && "$VERSION" == "versionName=$EXPECT_APK_VERSION" ]]; then
+    pass "Gate 4 image active ($ACTIVE, previous $PREVIOUS) and APK $EXPECT_APK_VERSION"
 else
-    fail "expected gate4-* image and APK 0.5.1-gate4 (got active=$ACTIVE apk=$VERSION)"
+    fail "expected gate4* image and APK $EXPECT_APK_VERSION (got active=$ACTIVE apk=$VERSION)"
 fi
 app_intent --ez start_session true --es session_log session.log --es result session-start.txt
 if wait_session_ready 250; then sleep 1.5; pass "session ready"; else fail "session ready"; fi

@@ -1,0 +1,16 @@
+before_restart: res=1600x1000 scale=1.25 conf=[WIDTH=1600
+HEIGHT=1000
+SCALE=1.25]
+after_restart: res=1600x1000 scale=1.25 conf=[WIDTH=1600
+HEIGHT=1000
+SCALE=1.25]
+restarted_keyboard_geom=[x=0
+y=550
+w=1280
+h=250
+float=0] layer=		Layer 558b25f560: xywh: 0 550 1280 250, a: 1, namespace: wlroots, pid: 28199
+reset: res=2560x1600 scale=1 geom=[x=0
+y=1350
+w=2560
+h=250
+float=0]

@@ -1,0 +1,19 @@
+Manual orientation-swap check on image gate4.1-20261224b, APK 0.6.0-gate4.1
+(2026-12-24 02:05-02:06 UTC)
+
+Landscape 1600x1000 @ 125%:
+  hyprctl monitors: 1600x1000@60.00000, scale: 1.25, transform: 0
+  display.conf: WIDTH=1600 HEIGHT=1000 SCALE=1.25
+  osk.geom: x=0 y=550 w=1280 h=250 float=0  (logical 1280x800)
+
+Rotate to portrait (user_rotation 0):
+  hyprctl monitors: 1000x1600@60.00000, scale: 1.25, reserved 0 0 0 250
+  display.conf: WIDTH=1600 HEIGHT=1000 SCALE=1.25
+  osk.geom: x=0 y=1030 w=800 h=250 float=0  (logical 800x1280)
+  screenshot: portrait.png
+
+Rotate back to landscape (user_rotation 1), reset via DISPLAY menu:
+  hyprctl monitors: 2560x1600@60.00000, scale: 1
+  display.conf: WIDTH=2560 HEIGHT=1600 SCALE=1.0
+  osk.geom: x=0 y=1350 w=2560 h=250 float=0
+  screenshot: restored.png

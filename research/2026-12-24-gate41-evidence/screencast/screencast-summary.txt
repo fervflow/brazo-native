@@ -1,0 +1,2 @@
+PASS ScreenCast portal handshake CreateSession/SelectSources/Start returns a 2560x1600 PipeWire stream
+PASS=1 FAIL=0

@@ -1,0 +1,31 @@
+PASS session ready (active=gate4.1-20261224b previous=gate4.1-20261224a, cold wall 2694 ms)
+PASS guest environment and hook present
+PASS fixed stack binaries and dev toolchain report versions (Starship, eza, zoxide, PipeWire, XDPH; Oh My Posh absent)
+PASS no proot/Termux/Termux:X11 in host process tree
+PASS guest network DNS + HTTPS works
+PASS guest compilers/Node/Python and git compile/run in persistent home
+PASS dotfiles applied at pinned commit; zsh interactive clean; dotfiles status clean
+PASS zsh + Starship prompt works
+PASS zsh aliases (eza ll), zoxide and Antidote plugins work; brazo-help available
+PASS direct exec in persistent home: cloned ./dotfiles, shebang and shebang-less scripts (hook ENOEXEC)
+PASS PulseAudio pipe sink + paplay + AAudio stream
+PASS floating-menu Keyboard chip shows/hides wvkbd
+PASS OSK full/left/right/split + compact/large geometry (full-screen output)
+PASS floating menu exposes image/session actions and keyboard layout/size/placement directly
+PASS Kitty hardware-key input executes command
+PASS Zed window mapped (Wayland/Vulkan)
+PASS Zed opens file, saves edit from tablet keyboard/Ctrl+S
+PASS Zed zbus/Secret Service D-Bus handshake clean
+PASS Secret Service store/lookup
+PASS Firefox Wayland window loads local page
+PASS Firefox no shared-memory tab crash
+PASS Firefox profile stored in persistent home
+PASS Luciole window and OpenGL ES Adreno renderer
+PASS xdg-desktop-portal FileChooser opens GTK dialog
+PASS portal FileChooser closes
+PASS portal Screenshot works via xdg-desktop-portal-hyprland; ScreenCast interface + PipeWire socket present
+PASS Playwright Chromium launch/page/screenshot
+PASS clipboard Android<->guest
+PASS persistent home survives clean session stop/start (user data + dotfiles + Firefox profile)
+PASS no proot/Termux/X11 wrapper after session restart
+PASS=30 FAIL=0

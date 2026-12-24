@@ -1,11 +1,32 @@
 -- Brazo Native Gate 2 minimal Hyprland Lua configuration.
 -- Effects are disabled for the baseline nested/SHM session.
 
+local function brazo_display_scale()
+    local scale = "1"
+    local host_run = os.getenv("BRAZO_HOST_RUN")
+    if host_run then
+        local f = io.open(host_run .. "/display.conf", "r")
+        if f then
+            for line in f:lines() do
+                local k, v = line:match("^([%w_]+)=(.*)$")
+                if k == "SCALE" and v then
+                    local n = tonumber(v)
+                    if n and n >= 0.5 and n <= 3.0 then
+                        scale = tostring(n)
+                    end
+                end
+            end
+            f:close()
+        end
+    end
+    return scale
+end
+
 hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = "1",
+    scale    = brazo_display_scale(),
 })
 
 hl.config({

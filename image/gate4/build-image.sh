@@ -21,7 +21,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate4"
 IMAGE_TAG="brazo-native-gate4-rootfs"
-IMAGE_ID="gate4-20261223c"
+IMAGE_ID="gate4.1-20261224b"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -381,7 +381,7 @@ for req in usr/bin/Hyprland usr/lib/aarch64-linux-gnu/libaquamarine.so.15 \
            usr/local/bin/pnpm usr/local/bin/opencode usr/local/bin/playwright \
            usr/bin/pulseaudio usr/bin/gnome-keyring-daemon \
            usr/bin/wvkbd-mobintl usr/local/bin/brazo-dotfiles usr/local/bin/brazo-help \
-           usr/local/bin/brazo-screencast-probe \
+           usr/local/bin/brazo-screencast-probe usr/local/bin/brazo-display-apply \
            usr/local/bin/starship usr/bin/eza usr/bin/zoxide \
            usr/libexec/xdg-desktop-portal-hyprland usr/bin/hyprland-share-picker \
            usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service \
@@ -442,12 +442,12 @@ g4 = sources["components"]
 manifest = {
     "format": 1,
     "image_id": image_id,
-    "human_version": "Brazo Native Gate 4 image (Ubuntu 26.04.1 LTS arm64, Hyprland 0.57.2 + Aquamarine 0.16.0 Android patch, Mesa 27.0.0-devel kgsl, Zed 1.33.0, Firefox 162.0.1, Luciole 1.2.0, floating wvkbd controls)",
+    "human_version": "Brazo Native Gate 4.1 image (Ubuntu 26.04.1 LTS arm64, Hyprland 0.57.2 + Aquamarine 0.16.0 Android patch, Mesa 27.0.0-devel kgsl, Zed 1.33.0, Firefox 162.0.1, Luciole 1.2.0, floating wvkbd controls, live output resolution/scale)",
     "build_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "architecture": "arm64-v8a",
     "runtime_abi": 1,
     "hook_abi": meta["hook"]["abi"],
-    "min_app_version": "0.5.1-gate4",
+    "min_app_version": "0.6.0-gate4.1",
     "ubuntu_image": ubuntu_image,
     "package_source": {
         "type": "ubuntu-snapshot",
@@ -500,6 +500,13 @@ manifest = {
     },
     "gate4": {
         "wvkbd": g4["wvkbd"],
+    },
+    "gate41": {
+        "display_mode": {
+            "description": "Output resolution presets and Hyprland monitor scale via BRAZO_HOST_RUN/display.conf",
+            "resolution_presets": ["2560x1600", "2240x1400", "1920x1200", "1600x1000", "1280x800", "960x600"],
+            "scale_presets": [1.0, 1.25, 1.3333334, 1.6, 2.0],
+        },
     },
     "upstream_pins": {
         "cortex": {

@@ -1,0 +1,2 @@
+dock_before=2472 736 2560 864 after=0 537 88 665
+menu_title_x_on_left=136

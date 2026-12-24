@@ -28,7 +28,7 @@ class ImageManager(private val context: Context) {
 
     companion object {
         const val TAG = "BrazoImage"
-        const val APP_VERSION = "0.5.1-gate4"
+        const val APP_VERSION = "0.6.0-gate4.1"
         const val RUNTIME_ABI = 1
         const val HOOK_ABI = 1
         const val DEFAULT_IMAGE_ID = "gate1-20261217"

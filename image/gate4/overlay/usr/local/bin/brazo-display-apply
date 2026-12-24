@@ -1,0 +1,18 @@
+#!/bin/bash
+# Reload Hyprland after the app updates $BRAZO_HOST_RUN/display.conf so the
+# configured output scale is applied live.
+set -u
+SESSION_RT=/tmp/brazo-run
+sig="$(ls -t "$SESSION_RT/hypr" 2>/dev/null | head -1)"
+if [ -z "$sig" ]; then
+    echo "BRAZO_DISPLAY_NO_HYPRLAND" >&2
+    exit 1
+fi
+out="$(XDG_RUNTIME_DIR="$SESSION_RT" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl reload 2>&1)"
+rc=$?
+if [ $rc -ne 0 ]; then
+    echo "BRAZO_DISPLAY_RELOAD_FAILED: $out" >&2
+    exit 1
+fi
+echo "SCALE_APPLIED"
+exit 0

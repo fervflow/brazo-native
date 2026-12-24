@@ -1,0 +1,30 @@
+zed: Zed 1.33.0 3b41dc26161f439597e42a189131869c46775d8c  – /opt/zed/zed.app/libexec/zed-editor
+firefox: Mozilla Firefox 162.0.1
+luciole: luciole 1.2.0
+kitty: kitty 0.45.0 created by Kovid Goyal
+fuzzel: fuzzel version: 1.12.0 +cairo +png +svg(nanosvg) -assertions
+wvkbd: wvkbd-0.15
+zsh: zsh 5.9 (aarch64-unknown-linux-gnu)
+git: git version 2.53.0
+mise: 2026.12.14 linux-arm64 (2026-12-19)
+node: v26.15.1
+npm: 11.21.3
+pnpm: 12.30.1
+opencode: 1.19.6
+playwright: Version 1.66.1
+python3: Python 3.14.4
+gcc: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+make: GNU Make 4.4.1
+cmake: cmake version 4.2.3
+pulseaudio: pulseaudio 17.0
+starship: starship 1.28.1
+eza_path: /usr/bin/eza
+zoxide_path: /usr/bin/zoxide
+brazo_help_path: /usr/local/bin/brazo-help
+pipewire_path: /usr/bin/pipewire
+wireplumber_path: /usr/bin/wireplumber
+grim_path: /usr/bin/grim
+xdph_path: /usr/libexec/xdg-desktop-portal-hyprland
+xdph_version: xdg-desktop-portal-hyprland v1.5.0
+oh-my-posh: absent

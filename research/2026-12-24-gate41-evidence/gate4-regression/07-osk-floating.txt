@@ -1,0 +1,36 @@
+kitty_before=2550,1340
+floating_geom=x=358
+y=1088
+w=1843
+h=250
+float=1
+floating_layer=		Layer 55749f6fb0: xywh: 358 1088 1843 250, a: 1, namespace: wlroots, pid: 3716
+floating_cmd=/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wvkbd-mobintl /data/user/0/dev.fervflow.brazonative/files/images/gate4.1-20261224b/rootfs/usr/bin/wvkbd-mobintl --float --width-percent 72 --float-x 358 --float-y 1088 --alpha 180 --ctl-file /data/user/0/dev.fervflow.brazonative/files/run/osk.ctl --geom-file /data/user/0/dev.fervflow.brazonative/files/run/osk.geom
+floating_conf=MODE=full
+SIZE=normal
+FLOAT=1
+FLOAT_X=358
+FLOAT_Y=1088
+SPLIT_GAP=20
+kitty_during=2550,1590
+handle_bounds=1195 1008 1283 1076 close_bounds=1283 1008 1363 1076
+moved_geom=x=121
+y=748
+w=1843
+h=250
+float=1
+moved_layer=		Layer 55749f6fb0: xywh: 121 748 1843 250, a: 1, namespace: wlroots, pid: 3716
+moved_conf=MODE=full
+SIZE=normal
+FLOAT=1
+FLOAT_X=121
+FLOAT_Y=748
+SPLIT_GAP=20
+kitty_geom=5 5 2550 1590
+floating_key_tap=213,852 screenshot_diff=100.929
+sticky_super_r_launcher_layers=1
+back_to_docked_geom=x=0
+y=1350
+w=2560
+h=250
+float=0

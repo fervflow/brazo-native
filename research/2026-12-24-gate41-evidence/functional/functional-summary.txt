@@ -1,0 +1,23 @@
+PASS Gate 4.1 image active (gate4.1-20261224b, previous gate4.1-20261224a) and APK 0.6.0-gate4.1
+PASS session ready
+PASS default output is native 2560x1600 at scale 1.0
+PASS floating menu exposes DISPLAY resolution (6× 16:10 presets) and scale (100/125/133/160/200%) controls
+PASS resolution preset changes the live guest output to 1920x1200
+PASS floating menu stays open across a live resolution change
+PASS docked keyboard geometry follows the 1920x1200 output (0,950 1920x250)
+PASS keyboard close pill is mapped onto the scaled docked keyboard top edge
+PASS touch coordinates scale with the 1920x1200 output (floating/docked key taps reach wvkbd)
+PASS live 125% scale on 1920x1200 reflows wvkbd to logical 1536x960 (x=0 y=710 w=1536 h=250)
+PASS scale presets 125/133/160/200/100% apply as clean integer divisors on native 2560x1600
+PASS all six resolution presets keep scale 1.25 and update output/wvkbd geometry cleanly
+PASS combined 1920x1200 @ 133% gives logical 1440x900 and full-width wvkbd geometry
+PASS floating keyboard at 1920x1200 @ 133% uses logical geometry (202,613 1036x250)
+PASS floating keyboard move/close handle maps to the scaled keyboard top edge
+PASS dragging the floating handle writes logical coordinates and persists (0,310)
+PASS touch on the combined-resolution/scaled floating keyboard types into Kitty
+PASS selected 1600x1000 @ 125% applied before restart
+PASS session restarted after force-stop
+PASS resolution and scale persist across clean stop + app relaunch (1600x1000 @ 125%)
+PASS wvkbd restarts with geometry matching the restored 1600x1000 @ 125% logical output
+PASS display mode resets cleanly to native 2560x1600 @ 100%
+PASS=22 FAIL=0

@@ -27,7 +27,14 @@ On the tablet without a hardware keyboard, use the touch controls below.
    (Full/Left/Right/Split), height (Compact/Normal/Large), Docked/Floating and
    a Split-gap slider. A floating keyboard moves by its top handle and closes
    with the X beside it.
-4. To open the launcher: tap sticky **Super**, then tap a letter on the
+4. The **DISPLAY** section of the floating menu changes the guest output live.
+   **Resolution** presets are 16:10 (`2560×1600`, `2240×1400`, `1920×1200`,
+   `1600×1000`, `1280×800`, `960×600`) and **Scale** presets are `100%`,
+   `125%`, `133%`, `160%` and `200%`. The preset pairs are chosen so Hyprland
+   gets clean logical sizes. Touch input, the floating keyboard and its handle
+   follow the resulting logical resolution. The selected mode is written to
+   `$BRAZO_HOST_RUN/display.conf` and restored on the next session start.
+5. To open the launcher: tap sticky **Super**, then tap a letter on the
    on-screen keyboard (or use a hardware key). For example: **Super** + **R** →
    type `firefox` → Enter. Sticky modifiers stay active until tapped again.
 
@@ -56,6 +63,9 @@ Inside a guest terminal, `brazo-help` prints this help again. You can also run
 - **Keyboard** — show/hide the guest wvkbd on-screen keyboard. Keyboard
   configuration buttons are disabled until the keyboard is enabled.
 - **Keys** — show/hide the floating extra-keys panel.
+- **DISPLAY** — live guest output resolution and scale presets. Changing
+  either one re-shapes the guest desktop and wvkbd immediately and persists
+  across sessions.
 - **Image & session actions** — import, URL update, rollback, storage and
   images, export logs, erase persistent home.
 - **Output card** — shows storage and command results; close it with its X.

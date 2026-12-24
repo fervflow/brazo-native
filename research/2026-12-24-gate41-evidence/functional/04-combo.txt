@@ -1,0 +1,22 @@
+combo: res=1920x1200 scale=1.3333334 geom=[x=0
+y=650
+w=1440
+h=250
+float=0] layer=		Layer 55590bf9a0: xywh: 0 650 1440 250, a: 1, namespace: wlroots, pid: 21141
+combo_floating: geom=[x=202
+y=613
+w=1036
+h=250
+float=1] layer=		Layer 55590bf9a0: xywh: 202 613 1036 250, a: 1, namespace: wlroots, pid: 25555
+combo_handle: move=1192 1007 1280 1075 close=1280 1007 1360 1075 want_cx=1280 kb_top=1089
+combo_moved: geom=[x=0
+y=310
+w=1036
+h=250
+float=1] layer=		Layer 55590bf9a0: xywh: 0 310 1036 250, a: 1, namespace: wlroots, pid: 25555 conf=[MODE=full
+SIZE=normal
+FLOAT=1
+FLOAT_X=0
+FLOAT_Y=310
+SPLIT_GAP=32]
+combo_touch_tap=92,736 diff=361.071

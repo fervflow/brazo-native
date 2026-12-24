@@ -24,6 +24,8 @@ object DisplayServer {
     external fun nativeAttachSurface(surface: Surface, width: Int, height: Int): Boolean
     external fun nativeDetachSurface()
     external fun nativeResize(width: Int, height: Int)
+    /** Change the guest output resolution advertised to Hyprland (rotates with the tablet). */
+    fun setOutputSize(width: Int, height: Int) = nativeResize(width, height)
     external fun nativeKey(evdev: Int, pressed: Boolean, timeMs: Long)
     external fun nativeTouchDown(id: Int, x: Float, y: Float, timeMs: Long)
     external fun nativeTouchMove(id: Int, x: Float, y: Float, timeMs: Long)

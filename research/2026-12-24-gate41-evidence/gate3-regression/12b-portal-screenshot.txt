@@ -1,0 +1,5 @@
+pipewire_socket=ok
+  interface org.freedesktop.impl.portal.ScreenCast {
+  interface org.freedesktop.impl.portal.Screenshot {
+(objectpath '/org/freedesktop/portal/desktop/request/1_81/gate3shot',)
+-rw------- 1 brazo brazo 65536 Dec 24 02:04 /tmp/brazo-run/hypr/xdph_screenshot_108093a4.png
