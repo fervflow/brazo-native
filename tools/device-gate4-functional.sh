@@ -55,6 +55,11 @@ ui_bounds_desc() {
     grep -F "content-desc=\"$1" "$UI_NODES" | head -1 \
         | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
 }
+ui_bounds_class() { # exact class name (e.g. android.widget.SeekBar)
+    ui_dump
+    grep -F "class=\"$1\"" "$UI_NODES" | head -1 \
+        | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
+}
 wait_ui_text() { # text timeout_s
     local text="$1" t="${2:-15}" i
     for ((i=0; i<t*4; i++)); do
@@ -146,10 +151,10 @@ ACTIVE="$(cat "$EV/active-image.txt")"
 PREVIOUS="$(adb shell "run-as $PKG cat files/state/previous_image.txt 2>/dev/null" | tr -d '\r')"
 VERSION="$(adb shell dumpsys package $PKG | grep -m1 versionName | tr -d '\r' | awk '{print $1}')"
 echo "active=$ACTIVE previous=$PREVIOUS apk=$VERSION" | tee -a "$LOG"
-if [[ "$ACTIVE" == gate4-* && "$VERSION" == versionName=0.5.0-gate4 ]]; then
-    pass "Gate 4 image active ($ACTIVE, previous $PREVIOUS) and APK 0.5.0-gate4"
+if [[ "$ACTIVE" == gate4-* && "$VERSION" == versionName=0.5.1-gate4 ]]; then
+    pass "Gate 4 image active ($ACTIVE, previous $PREVIOUS) and APK 0.5.1-gate4"
 else
-    fail "expected gate4-* image and APK 0.5.0-gate4 (got active=$ACTIVE apk=$VERSION)"
+    fail "expected gate4-* image and APK 0.5.1-gate4 (got active=$ACTIVE apk=$VERSION)"
 fi
 app_intent --ez start_session true --es session_log session.log --es result session-start.txt
 if wait_session_ready 250; then sleep 1.5; pass "session ready"; else fail "session ready"; fi
@@ -209,8 +214,10 @@ ui_dump
 ui_xml > "$EV/03-keys-visible.txt"
 if ui_xml | grep -q 'text="Ctrl"' && ui_xml | grep -q 'text="Super"' && \
    ui_xml | grep -q 'text="Enter"' && ui_xml | grep -q 'text="F11"' && \
-   ui_xml | grep -q 'content-desc="Move extra keys"'; then
-    pass "floating extra-keys panel shows keys and move handle"
+   ui_xml | grep -q 'text="Del"' && ui_xml | grep -q 'text="OSK"' && \
+   ui_xml | grep -q 'content-desc="Move extra keys"' && \
+   ui_xml | grep -q 'content-desc="Close extra keys"'; then
+    pass "floating extra-keys panel shows grid keys, move handle and close button"
 else
     fail "extra-keys panel"
 fi
@@ -227,14 +234,12 @@ else
     fail "extra-keys panel drag (before=$KC_X1,$KC_Y1 after=$NC_X1,$NC_Y1)"
 fi
 shot 04-keys-dragged
-dock_open_menu
-ui_tap_text "Keys"
-ui_tap_desc "Brazo controls"
+ui_tap_desc "Close extra keys"
 sleep 0.5
 if ! ui_bounds_text "Ctrl" | grep -q .; then
-    pass "Keys toggle hides the extra-keys panel"
+    pass "extra-keys close button hides the floating panel"
 else
-    fail "Keys toggle did not hide panel"
+    fail "extra-keys close button did not hide panel"
 fi
 
 say "== docked keyboard modes: narrower one-hand keys and larger split gap =="
@@ -278,10 +283,33 @@ echo "docked_split_cmd=$CMD_S" >> "$EV/05-osk-docked.txt"
 echo "docked_split_geom=$GEOM_S" >> "$EV/05-osk-docked.txt"
 shot 06-osk-split
 if echo "$LAYER_S" | grep -q 'xywh: 0 1350 2560 250' && \
-   echo "$CMD_S" | grep -q -- '--split' && echo "$CMD_S" | grep -q -- '--split-gap-percent 16'; then
-    pass "split layout retains full width with a wider 16% center gap"
+   echo "$CMD_S" | grep -q -- '--split' && echo "$CMD_S" | grep -q -- '--split-gap-percent 32'; then
+    pass "split layout retains full width with a wider 32% default center gap"
 else
     fail "split layout gap configuration (layer=$LAYER_S cmd=$CMD_S)"
+fi
+# Slider changes the split gap live without restarting wvkbd.
+ui_dump
+if grep -qF 'text="Split gap"' "$UI_NODES" && grep -qF 'text="32%"' "$UI_NODES"; then
+    PID_BEFORE="$(echo "$LAYER_S" | grep -o 'pid: [0-9]*' | head -1)"
+    read -r SB_X1 SB_Y1 SB_X2 SB_Y2 < <(ui_bounds_class "android.widget.SeekBar")
+    adb shell input swipe $(( SB_X1 + (SB_X2 - SB_X1) * 6 / 10 )) $(( (SB_Y1 + SB_Y2) / 2 )) \
+        $(( SB_X1 + (SB_X2 - SB_X1) * 3 / 10 )) $(( (SB_Y1 + SB_Y2) / 2 )) 700
+    sleep 1
+    CONF_SL="$(read_osk_conf)"
+    LAYER_SL="$(layer_line 05-layer-split-slider.txt)"
+    PID_AFTER="$(echo "$LAYER_SL" | grep -o 'pid: [0-9]*' | head -1)"
+    GAP_SL="$(echo "$CONF_SL" | sed -n 's/^SPLIT_GAP=//p')"
+    echo "split_slider_pid_before=$PID_BEFORE after=$PID_AFTER gap=$GAP_SL" >> "$EV/05-osk-docked.txt"
+    if [ "$PID_BEFORE" = "$PID_AFTER" ] && [ -n "$GAP_SL" ] && [ "$GAP_SL" != "32" ] && \
+       [ "$GAP_SL" -ge 8 ] && [ "$GAP_SL" -le 48 ]; then
+        pass "split gap slider adjusts the gap live without restarting wvkbd (gap=$GAP_SL%)"
+    else
+        fail "split gap slider (pid $PID_BEFORE -> $PID_AFTER, gap=$GAP_SL)"
+    fi
+    shot 06b-osk-split-slider
+else
+    fail "split gap slider missing (Split gap / 32%)"
 fi
 ui_tap_text "Full"
 sleep 2.5
@@ -336,11 +364,14 @@ else
     fail "floating keyboard changed Kitty size (full=$KITTY_FULL docked=$KITTY_BEFORE floating=$KITTY_DURING)"
 fi
 read -r HB_X1 HB_Y1 HB_X2 HB_Y2 < <(ui_bounds_desc "Move floating keyboard")
-echo "handle_bounds=$HB_X1 $HB_Y1 $HB_X2 $HB_Y2" >> "$EV/07-osk-floating.txt"
-if [ -n "$HB_X1" ] && [ $(( (HB_X1 + HB_X2) / 2 )) -ge 1200 ] && [ $(( (HB_X1 + HB_X2) / 2 )) -le 1360 ]; then
-    pass "floating keyboard move handle is visible above the keyboard center"
+read -r CB_X1 CB_Y1 CB_X2 CB_Y2 < <(ui_bounds_desc "Close keyboard")
+echo "handle_bounds=$HB_X1 $HB_Y1 $HB_X2 $HB_Y2 close_bounds=$CB_X1 $CB_Y1 $CB_X2 $CB_Y2" >> "$EV/07-osk-floating.txt"
+if [ -n "$HB_X1" ] && [ -n "$CB_X1" ] && \
+   [ "$HB_Y2" -le 1088 ] && [ "$CB_Y2" -le 1088 ] && \
+   [ $(( (HB_X1 + HB_X2) / 2 )) -ge 1160 ] && [ $(( (HB_X1 + HB_X2) / 2 )) -le 1300 ]; then
+    pass "floating keyboard move+close handle sits above the keyboard top edge"
 else
-    fail "floating keyboard move handle missing/misplaced ($HB_X1 $HB_Y1 $HB_X2 $HB_Y2)"
+    fail "floating keyboard handle missing/misplaced (move=$HB_X1,$HB_Y1,$HB_X2,$HB_Y2 close=$CB_X1,$CB_Y1,$CB_X2,$CB_Y2)"
 fi
 adb shell input swipe $(( (HB_X1 + HB_X2) / 2 )) $(( (HB_Y1 + HB_Y2) / 2 )) 1000 700 700
 sleep 1
@@ -395,27 +426,83 @@ if [ -n "${KX:-}" ]; then
 else
     fail "could not read Kitty geometry for floating typing test"
 fi
+# Sticky Super from the extra-keys panel must combine with a floating wvkbd key.
+dock_open_menu
+ui_tap_text "Keys"
+ui_tap_desc "Brazo controls"
+sleep 0.6
+# Move the keys panel away from the keyboard area before tapping Super.
+read -r KS_X1 KS_Y1 KS_X2 KS_Y2 < <(ui_bounds_desc "Move extra keys")
+adb shell input swipe $(( (KS_X1 + KS_X2) / 2 )) $(( (KS_Y1 + KS_Y2) / 2 )) 1500 140 600
+sleep 0.5
+adb shell input tap $((KX + KW / 2)) $((KY + 200))
+sleep 0.3
+ui_tap_text "Super"
+sleep 0.5
+FKB2="$(read_osk_geom)"
+RX="$(echo "$FKB2" | sed -n 's/^x=//p')"
+RY="$(echo "$FKB2" | sed -n 's/^y=//p')"
+RW="$(echo "$FKB2" | sed -n 's/^w=//p')"
+RH="$(echo "$FKB2" | sed -n 's/^h=//p')"
+# Full layout: r is the 4th key of the qwerty row (third row).
+adb shell input tap $((RX + RW * 7 / 20)) $((RY + RH * 5 / 12))
+sleep 1.5
+LAUNCHERS="$(guest_env_out '
+export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t /tmp/brazo-run/hypr | head -1)
+hyprctl layers 2>/dev/null | grep -c "namespace: launcher" || true
+' 10000 08-sticky-super.txt | tr -d '\r ' | head -1)"
+echo "sticky_super_r_launcher_layers=$LAUNCHERS" >> "$EV/07-osk-floating.txt"
+if [ "${LAUNCHERS:-0}" -ge 1 ] 2>/dev/null; then
+    pass "sticky Super + floating wvkbd letter reaches Hyprland bindings (fuzzel launched)"
+else
+    fail "sticky Super + floating wvkbd letter did not launch fuzzel (layers=$LAUNCHERS)"
+fi
+shot 08-sticky-super-fuzzel
+adb shell input keyevent KEYCODE_ESCAPE
+sleep 0.5
+ui_tap_text "Super"
+sleep 0.3
+ui_tap_desc "Close extra keys"
+sleep 0.4
+
 dock_open_menu
 ui_tap_text "Docked"
 sleep 3
+ui_tap_desc "Brazo controls"
+sleep 0.5
 LAYER_D="$(layer_line 08-layer-docked-again.txt)"
 GEOM_D="$(read_osk_geom)"
 echo "back_to_docked_geom=$GEOM_D" >> "$EV/07-osk-floating.txt"
 if echo "$GEOM_D" | grep -q '^float=0$' && echo "$GEOM_D" | grep -q '^w=2560$' && \
-   echo "$LAYER_D" | grep -q 'xywh: 0 1350 2560 250' && ! ui_bounds_desc "Move floating keyboard" | grep -q .; then
-    pass "Docked switch restores docked geometry and hides the move handle"
+   echo "$LAYER_D" | grep -q 'xywh: 0 1350 2560 250' && ! ui_bounds_desc "Move floating keyboard" | grep -q . && \
+   ui_bounds_desc "Close keyboard" | grep -q .; then
+    pass "Docked switch restores docked geometry, hides move handle and shows keyboard close button"
 else
     fail "switching back to docked (geom=$GEOM_D layer=$LAYER_D)"
 fi
-ui_tap_text "Keyboard"
+ui_tap_desc "Close keyboard"
 sleep 1.5
-ui_tap_desc "Brazo controls"
-sleep 0.5
-if ! ui_bounds_desc "Move floating keyboard" | grep -q . && ! layer_line 08-layer-hidden.txt | grep -q 'namespace: wlroots'; then
-    pass "Keyboard chip hides wvkbd and its move handle"
+if ! ui_bounds_desc "Close keyboard" | grep -q . && ! layer_line 08-layer-hidden.txt | grep -q 'namespace: wlroots'; then
+    pass "keyboard close button hides wvkbd and its handle bar"
 else
-    fail "keyboard hide"
+    fail "keyboard close button"
 fi
+# Keyboard config is disabled while keyboard is hidden and tapping it explains why.
+adb logcat -c
+dock_open_menu
+ui_tap_text "Compact"
+shot 08-disabled-keyboard-config
+sleep 0.3
+CONF_DIS="$(read_osk_conf)"
+HINT_LOG="$(adb logcat -d -s BrazoImage | grep -c 'hint: Enable the keyboard to change these settings.' || true)"
+echo "disabled_hint_log=$HINT_LOG conf=$CONF_DIS" >> "$EV/08-disabled-keyboard-config.txt"
+if [ "${HINT_LOG:-0}" -ge 1 ] && echo "$CONF_DIS" | grep -q '^SIZE=normal$'; then
+    pass "keyboard config controls are disabled when keyboard is hidden and show a hint toast"
+else
+    fail "disabled keyboard config gating (hint_log=$HINT_LOG conf=$CONF_DIS)"
+fi
+ui_tap_desc "Brazo controls"
+sleep 0.4
 
 say "== output card: Storage and images action and close =="
 dock_open_menu
@@ -428,7 +515,7 @@ else
     fail "output card content"
 fi
 shot 09-output-card
-ui_tap_text "✕"
+ui_tap_desc "Close output"
 sleep 0.8
 if ! ui_bounds_text "Output" | grep -q .; then
     pass "output card closes"
@@ -479,10 +566,10 @@ ui_tap_text "Rollback to previous image"
 sleep 8
 ACTIVE_R="$(adb shell "run-as $PKG cat files/state/active_image.txt" | tr -d '\r')"
 echo "after_rollback=$ACTIVE_R" > "$EV/12-rollback.txt"
-if [[ "$ACTIVE_R" == gate3-* ]]; then
+if [ -n "$PREVIOUS" ] && [ "$ACTIVE_R" = "$PREVIOUS" ]; then
     pass "menu Rollback switches to the previous image ($ACTIVE_R)"
 else
-    fail "menu Rollback did not switch image (active=$ACTIVE_R)"
+    fail "menu Rollback did not switch image (active=$ACTIVE_R previous=$PREVIOUS)"
 fi
 dock_open_menu
 ui_tap_text "Rollback to previous image"

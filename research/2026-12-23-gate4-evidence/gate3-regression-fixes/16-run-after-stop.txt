@@ -1,0 +1,6 @@
+clipboard
+ff-seccomp.png
+osk.conf
+osk.ctl
+osk.geom
+wayland-0

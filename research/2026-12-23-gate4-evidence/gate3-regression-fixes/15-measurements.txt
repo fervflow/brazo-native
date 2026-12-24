@@ -1,0 +1,79 @@
+=== dumpsys meminfo (dev.fervflow.brazonative) ===
+Applications Memory Usage (in Kilobytes):
+Uptime: 307185883 Realtime: 870847552
+
+** MEMINFO in pid 28026 [dev.fervflow.brazonative] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    33759    33584      164       33    35184    48808    39801     4719
+  Dalvik Heap    15405    15388        4       60    16432    27712     3200    24512
+ Dalvik Other    11735     2264        4        1    21492                           
+        Stack     1260     1260        0        0     1272                           
+       Ashmem       37        0        0        0     2680                           
+      Gfx dev     2584     2584        0        0     2588                           
+    Other dev       37       12       20        0      576                           
+     .so mmap     4287      308     2408        2    51148                           
+    .jar mmap     4103        0     2076        0    51556                           
+    .apk mmap     2646        0     2600        0     4332                           
+    .ttf mmap      235        0      188        0     1012                           
+    .dex mmap       18        0       12        0      892                           
+    .oat mmap       13        0        0        0     1912                           
+    .art mmap     9249     7892     1024       32    19476                           
+   Other mmap    16029        4       16        0    32976                           
+   EGL mtrack    64320    64320        0        0    64320                           
+    GL mtrack      940      940        0        0      940                           
+      Unknown      952      704      244        2     1624                           
+        TOTAL   167739   129260     8760      130   310412    76520    43001    29231
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    24304                          35908
+         Native Heap:    33584                          35184
+                Code:     7760                         129948
+               Stack:     1260                           1272
+            Graphics:    67844                          67848
+       Private Other:     3268
+              System:    29719
+             Unknown:                                   40252
+ 
+           TOTAL PSS:   167739            TOTAL RSS:   310412       TOTAL SWAP PSS:      130
+ 
+ Objects
+               Views:       92         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       58        AssetManagers:        0
+=== dumpsys battery ===
+  Max charging voltage: 9000000
+  status: 2
+  level: 100
+  voltage: 4473
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +10d1h47m54s204ms
+ The last voltage value sent via the battery changed broadcast: 4471
+  temperature: 290
+  Capacity level: -1
+=== dumpsys cpuinfo (top) ===
+Load: 4.81 / 4.99 / 4.81
+CPU usage from 421055ms to 120860ms ago (2026-12-23 21:00:17.260 to 2026-12-23 21:05:17.454):
+  23% 2106/surfaceflinger: 14% user + 9.7% kernel / faults: 300 minor 400 major
+    8.7% 2106/surfaceflinger: 6% user + 2.7% kernel
+    2.9% 2196/RenderEngine: 2.1% user + 0.8% kernel
+    2.5% 2469/app: 1.5% user + 1% kernel
+    2.2% 2467/TimerDispatch: 1% user + 1.1% kernel
+    1.5% 2501/RelBufCB: 0.4% user + 1% kernel
+    1.2% 2490/MiSwSyncWorker: 0.3% user + 0.9% kernel
+    1.1% 3196/binder:2106_3: 0.7% user + 0.3% kernel
+    0.9% 4431/binder:2106_4: 0.6% user + 0.3% kernel
+    0.7% 2489/MiSwFence: 0.1% user + 0.6% kernel
+    0.5% 2194/binder:2106_2: 0.4% user + 0.1% kernel
+    0.4% 2192/binder:2106_1: 0.2% user + 0.1% kernel
+    0.2% 4850/BckgrndExec LP: 0% user + 0.1% kernel
+    0.2% 2482/FpsStatTimer: 0.1% user + 0% kernel
+    0.1% 2500/BckgrndExec HP: 0% user + 0% kernel
+    0% 2471/appSf: 0% user + 0% kernel
+    0% 2478/UpdateImminentT: 0% user + 0% kernel
+    0% 4432/binder:2106_5: 0% user + 0% kernel
+=== session ready/launched ===
+ready=1798074310251
+launched=1798074309103

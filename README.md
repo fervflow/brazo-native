@@ -11,14 +11,17 @@ opencode/compilers, PulseAudio→host AAudio, D-Bus session/portals/keyring,
 persistent home, and signed image import/update/rollback. Functional checks
 pass 28/28 and update/rollback/error-path checks pass 10/10.
 
-Gate 4 (APK `0.5.0-gate4`, image `gate4-20261223a`) moves the launcher
+Gate 4 (APK `0.5.1-gate4`, image `gate4-20261223c`) moves the launcher
 controls into an edge-docked translucent button with a floating menu (status,
-Start/Stop, Keyboard, Keys, keyboard layout/size/Docked/Floating, image
-actions), replaces the top/bottom bars with a full-screen Wayland surface,
-adds a draggable translucent extra-keys panel, a dismissible output card, and
-floating/docked translucent `wvkbd` with narrower one-hand keys, a 16% split
-gap, a draggable move handle and live position geometry. Optional apps remain
-deferred.
+Start/Stop, Keyboard, Keys, icon-labelled keyboard layout/size/Docked/Floating
+controls, split-gap slider, image actions), replaces the top/bottom bars with
+a full-screen Wayland surface, adds a draggable translucent extra-keys grid
+panel with close/move buttons, a dismissible output card, and floating/docked
+translucent `wvkbd` with narrower one-hand keys, a 32% default split gap,
+move+close handle above the keyboard, live position/gap control and live
+geometry. Sticky modifiers such as Super now combine correctly with on-screen
+keyboard keys. Optional apps remain deferred; display resolution/scale is the
+next follow-up (Gate 4.1).
 
 A follow-up on the same day switched the prompt from Oh My Posh to Starship
 1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
@@ -101,11 +104,16 @@ then **R** to open fuzzel. Tap **Keyboard** in the same menu to show or hide
 the guest wvkbd keyboard; choose **Full / Left / Right / Split**,
 **Compact / Normal / Large** and **Docked / Floating** directly in the menu.
 A floating keyboard overlays the desktop and is moved by dragging its top
-cross handle; drag the extra-keys panel by its own handle. The dock button and
-both panels can be dragged anywhere and remember their positions. Inside a guest terminal, `brazo-help` prints the full
+cross handle; the X beside it closes the keyboard, as does the X on the
+extra-keys panel. Drag the extra-keys panel by its own handle. The dock button
+and both panels can be dragged anywhere and remember their positions. When
+Split is selected, the Split gap slider adjusts the centre gap live; keyboard
+configuration controls are dimmed and explain that the keyboard must be
+enabled while the keyboard is hidden. Window drag/resize use Super+Shift with
+left/right drag. Inside a guest terminal, `brazo-help` prints the full
 list and `hyprctl binds` shows the active Hyprland bindings; the configuration
 is `/etc/brazo/hypr/hyprland.lua` and the source copy of the shortcut sheet is
-[`image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
+[`image/gate4/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md`](image/gate3/overlay/usr/share/doc/brazo-native/keyboard-shortcuts.md).
 
 ## WP0 build and install
 
@@ -222,6 +230,11 @@ research/       Dated reports and Gate 1 / Gate 2 / Gate 3 evidence
   or Firefox's namespace sandbox on the reference device (kernel has
   `CONFIG_USER_NS`/`CONFIG_PID_NS` off), and what AVF/root/custom-kernel
   options would require.
+- [`research/2026-12-24T010737Z-gate4-shell-fixes.md`](research/2026-12-24T010737Z-gate4-shell-fixes.md)
+  — Gate 4 shell fixes: sticky modifier + wvkbd key bridge, keyboard/keys
+  close buttons, handle placement, 32 % split gap with live slider, grid
+  extra-keys layout, menu icons and disabled-keyboard hint toast; 31/31 Gate 4
+  and 30/30 Gate 3 checks on image `gate4-20261223c`.
 - [`research/2026-12-23T233946Z-gate4-report.md`](research/2026-12-23T233946Z-gate4-report.md)
   — Gate 4 report: floating shell UX (edge dock, floating menu, extra-keys
   panel, output card), floating/docked translucent wvkbd with narrow one-hand

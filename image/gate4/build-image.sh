@@ -21,7 +21,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate4"
 IMAGE_TAG="brazo-native-gate4-rootfs"
-IMAGE_ID="gate4-20261223a"
+IMAGE_ID="gate4-20261223c"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -447,7 +447,7 @@ manifest = {
     "architecture": "arm64-v8a",
     "runtime_abi": 1,
     "hook_abi": meta["hook"]["abi"],
-    "min_app_version": "0.5.0-gate4",
+    "min_app_version": "0.5.1-gate4",
     "ubuntu_image": ubuntu_image,
     "package_source": {
         "type": "ubuntu-snapshot",

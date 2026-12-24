@@ -78,7 +78,7 @@
       "patch": "patches/wvkbd-tablet-layouts.patch",
       "patch_sha256": "bf95a7d174f0d3d27f771cefbad593eabf77fdb516c5258ea990057ed0813726",
       "gate4_patch": "patches/wvkbd-floating-controls.patch",
-      "gate4_patch_sha256": "9d598615b5bb09645d49358c6b2e2d34ed380e0b759eb1f945400798550412fd",
+      "gate4_patch_sha256": "cf58ddaa31f1f5436ab8e59ab5b0c9db9a4de3754a0a56a7de48f653f0505499",
       "license": "GPL-3.0-only",
       "source_url": "https://github.com/proycon/wvkbd"
     },

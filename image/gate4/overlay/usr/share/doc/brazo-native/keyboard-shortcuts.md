@@ -1,0 +1,65 @@
+# Brazo Native — keyboard and touch shortcuts
+
+The guest desktop is Hyprland, configured by
+`/etc/brazo/hypr/hyprland.lua`. **Super** is the Windows/Command/Meta key.
+On the tablet without a hardware keyboard, use the touch controls below.
+
+## Open an app
+
+| Shortcut | Action |
+|---|---|
+| **Super + R** | Open **fuzzel**, the app launcher. Type a name (`kitty`, `firefox`, `luciole`, `zed`, …) and press Enter. |
+| **Super + Return** | Open a new **Kitty** terminal (one Kitty also starts with the session). |
+| **Super + B** | Open **Firefox**. |
+| **Super + E** | Open **Luciole** file manager. |
+| **Super + Z** | Open **Zed** editor. |
+
+### Without a hardware keyboard
+
+1. Tap the small translucent **edge dock button** on the right or left screen
+   edge to open the floating menu.
+2. Tap **Keys** to show the floating extra-keys panel (move it by its cross
+   handle, close it with the X). It has sticky **Ctrl**, **Alt**, **Shift**,
+   **Super**, plus Esc/Tab/Bksp/Enter, arrows, Home/End/PgUp/PgDn, Del/F11 and
+   **OSK**.
+3. Tap **Keyboard** in the floating menu to show or hide the guest wvkbd
+   keyboard. While it is enabled, the menu exposes layout
+   (Full/Left/Right/Split), height (Compact/Normal/Large), Docked/Floating and
+   a Split-gap slider. A floating keyboard moves by its top handle and closes
+   with the X beside it.
+4. To open the launcher: tap sticky **Super**, then tap a letter on the
+   on-screen keyboard (or use a hardware key). For example: **Super** + **R** →
+   type `firefox` → Enter. Sticky modifiers stay active until tapped again.
+
+Inside a guest terminal, `brazo-help` prints this help again. You can also run
+`fuzzel` or start apps directly (`kitty`, `firefox`, `luciole`, `zed`).
+
+## Windows and workspaces
+
+| Shortcut | Action |
+|---|---|
+| **Super + Q** | Close the focused window. |
+| **Super + V** | Toggle floating for the focused window. |
+| **Super + arrow keys** | Focus the window in that direction. |
+| **Super + 1 … 0** | Switch to workspace 1 … 10. |
+| **Super + Shift + 1 … 0** | Move the focused window to workspace 1 … 10. |
+| **Super + mouse wheel** | Switch to the next/previous workspace (wheel down/up while holding Super). |
+| **Super + Shift + left-drag** | Move the focused window. |
+| **Super + Shift + right-drag** | Resize the focused window. |
+| **Super + Shift + M** | Exit the guest Hyprland session (the Android app's **Start** button starts it again). |
+
+## Android floating controls
+
+- **Edge dock button** — opens the floating menu; drag it to move and snap it
+  to either screen edge. Its dot shows session state.
+- **Start / Stop** — start or stop the guest session.
+- **Keyboard** — show/hide the guest wvkbd on-screen keyboard. Keyboard
+  configuration buttons are disabled until the keyboard is enabled.
+- **Keys** — show/hide the floating extra-keys panel.
+- **Image & session actions** — import, URL update, rollback, storage and
+  images, export logs, erase persistent home.
+- **Output card** — shows storage and command results; close it with its X.
+
+Touch on the desktop is pointer emulation: single-finger tap is a click and
+drag is a pointer drag; keyboard-driven work (opening apps, editors, terminal)
+is the primary input path.

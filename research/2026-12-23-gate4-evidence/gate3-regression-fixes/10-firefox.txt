@@ -1,0 +1,13 @@
+Window 557e75f020 -> bash:
+	class: kitty
+	title: bash
+Window 557e8623b0 -> Gate3 Firefox Page — Mozilla Firefox:
+	class: firefox
+	title: Gate3 Firefox Page — Mozilla Firefox
+--- log
+WARNING: Glycin running without sandbox.
+[3804] Sandbox: Couldn't list /dev
+WARNING: Glycin running without sandbox.
+--- profile
+-rw------- 1 brazo brazo 259 Dec 23 23:25 /data/user/0/dev.fervflow.brazonative/files/home/.config/mozilla/firefox/profiles.ini
+/data/user/0/dev.fervflow.brazonative/files/home/.config/mozilla/firefox/rwnjh5e9.default-release/prefs.js

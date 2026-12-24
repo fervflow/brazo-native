@@ -76,6 +76,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var oskMode = "full"
     private var oskSize = "normal"
     private var oskFloating = false
+    private var oskSplitGap = 32
     private var oskVisible = false
     private var oskCtlChannel: FileChannel? = null
 
@@ -115,6 +116,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         oskMode = prefs.getString("osk_mode", "full") ?: "full"
         oskSize = prefs.getString("osk_size", "normal") ?: "normal"
         oskFloating = prefs.getBoolean("osk_float", false)
+        oskSplitGap = prefs.getInt("osk_split_gap", 32).coerceIn(8, 48)
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -130,11 +132,24 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
         overlay = ShellOverlay(this, root, prefs, object : ShellOverlay.Listener {
             override fun onToggleKeyboard() = toggleOsk()
+            override fun onCloseKeyboard() { if (oskVisible) toggleOsk() }
             override fun onStartStop() {
                 if (sessionRunning) stopSession() else startSession(null, null, null)
             }
             override fun onOskConfigChanged(mode: String, size: String, floating: Boolean) =
                 setOskConfig(mode, size, floating)
+            override fun onSplitGapChanged(gapPercent: Int, finished: Boolean) {
+                oskSplitGap = gapPercent
+                prefs.edit().putInt("osk_split_gap", gapPercent).apply()
+                sendOskControl("gap $gapPercent")
+                if (finished) {
+                    val dm = resources.displayMetrics
+                    val pos = currentFloatPos(dm.widthPixels, dm.heightPixels)
+                    worker.execute {
+                        writeOskConfFile(oskMode, oskSize, oskFloating, pos[0], pos[1], oskSplitGap)
+                    }
+                }
+            }
             override fun onImportImage() = runMenuImport()
             override fun onDownloadImage() = promptDownloadUrl()
             override fun onRollbackImage() = runMenuRollback()
@@ -142,9 +157,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             override fun onShowStorage() = runMenuStorage()
             override fun onEraseHome() = confirmEraseHome()
             override fun onKeyboardMoved(x: Int, y: Int, finished: Boolean) {
-                sendOskMove(x, y)
+                sendOskControl("move $x $y")
                 if (finished) {
-                    worker.execute { writeOskConfFile(oskMode, oskSize, oskFloating, x, y) }
+                    worker.execute { writeOskConfFile(oskMode, oskSize, oskFloating, x, y, oskSplitGap) }
                 }
             }
         })
@@ -155,28 +170,37 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun buildExtraKeys() {
-        val keysRow = overlay.keysRow
-        addStickyKey("Ctrl", KeyMap.KEY_LEFTCTRL)
-        addStickyKey("Alt", KeyMap.KEY_LEFTALT)
-        addStickyKey("Shift", KeyMap.KEY_LEFTSHIFT)
-        addStickyKey("Super", KeyMap.KEY_LEFTMETA)
-        addTapKey("Esc", KeyMap.KEY_ESC)
-        addTapKey("Tab", KeyMap.KEY_TAB)
-        addTapKey("←", KeyMap.KEY_LEFT)
-        addTapKey("↑", KeyMap.KEY_UP)
-        addTapKey("↓", KeyMap.KEY_DOWN)
-        addTapKey("→", KeyMap.KEY_RIGHT)
-        addTapKey("Home", KeyMap.KEY_HOME)
-        addTapKey("End", KeyMap.KEY_END)
-        addTapKey("PgUp", KeyMap.KEY_PAGEUP)
-        addTapKey("PgDn", KeyMap.KEY_PAGEDOWN)
-        addTapKey("Del", KeyMap.KEY_DELETE)
-        addTapKey("Bksp", KeyMap.KEY_BACKSPACE)
-        addTapKey("Enter", KeyMap.KEY_ENTER)
+        overlay.addKeysRow(listOf(
+            addStickyKey("Ctrl", KeyMap.KEY_LEFTCTRL),
+            addStickyKey("Alt", KeyMap.KEY_LEFTALT),
+            addStickyKey("Shift", KeyMap.KEY_LEFTSHIFT),
+            addStickyKey("Super", KeyMap.KEY_LEFTMETA),
+        ))
+        overlay.addKeysRow(listOf(
+            addTapKey("Esc", KeyMap.KEY_ESC),
+            addTapKey("Tab", KeyMap.KEY_TAB),
+            addTapKey("Bksp", KeyMap.KEY_BACKSPACE),
+            addTapKey("Enter", KeyMap.KEY_ENTER),
+        ))
+        overlay.addKeysRow(listOf(
+            addTapKey("←", KeyMap.KEY_LEFT),
+            addTapKey("↑", KeyMap.KEY_UP),
+            addTapKey("↓", KeyMap.KEY_DOWN),
+            addTapKey("→", KeyMap.KEY_RIGHT),
+        ))
+        overlay.addKeysRow(listOf(
+            addTapKey("Home", KeyMap.KEY_HOME),
+            addTapKey("End", KeyMap.KEY_END),
+            addTapKey("PgUp", KeyMap.KEY_PAGEUP),
+            addTapKey("PgDn", KeyMap.KEY_PAGEDOWN),
+        ))
         val oskButton = makeKeyButton("OSK")
         oskButton.setOnClickListener { toggleOsk() }
-        keysRow.addView(oskButton)
-        addTapKey("F11", KeyMap.KEY_F11)
+        overlay.addKeysRow(listOf(
+            addTapKey("Del", KeyMap.KEY_DELETE),
+            addTapKey("F11", KeyMap.KEY_F11),
+            oskButton,
+        ), listOf(2f, 1f, 1f))
     }
 
     private fun setOskConfig(mode: String, size: String, floating: Boolean) {
@@ -195,14 +219,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val fx = pos[0]
         val fy = pos[1]
         worker.execute {
-            writeOskConfFile(mode, size, floating, fx, fy)
+            writeOskConfFile(mode, size, floating, fx, fy, oskSplitGap)
             val r = GuestRunner.run(
                 manager,
-                "exec /usr/local/bin/brazo-osk-config $mode $size $placement $fx $fy",
+                "exec /usr/local/bin/brazo-osk-config $mode $size $placement $fx $fy $oskSplitGap",
                 5_000L,
             )
             val ok = r.exitCode == 0 && !r.timedOut
-            if (ok) writeOskConfFile(mode, size, floating, fx, fy)
+            if (ok) writeOskConfFile(mode, size, floating, fx, fy, oskSplitGap)
             var geom: IntArray? = null
             if (ok && oskVisible && floating) geom = waitOskGeometry()
             val message = if (ok) {
@@ -217,6 +241,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 if (geom != null && sessionRunning) {
                     overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
                 }
+                if (ok && sessionRunning && oskVisible) syncOskMods()
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             }
         }
@@ -231,12 +256,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         )
     }
 
-    private fun writeOskConfFile(mode: String, size: String, floating: Boolean, x: Int, y: Int) {
+    private fun writeOskConfFile(mode: String, size: String, floating: Boolean, x: Int, y: Int, gap: Int) {
         try {
             val f = File(runDir(), "osk.conf")
             f.writeText(
                 "MODE=$mode\nSIZE=$size\nFLOAT=${if (floating) 1 else 0}\n" +
-                    "FLOAT_X=$x\nFLOAT_Y=$y\n",
+                    "FLOAT_X=$x\nFLOAT_Y=$y\nSPLIT_GAP=$gap\n",
             )
         } catch (e: Exception) {
             Log.w(ImageManager.TAG, "write osk.conf failed: ${e.message}")
@@ -293,7 +318,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun sendOskMove(x: Int, y: Int) {
+    private fun sendOskControl(command: String) {
         worker.execute {
             try {
                 val fifo = File(runDir(), "osk.ctl")
@@ -309,11 +334,28 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     StandardOpenOption.READ,
                     StandardOpenOption.WRITE,
                 ).also { oskCtlChannel = it }
-                ch.write(ByteBuffer.wrap("move $x $y\n".toByteArray()))
+                ch.write(ByteBuffer.wrap("$command\n".toByteArray()))
             } catch (e: Exception) {
-                Log.w(ImageManager.TAG, "osk move failed: ${e.message}")
+                Log.w(ImageManager.TAG, "osk control failed ($command): ${e.message}")
             }
         }
+    }
+
+    private fun modifierMask(evdev: Int): Int = when (evdev) {
+        KeyMap.KEY_LEFTCTRL, KeyMap.KEY_RIGHTCTRL -> 4
+        KeyMap.KEY_LEFTALT, KeyMap.KEY_RIGHTALT -> 8
+        KeyMap.KEY_LEFTSHIFT, KeyMap.KEY_RIGHTSHIFT -> 1
+        KeyMap.KEY_LEFTMETA, KeyMap.KEY_RIGHTMETA -> 64
+        else -> 0
+    }
+
+    private fun syncOskMods() {
+        if (!sessionRunning) return
+        var mask = 0
+        for ((code, active) in stickyModifiers) {
+            if (active) mask = mask or modifierMask(code)
+        }
+        sendOskControl("mods $mask")
     }
 
     private fun showResultPanel(text: String) {
@@ -499,6 +541,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     if (shown && geom != null) {
                         overlay.updateKeyboardGeometry(geom[0], geom[1], geom[2], geom[3])
                     }
+                    if (shown) syncOskMods()
                 }
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             }
@@ -509,7 +552,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun makeKeyButton(label: String): TextView = overlay.createKeyButton(label)
 
-    private fun addTapKey(label: String, evdev: Int) {
+    private fun addTapKey(label: String, evdev: Int): TextView {
         val b = makeKeyButton(label)
         b.setOnClickListener {
             val t = SystemClock.uptimeMillis()
@@ -518,10 +561,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 DisplayServer.nativeKey(evdev, false, SystemClock.uptimeMillis())
             }, 35)
         }
-        overlay.keysRow.addView(b)
+        return b
     }
 
-    private fun addStickyKey(label: String, evdev: Int) {
+    private fun addStickyKey(label: String, evdev: Int): TextView {
         val b = makeKeyButton(label)
         stickyModifiers[evdev] = false
         stickyButtons[evdev] = b
@@ -530,9 +573,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             stickyModifiers[evdev] = now
             DisplayServer.nativeKey(evdev, now, SystemClock.uptimeMillis())
             updateStickyButton(evdev)
+            syncOskMods()
         }
-        overlay.keysRow.addView(b)
         updateStickyButton(evdev)
+        return b
     }
 
     private fun updateStickyButton(evdev: Int) {
@@ -542,13 +586,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun releaseAllStickyModifiers() {
         val t = SystemClock.uptimeMillis()
+        var changed = false
         for ((code, active) in stickyModifiers) {
             if (active) {
                 stickyModifiers[code] = false
                 DisplayServer.nativeKey(code, false, t)
                 updateStickyButton(code)
+                changed = true
             }
         }
+        if (changed) syncOskMods()
     }
 
     private fun showSystemBarsImmersive() {
@@ -713,7 +760,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             File(runDir(), "osk.geom").delete()
             val dm = resources.displayMetrics
             val fp = currentFloatPos(dm.widthPixels, dm.heightPixels)
-            writeOskConfFile(oskMode, oskSize, oskFloating, fp[0], fp[1])
+            writeOskConfFile(oskMode, oskSize, oskFloating, fp[0], fp[1], oskSplitGap)
             oskVisible = false
             overlay.setKeyboardVisible(false)
             val cdir = clipboardDir()

@@ -1,8 +1,86 @@
 diff --git a/keyboard.c b/keyboard.c
-index c66fab5..068c1c7 100644
+index c66fab5..9a2af1b 100644
 --- a/keyboard.c
 +++ b/keyboard.c
-@@ -643,8 +643,12 @@ kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
+@@ -283,7 +283,7 @@ kbd_unpress_key(struct kbd *kb, uint32_t time)
+ 
+         if (unlatch_shift) {
+             kb->mods ^= Shift;
+-            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods, 0, 0, 0);
++            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods | kb->external_mods, 0, 0, 0);
+         }
+ 
+         if (kb->last_press->type == Copy) {
+@@ -388,20 +388,22 @@ kbd_press_key(struct kbd *kb, struct key *k, uint32_t time)
+     case Code:
+         if (k->code_mod) {
+             if (k->reset_mod) {
+-                zwp_virtual_keyboard_v1_modifiers(kb->vkbd, k->code_mod, 0, 0,
+-                                                  0);
++                zwp_virtual_keyboard_v1_modifiers(
++                    kb->vkbd, k->code_mod | kb->external_mods, 0, 0, 0);
+             } else {
+                 zwp_virtual_keyboard_v1_modifiers(
+-                    kb->vkbd, kb->mods ^ k->code_mod, 0, 0, 0);
++                    kb->vkbd, (kb->mods ^ k->code_mod) | kb->external_mods, 0,
++                    0, 0);
+             }
+         } else {
+-            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods, 0, 0, 0);
++            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods | kb->external_mods, 0, 0, 0);
+         }
+         kb->last_swipe = kb->last_press = k;
+         kbd_draw_key(kb, k, Press);
+         if ((k->code == KEY_SPACE) && (kb->mods & Shift)) {
+             // shift space is tab
+-            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, 0, 0, 0, 0);
++            zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->external_mods, 0,
++                                              0, 0);
+             zwp_virtual_keyboard_v1_key(kb->vkbd, time, KEY_TAB,
+                                         WL_KEYBOARD_KEY_STATE_PRESSED);
+         } else {
+@@ -427,7 +429,7 @@ kbd_press_key(struct kbd *kb, struct key *k, uint32_t time)
+                 kbd_draw_key(kb, k, Unpress);
+             }
+         }
+-        zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods, 0, 0, 0);
++        zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods | kb->external_mods, 0, 0, 0);
+         break;
+     case Layout:
+         // switch to the layout determined by the key
+@@ -481,7 +483,7 @@ kbd_press_key(struct kbd *kb, struct key *k, uint32_t time)
+             fprintf(stderr, "pressing copy key\n");
+         create_and_upload_keymap(kb, kb->layout->keymap_name, k->code,
+                                  k->code_mod);
+-        zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods, 0, 0, 0);
++        zwp_virtual_keyboard_v1_modifiers(kb->vkbd, kb->mods | kb->external_mods, 0, 0, 0);
+         zwp_virtual_keyboard_v1_key(kb->vkbd, time, 127, // COMP key
+                                     WL_KEYBOARD_KEY_STATE_PRESSED);
+         if (kb->print || kb->print_intersect)
+@@ -624,13 +626,17 @@ kbd_draw_layout(struct kbd *kb)
+ }
+ 
+ void
+-kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
++kbd_set_external_mods(struct kbd *kb, uint8_t mods)
+ {
+-    fprintf(stderr, "Resize %dx%d %f, %d layouts\n", kb->w, kb->h, kb->scale,
+-            layoutcount);
++    kb->external_mods = mods & (Shift | CapsLock | Ctrl | Alt | Super | AltGr);
++    if (kb->vkbd)
++        zwp_virtual_keyboard_v1_modifiers(kb->vkbd,
++                                          kb->mods | kb->external_mods, 0, 0, 0);
++}
+ 
+-    drwsurf_resize(kb->surf, kb->w, kb->h, kb->scale);
+-    drwsurf_resize(kb->popup_surf, kb->w, kb->h * 2, kb->scale);
++static void
++kbd_fit_layouts(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
++{
+     for (int i = 0; i < layoutcount; i++) {
+         if (kb->debug) {
+             if (layouts[i].name)
+@@ -643,8 +649,12 @@ kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
          kbd_init_layout(&layouts[i], kb->w, kb->h);
          if (kb->split) {
              uint32_t width = kb->w;
@@ -17,20 +95,58 @@ index c66fab5..068c1c7 100644
              double half = (double)(width - gap) / 2.0;
              double scale = half / ((double)width / 2.0);
              struct key *k = layouts[i].keys;
+@@ -665,6 +675,26 @@ kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
+             }
+         }
+     }
++}
++
++void
++kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
++{
++    fprintf(stderr, "Resize %dx%d %f, %d layouts\n", kb->w, kb->h, kb->scale,
++            layoutcount);
++
++    drwsurf_resize(kb->surf, kb->w, kb->h, kb->scale);
++    drwsurf_resize(kb->popup_surf, kb->w, kb->h * 2, kb->scale);
++    kbd_fit_layouts(kb, layouts, layoutcount);
++    kbd_draw_layout(kb);
++}
++
++void
++kbd_relayout(struct kbd *kb, struct layout *layouts, uint8_t layoutcount)
++{
++    if (!kb || kb->w == 0 || kb->h == 0)
++        return;
++    kbd_fit_layouts(kb, layouts, layoutcount);
+     kbd_draw_layout(kb);
+ }
+ 
 diff --git a/keyboard.h b/keyboard.h
-index 24d81b8..ee91676 100644
+index 24d81b8..a9de842 100644
 --- a/keyboard.h
 +++ b/keyboard.h
-@@ -102,6 +102,7 @@ struct kbd {
+@@ -102,7 +102,9 @@ struct kbd {
  	double preferred_scale, preferred_fractional_scale;
  	bool landscape;
  	bool split;
 +	int split_gap;
  	uint8_t mods;
++	uint8_t external_mods;
  	uint8_t compose;
  	struct key *last_press;
+ 	struct key *last_swipe;
+@@ -141,6 +143,8 @@ void kbd_clear_last_popup(struct kbd *kb);
+ void kbd_draw_key(struct kbd *kb, struct key *k, enum key_draw_type);
+ void kbd_draw_layout(struct kbd *kb);
+ void kbd_resize(struct kbd *kb, struct layout *layouts, uint8_t layoutcount);
++void kbd_relayout(struct kbd *kb, struct layout *layouts, uint8_t layoutcount);
++void kbd_set_external_mods(struct kbd *kb, uint8_t mods);
+ uint8_t kbd_get_rows(struct layout *l);
+ double kbd_get_row_length(struct key *k);
+ void kbd_next_layer(struct kbd *kb, struct key *k, bool invert);
 diff --git a/main.c b/main.c
-index 465e706..3acff8b 100644
+index 465e706..7816b6a 100644
 --- a/main.c
 +++ b/main.c
 @@ -4,6 +4,7 @@
@@ -57,7 +173,7 @@ index 465e706..3acff8b 100644
  
  /* event handler prototypes */
  static void wl_pointer_enter(void *data, struct wl_pointer *wl_pointer,
-@@ -185,12 +195,118 @@ output_width(void)
+@@ -185,33 +195,162 @@ output_width(void)
      return 0;
  }
  
@@ -115,6 +231,19 @@ index 465e706..3acff8b 100644
 +                apply_layer_geometry();
 +                wl_surface_commit(draw_surf.surf);
 +                write_geom_file();
++            }
++        } else if (sscanf(ctl_buf, "mods %d", &nx) == 1) {
++            kbd_set_external_mods(&keyboard, (uint8_t)nx);
++        } else if (sscanf(ctl_buf, "gap %d", &nx) == 1) {
++            if (nx < 0)
++                nx = 0;
++            if (nx > 60)
++                nx = 60;
++            split_gap_percent = nx;
++            keyboard.split_gap = nx;
++            if (layer_surface && keyboard.split) {
++                kbd_relayout(&keyboard, layouts, NumLayouts);
++                drwsurf_flip(&draw_surf);
 +            }
 +        }
 +        size_t consumed = (size_t)(nl - ctl_buf) + 1;
@@ -176,7 +305,39 @@ index 465e706..3acff8b 100644
      uint32_t w = 0;
      uint32_t a = ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM |
                   ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT |
-@@ -707,6 +823,13 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
+                  ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+     int margin_left = 0;
++    int geom_left = 0;
+     if (width_percent > 0 && width_percent < 100 && outw > 0) {
+         w = outw * (uint32_t)width_percent / 100;
+         if (align_mode == 2) {
+             a = ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM |
+                 ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
++            geom_left = (int)(outw - w);
+         } else {
+             a = ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM |
+                 ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT;
+-            if (align_mode == 0)
++            if (align_mode == 0) {
+                 margin_left = (int)(outw - w) / 2;
++                geom_left = margin_left;
++            }
+         }
+     }
+     zwlr_layer_surface_v1_set_size(layer_surface, w, height);
+     zwlr_layer_surface_v1_set_anchor(layer_surface, a);
+     zwlr_layer_surface_v1_set_margin(layer_surface, 0, 0, 0, margin_left);
+     zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, height);
++    geom_x = (uint32_t)geom_left;
++    geom_y = (outh > height) ? (outh - height) : 0;
++    geom_w = (w > 0) ? w : outw;
++    geom_h = height;
++    if (outw > 0 && outh > 0)
++        write_geom_file();
+ }
+ 
+ static const struct zwlr_layer_surface_v1_listener layer_surface_listener = {
+@@ -707,6 +846,13 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
          zwlr_layer_surface_v1_ack_configure(surface, serial);
          kbd_resize(&keyboard, layouts, NumLayouts);
          drwsurf_flip(&draw_surf);
@@ -190,7 +351,7 @@ index 465e706..3acff8b 100644
      } else {
          zwlr_layer_surface_v1_ack_configure(surface, serial);
      }
-@@ -761,6 +884,12 @@ usage(char *argv0)
+@@ -761,6 +907,12 @@ usage(char *argv0)
      fprintf(stderr, "  --width-percent [int]  - Keyboard width as percent of output (1-100)\n");
      fprintf(stderr, "  --align [left|right|center] - One-sided/centered placement\n");
      fprintf(stderr, "  --split                - Split layout with a center gap\n");
@@ -203,7 +364,7 @@ index 465e706..3acff8b 100644
  }
  
  void
-@@ -897,6 +1026,18 @@ main(int argc, char **argv)
+@@ -897,6 +1049,18 @@ main(int argc, char **argv)
      }
      if ((tmp = getenv("WVKBD_SPLIT")))
          split_mode = !strcmp(tmp, "1") || !strcmp(tmp, "true");
@@ -222,7 +383,7 @@ index 465e706..3acff8b 100644
  
      /* keyboard settings */
      keyboard.layers = (enum layout_id *)&layers;
-@@ -1058,6 +1199,42 @@ main(int argc, char **argv)
+@@ -1058,6 +1222,42 @@ main(int argc, char **argv)
                  align_mode = 0;
          } else if (!strcmp(argv[i], "--split")) {
              split_mode = true;
@@ -265,7 +426,7 @@ index 465e706..3acff8b 100644
          } else if ((!strcmp(argv[i], "-hidden")) ||
                     (!strcmp(argv[i], "--hidden"))) {
              hidden = true;
-@@ -1091,6 +1268,7 @@ main(int argc, char **argv)
+@@ -1091,6 +1291,7 @@ main(int argc, char **argv)
              schemes[i].rounding = rounding;
      }
      keyboard.split = split_mode;
@@ -273,7 +434,7 @@ index 465e706..3acff8b 100644
  
      display = wl_display_connect(NULL);
      if (display == NULL) {
-@@ -1142,11 +1320,23 @@ main(int argc, char **argv)
+@@ -1142,11 +1343,23 @@ main(int argc, char **argv)
      if (!hidden)
          show();
  
@@ -298,7 +459,7 @@ index 465e706..3acff8b 100644
  
      fds[WAYLAND_FD].fd = wl_display_get_fd(display);
      if (fds[WAYLAND_FD].fd == -1) {
-@@ -1170,7 +1360,7 @@ main(int argc, char **argv)
+@@ -1170,7 +1383,7 @@ main(int argc, char **argv)
  
      while (run_display) {
          wl_display_flush(display);
@@ -307,7 +468,7 @@ index 465e706..3acff8b 100644
  
          if (fds[WAYLAND_FD].revents & POLLIN)
              wl_display_dispatch(display);
-@@ -1180,6 +1370,8 @@ main(int argc, char **argv)
+@@ -1180,6 +1393,8 @@ main(int argc, char **argv)
          if (fds[WAYLAND_FD].revents & POLLHUP) {
              die("Wayland socket has been disconnected.\n");
          }

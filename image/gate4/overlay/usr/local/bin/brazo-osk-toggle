@@ -27,6 +27,7 @@ SIZE=normal
 FLOAT=0
 FLOAT_X=0
 FLOAT_Y=0
+SPLIT_GAP=32
 if [ -f "$APP_RUN/osk.conf" ]; then
     # shellcheck disable=SC1091
     . "$APP_RUN/osk.conf"
@@ -96,11 +97,11 @@ launch_wvkbd() {
         esac
         args+=(--float --width-percent "$w" --float-x "${FLOAT_X:-0}" --float-y "${FLOAT_Y:-0}" --alpha 180)
         if [ "$MODE" = "split" ]; then
-            args+=(--split --split-gap-percent 16)
+            args+=(--split --split-gap-percent "${SPLIT_GAP:-32}")
         fi
     else
         case "$MODE" in
-            split) args+=(--split --split-gap-percent 16) ;;
+            split) args+=(--split --split-gap-percent "${SPLIT_GAP:-32}") ;;
             left) args+=(--width-percent 32 --align left) ;;
             right) args+=(--width-percent 32 --align right) ;;
             *) ;;

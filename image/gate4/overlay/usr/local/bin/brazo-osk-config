@@ -2,13 +2,14 @@
 # Configure the guest wvkbd tablet keyboard: full/left/right/split layouts,
 # compact/normal/large height, docked/floating placement and floating X/Y.
 # Restarts a visible keyboard so changes apply.
-# Usage: brazo-osk-config MODE SIZE [docked|float] [FLOAT_X] [FLOAT_Y]
+# Usage: brazo-osk-config MODE SIZE [docked|float] [FLOAT_X] [FLOAT_Y] [SPLIT_GAP]
 set -u
 MODE="${1:-}"
 SIZE="${2:-}"
 PLACEMENT="${3:-docked}"
 FLOAT_X="${4:-0}"
 FLOAT_Y="${5:-0}"
+SPLIT_GAP="${6:-32}"
 case "$MODE" in full|left|right|split) ;; *) echo "BRAZO_OSK_BAD_MODE" >&2; exit 2 ;; esac
 case "$SIZE" in compact|normal|large) ;; *) echo "BRAZO_OSK_BAD_SIZE" >&2; exit 2 ;; esac
 case "$PLACEMENT" in
@@ -18,6 +19,8 @@ case "$PLACEMENT" in
 esac
 case "$FLOAT_X" in ''|*[!0-9]*) echo "BRAZO_OSK_BAD_X" >&2; exit 2 ;; esac
 case "$FLOAT_Y" in ''|*[!0-9]*) echo "BRAZO_OSK_BAD_Y" >&2; exit 2 ;; esac
+case "$SPLIT_GAP" in ''|*[!0-9]*) echo "BRAZO_OSK_BAD_GAP" >&2; exit 2 ;; esac
+if [ "$SPLIT_GAP" -lt 0 ] || [ "$SPLIT_GAP" -gt 60 ]; then echo "BRAZO_OSK_BAD_GAP" >&2; exit 2; fi
 APP_RUN="${BRAZO_HOST_RUN:-}"
 if [ -z "$APP_RUN" ] && [ -n "${BRAZO_ROOT:-}" ]; then
     APP_RUN="$(cd "${BRAZO_ROOT}/../../.." 2>/dev/null && pwd)/run"
@@ -26,8 +29,8 @@ if [ -z "$APP_RUN" ]; then
     APP_RUN="${XDG_RUNTIME_DIR:-}"
 fi
 [ -z "$APP_RUN" ] && { echo "BRAZO_OSK_RUNTIME_DIR_MISSING" >&2; exit 1; }
-printf 'MODE=%s\nSIZE=%s\nFLOAT=%s\nFLOAT_X=%s\nFLOAT_Y=%s\n' \
-    "$MODE" "$SIZE" "$FLOAT" "$FLOAT_X" "$FLOAT_Y" > "$APP_RUN/osk.conf"
+printf 'MODE=%s\nSIZE=%s\nFLOAT=%s\nFLOAT_X=%s\nFLOAT_Y=%s\nSPLIT_GAP=%s\n' \
+    "$MODE" "$SIZE" "$FLOAT" "$FLOAT_X" "$FLOAT_Y" "$SPLIT_GAP" > "$APP_RUN/osk.conf"
 
 find_wvkbd() {
     local p
@@ -57,5 +60,5 @@ if [ -n "$pid" ]; then
 else
     rm -f "$APP_RUN/wvkbd.hidden" "$APP_RUN/osk.geom"
 fi
-echo "OSK_MODE=$MODE SIZE=$SIZE FLOAT=$FLOAT"
+echo "OSK_MODE=$MODE SIZE=$SIZE FLOAT=$FLOAT SPLIT_GAP=$SPLIT_GAP"
 exit 0

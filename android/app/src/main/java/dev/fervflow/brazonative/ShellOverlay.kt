@@ -10,21 +10,23 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.text.TextUtils
-import android.util.TypedValue
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.max
@@ -35,7 +37,7 @@ import kotlin.math.roundToInt
  * Gate 4 floating shell UI. All controls live in overlay views above the
  * full-screen SurfaceView: an edge-docked launcher button, an expandable menu
  * with status/session/keyboard/image controls, a draggable extra-keys panel,
- * the floating keyboard move handle and a dismissible output card.
+ * keyboard move/close controls and a dismissible output card.
  */
 class ShellOverlay(
     private val activity: Activity,
@@ -45,8 +47,10 @@ class ShellOverlay(
 ) {
     interface Listener {
         fun onToggleKeyboard()
+        fun onCloseKeyboard()
         fun onStartStop()
         fun onOskConfigChanged(mode: String, size: String, floating: Boolean)
+        fun onSplitGapChanged(gapPercent: Int, finished: Boolean)
         fun onImportImage()
         fun onDownloadImage()
         fun onRollbackImage()
@@ -57,29 +61,30 @@ class ShellOverlay(
     }
 
     private val density = activity.resources.displayMetrics.density
+    private val uiHandler = Handler(Looper.getMainLooper())
 
     private fun dp(v: Int): Int = (v * density).toInt()
 
     // Palette.
     private val accent = 0xFF4F8CFF.toInt()
-    private val accentPressed = 0xFF3B74E0.toInt()
     private val success = 0xFF3DD68C.toInt()
     private val warning = 0xFFF5A524.toInt()
     private val danger = 0xFFE5484D.toInt()
     private val textPrimary = 0xFFF2F5FA.toInt()
     private val textSecondary = 0xFF9AA6BA.toInt()
     private val panelColor = 0xD9141720.toInt()
-    private val keysPanelColor = 0xB8141720.toInt()
+    private val keysPanelColor = 0x99141720.toInt()
     private val panelBorder = 0x33FFFFFF.toInt()
     private val chipIdle = 0x26FFFFFF.toInt()
-    private val keyIdle = 0xB3242A36.toInt()
-    private val keyBorder = 0x33FFFFFF.toInt()
-    private val keyActive = 0xFF4F8CFF.toInt()
+    private val keyIdle = 0x9E242A36.toInt()
+    private val keyBorder = 0x30FFFFFF.toInt()
+    private val keyActive = 0xE64F8CFF.toInt()
 
     // Keyboard options state (mirrors SharedPreferences).
     private var oskMode = prefs.getString("osk_mode", "full") ?: "full"
     private var oskSize = prefs.getString("osk_size", "normal") ?: "normal"
     private var oskFloating = prefs.getBoolean("osk_float", false)
+    private var oskSplitGap = prefs.getInt("osk_split_gap", 32).coerceIn(8, 48)
 
     private var sessionRunning = false
     private var sessionStopping = false
@@ -109,7 +114,6 @@ class ShellOverlay(
     private var kbGeomY = 0
     private var kbGeomW = 0
     private var kbGeomH = 0
-    private var kbHandleVisible = false
     private var kbHandleDragging = false
     private var kbDownRawX = 0f
     private var kbDownRawY = 0f
@@ -117,8 +121,8 @@ class ShellOverlay(
     private var kbStartY = 0
 
     private var menuOpen = false
-
-    val keysRow: LinearLayout
+    private var updatingSplitSeek = false
+    private var hintHideRunnable: Runnable? = null
 
     private val dockButton: FrameLayout
     private val dockDot: View
@@ -136,63 +140,108 @@ class ShellOverlay(
     private val sizeChips = linkedMapOf<String, ChipButton>()
     private val placementDockedChip: ChipButton
     private val placementFloatingChip: ChipButton
+    private val splitRow: LinearLayout
+    private val splitSeek: SeekBar
+    private val splitValue: TextView
 
     private val keysPanel: LinearLayout
-    private val keysScroll: HorizontalScrollView
+    private val keysBody: LinearLayout
 
-    private val kbHandle: FrameLayout
+    private val kbHandle: LinearLayout
+    private val kbMoveBtn: FrameLayout
+    private val kbCloseBtn: FrameLayout
 
     private val outputCard: LinearLayout
     private val outputView: TextView
     private val outputScroll: ScrollView
 
+    private val hintToast: TextView
+
     init {
         // ---- Floating extra-keys panel --------------------------------
         keysPanel = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6), dp(6), dp(8), dp(6))
-            background = rounded(keysPanelColor, 16f, panelBorder, 1f)
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(8))
+            background = rounded(keysPanelColor, 18f, panelBorder, 1f)
             elevation = dp(8).toFloat()
             visibility = if (keysVisible) View.VISIBLE else View.GONE
         }
-        val keysHandle = FrameLayout(activity).apply {
-            contentDescription = "Move extra keys"
-            background = ripple(rounded(0x1FFFFFFF, 10f))
-            layoutParams = LinearLayout.LayoutParams(dp(30), dp(44))
-        }
-        keysHandle.addView(MoveHandleView(activity).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER)
-        })
-        attachKeysDragHandle(keysHandle)
-        keysPanel.addView(keysHandle)
-        keysScroll = HorizontalScrollView(activity).apply {
-            isHorizontalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        keysRow = LinearLayout(activity).apply {
+        val keysHeader = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        keysScroll.addView(keysRow)
-        keysPanel.addView(keysScroll)
+        val keysHandle = FrameLayout(activity).apply {
+            contentDescription = "Move extra keys"
+            background = ripple(rounded(0x1AFFFFFF, 10f))
+            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+        }
+        keysHandle.addView(MoveHandleView(activity).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER)
+        })
+        attachKeysDragHandle(keysHandle)
+        keysHeader.addView(keysHandle)
+        val keysClose = FrameLayout(activity).apply {
+            contentDescription = "Close extra keys"
+            background = ripple(rounded(0x1AFFFFFF, 10f))
+            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                marginStart = dp(2)
+            }
+            setOnClickListener { setKeysVisible(false) }
+        }
+        keysClose.addView(iconView(R.drawable.ic_close, 15, textPrimary).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(15), dp(15), Gravity.CENTER)
+        })
+        keysHeader.addView(keysClose)
+        keysHeader.addView(TextView(activity).apply {
+            text = "EXTRA KEYS"
+            textSize = 9f
+            letterSpacing = 0.1f
+            setTextColor(textSecondary)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        keysPanel.addView(keysHeader, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        keysBody = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(2), 0, 0)
+        }
+        keysPanel.addView(keysBody, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(keysPanel, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        // ---- Floating keyboard move handle ----------------------------
-        kbHandle = FrameLayout(activity).apply {
-            contentDescription = "Move floating keyboard"
-            background = rounded(0xCC161A24.toInt(), 14f, 0x55FFFFFF.toInt(), 1f)
-            elevation = dp(10).toFloat()
+        // ---- Keyboard move / close handle bar -------------------------
+        kbHandle = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            background = rounded(0xCC161A24.toInt(), 18f, 0x44FFFFFF.toInt(), 1f)
+            elevation = dp(12).toFloat()
             visibility = View.GONE
         }
-        kbHandle.addView(MoveHandleView(activity).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
+        kbMoveBtn = FrameLayout(activity).apply {
+            contentDescription = "Move floating keyboard"
+            background = ripple(rounded(0x1FFFFFFF, 13f))
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(34))
+        }
+        kbMoveBtn.addView(MoveHandleView(activity).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER)
         })
-        attachKeyboardDragHandle(kbHandle)
-        root.addView(kbHandle, FrameLayout.LayoutParams(dp(56), dp(30)))
+        attachKeyboardDragHandle(kbMoveBtn)
+        kbHandle.addView(kbMoveBtn)
+        kbCloseBtn = FrameLayout(activity).apply {
+            contentDescription = "Close keyboard"
+            background = ripple(rounded(0x1FFFFFFF, 13f))
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(34))
+            setOnClickListener { listener.onCloseKeyboard() }
+        }
+        kbCloseBtn.addView(iconView(R.drawable.ic_close, 15, textPrimary).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(15), dp(15), Gravity.CENTER)
+        })
+        kbHandle.addView(kbCloseBtn)
+        root.addView(kbHandle, FrameLayout.LayoutParams(dp(88), dp(38)))
 
         // ---- Output card ----------------------------------------------
         outputCard = LinearLayout(activity).apply {
@@ -213,7 +262,8 @@ class ShellOverlay(
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
-        outputHeader.addView(ChipButton(activity, "✕", compact = true).apply {
+        outputHeader.addView(ChipButton(activity, "", compact = true, iconRes = R.drawable.ic_close).apply {
+            contentDescription = "Close output"
             setOnClickListener { hideOutput() }
         })
         outputCard.addView(outputHeader)
@@ -234,9 +284,7 @@ class ShellOverlay(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         // ---- Floating menu --------------------------------------------
-        menuLayer = FrameLayout(activity).apply {
-            visibility = View.GONE
-        }
+        menuLayer = FrameLayout(activity).apply { visibility = View.GONE }
         menuScrim = View(activity).apply {
             setBackgroundColor(0x33000000)
             isClickable = true
@@ -269,7 +317,8 @@ class ShellOverlay(
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
-        header.addView(ChipButton(activity, "✕", compact = true).apply {
+        header.addView(ChipButton(activity, "", compact = true, iconRes = R.drawable.ic_close).apply {
+            contentDescription = "Close menu"
             setOnClickListener { closeMenu() }
         })
         menuCard.addView(header)
@@ -291,23 +340,18 @@ class ShellOverlay(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(12), 0, dp(2))
         }
-        startStopChip = ChipButton(activity, "Start").apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
-                marginEnd = dp(4)
-            }
+        startStopChip = ChipButton(activity, "Start", iconRes = R.drawable.ic_play).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) }
             setOnClickListener { listener.onStartStop() }
         }
-        keyboardChip = ChipButton(activity, "Keyboard").apply {
+        keyboardChip = ChipButton(activity, "Keyboard", iconRes = R.drawable.ic_keyboard).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
-                marginStart = dp(4)
-                marginEnd = dp(4)
+                marginStart = dp(4); marginEnd = dp(4)
             }
             setOnClickListener { listener.onToggleKeyboard() }
         }
-        keysChip = ChipButton(activity, "Keys").apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
-                marginStart = dp(4)
-            }
+        keysChip = ChipButton(activity, "Keys", iconRes = R.drawable.ic_keys).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(4) }
             setOnClickListener { setKeysVisible(!keysVisible) }
         }
         quickRow.addView(startStopChip)
@@ -321,14 +365,17 @@ class ShellOverlay(
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(4), 0, 0)
         }
-        for ((mode, label) in listOf(
-            "full" to "Full", "left" to "Left", "right" to "Right", "split" to "Split")) {
-            val chip = ChipButton(activity, label, small = true).apply {
+        for ((mode, label, icon) in listOf(
+            Triple("full", "Full", R.drawable.ic_layout_full),
+            Triple("left", "Left", R.drawable.ic_layout_left),
+            Triple("right", "Right", R.drawable.ic_layout_right),
+            Triple("split", "Split", R.drawable.ic_layout_split))) {
+            val chip = ChipButton(activity, label, small = true, iconRes = icon).apply {
                 layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
-                    marginEnd = dp(4)
-                    marginStart = dp(4)
+                    marginEnd = dp(4); marginStart = dp(4)
                 }
                 setOnClickListener {
+                    if (!keyboardConfigAllowed()) { showKeyboardHint(); return@setOnClickListener }
                     oskMode = mode
                     refreshOskChips()
                     listener.onOskConfigChanged(oskMode, oskSize, oskFloating)
@@ -343,14 +390,16 @@ class ShellOverlay(
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(6), 0, 0)
         }
-        for ((size, label) in listOf(
-            "compact" to "Compact", "normal" to "Normal", "large" to "Large")) {
-            val chip = ChipButton(activity, label, small = true).apply {
+        for ((size, label, icon) in listOf(
+            Triple("compact", "Compact", R.drawable.ic_height_compact),
+            Triple("normal", "Normal", R.drawable.ic_height_normal),
+            Triple("large", "Large", R.drawable.ic_height_large))) {
+            val chip = ChipButton(activity, label, small = true, iconRes = icon).apply {
                 layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
-                    marginEnd = dp(4)
-                    marginStart = dp(4)
+                    marginEnd = dp(4); marginStart = dp(4)
                 }
                 setOnClickListener {
+                    if (!keyboardConfigAllowed()) { showKeyboardHint(); return@setOnClickListener }
                     oskSize = size
                     refreshOskChips()
                     listener.onOskConfigChanged(oskMode, oskSize, oskFloating)
@@ -365,12 +414,12 @@ class ShellOverlay(
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(6), 0, 0)
         }
-        placementDockedChip = ChipButton(activity, "Docked", small = true).apply {
+        placementDockedChip = ChipButton(activity, "Docked", small = true, iconRes = R.drawable.ic_docked).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
-                marginEnd = dp(4)
-                marginStart = dp(4)
+                marginEnd = dp(4); marginStart = dp(4)
             }
             setOnClickListener {
+                if (!keyboardConfigAllowed()) { showKeyboardHint(); return@setOnClickListener }
                 if (oskFloating) {
                     oskFloating = false
                     refreshOskChips()
@@ -378,12 +427,12 @@ class ShellOverlay(
                 }
             }
         }
-        placementFloatingChip = ChipButton(activity, "Floating", small = true).apply {
+        placementFloatingChip = ChipButton(activity, "Floating", small = true, iconRes = R.drawable.ic_floating).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
-                marginEnd = dp(4)
-                marginStart = dp(4)
+                marginEnd = dp(4); marginStart = dp(4)
             }
             setOnClickListener {
+                if (!keyboardConfigAllowed()) { showKeyboardHint(); return@setOnClickListener }
                 if (!oskFloating) {
                     oskFloating = true
                     refreshOskChips()
@@ -395,17 +444,79 @@ class ShellOverlay(
         placementRow.addView(placementFloatingChip)
         menuCard.addView(placementRow)
 
+        // Split gap slider (visible in Split mode).
+        splitRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, 0)
+            visibility = if (oskMode == "split") View.VISIBLE else View.GONE
+        }
+        val splitTop = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), 0)
+        }
+        splitTop.addView(iconView(R.drawable.ic_gap, 14, textSecondary))
+        splitTop.addView(TextView(activity).apply {
+            text = "Split gap"
+            textSize = 11.5f
+            setTextColor(textPrimary)
+            setPadding(dp(6), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        splitValue = TextView(activity).apply {
+            text = "${oskSplitGap}%"
+            textSize = 11.5f
+            setTextColor(textSecondary)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        splitTop.addView(splitValue)
+        splitRow.addView(splitTop, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        splitSeek = SeekBar(activity).apply {
+            max = 40 // 8% .. 48%
+            progress = (oskSplitGap - 8).coerceIn(0, max)
+            progressTintList = ColorStateList.valueOf(accent)
+            thumbTintList = ColorStateList.valueOf(accent)
+            progressBackgroundTintList = ColorStateList.valueOf(0x40FFFFFF.toInt())
+            setPadding(dp(6), 0, dp(6), 0)
+            splitTrack = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(34))
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (!fromUser || updatingSplitSeek) return
+                    if (!keyboardConfigAllowed()) {
+                        showKeyboardHint()
+                        return
+                    }
+                    oskSplitGap = (progress + 8).coerceIn(8, 48)
+                    splitValue.text = "$oskSplitGap%"
+                    listener.onSplitGapChanged(oskSplitGap, false)
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                    if (!keyboardConfigAllowed()) return
+                    listener.onSplitGapChanged(oskSplitGap, true)
+                }
+            })
+        }
+        splitRow.addView(splitSeek)
+        splitRow.setOnClickListener {
+            if (!keyboardConfigAllowed()) showKeyboardHint()
+        }
+        menuCard.addView(splitRow)
+
         menuCard.addView(hintLabel(
-            "Floating keyboard overlays the desktop and moves by its top handle."))
+            "Enable the keyboard to use these controls. Floating keyboard moves by its top handle."))
 
         // Image & session actions.
         menuCard.addView(sectionLabel("IMAGE & SESSION"))
-        menuCard.addView(actionRow("Import image from external files") { listener.onImportImage() })
-        menuCard.addView(actionRow("Install or update image from URL") { listener.onDownloadImage() })
-        menuCard.addView(actionRow("Rollback to previous image") { listener.onRollbackImage() })
-        menuCard.addView(actionRow("Storage and images") { listener.onShowStorage() })
-        menuCard.addView(actionRow("Export logs") { listener.onExportLogs() })
-        menuCard.addView(actionRow("Erase persistent home", dangerText = true) { listener.onEraseHome() })
+        menuCard.addView(actionRow("Import image from external files", R.drawable.ic_import) { listener.onImportImage() })
+        menuCard.addView(actionRow("Install or update image from URL", R.drawable.ic_download) { listener.onDownloadImage() })
+        menuCard.addView(actionRow("Rollback to previous image", R.drawable.ic_rollback) { listener.onRollbackImage() })
+        menuCard.addView(actionRow("Storage and images", R.drawable.ic_storage) { listener.onShowStorage() })
+        menuCard.addView(actionRow("Export logs", R.drawable.ic_logs) { listener.onExportLogs() })
+        menuCard.addView(actionRow("Erase persistent home", R.drawable.ic_erase, dangerText = true) { listener.onEraseHome() })
 
         menuLayer.addView(menuScroll, FrameLayout.LayoutParams(
             dp(380), ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -427,24 +538,48 @@ class ShellOverlay(
         dockDot = View(activity).apply {
             background = oval(success)
             layoutParams = FrameLayout.LayoutParams(dp(10), dp(10), Gravity.TOP or Gravity.END).apply {
-                topMargin = dp(5)
-                marginEnd = dp(5)
+                topMargin = dp(5); marginEnd = dp(5)
             }
         }
         dockButton.addView(dockDot)
         attachDockTouch()
         root.addView(dockButton, FrameLayout.LayoutParams(dp(44), dp(64)))
 
+        // ---- Hint toast (animated transient message) -------------------
+        hintToast = TextView(activity).apply {
+            visibility = View.GONE
+            textSize = 12.5f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            background = rounded(0xF0202430.toInt(), 16f, 0x55FFFFFF.toInt(), 1f)
+            elevation = dp(20).toFloat()
+            maxLines = 2
+            maxWidth = dp(420)
+        }
+        root.addView(hintToast, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = dp(56)
+        })
+
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
-            if (r - l != or - ol || b - t != ob - ot) {
-                layoutOverlay()
-            }
+            if (r - l != or - ol || b - t != ob - ot) layoutOverlay()
         }
         refreshOskChips()
         refreshQuickChips()
         refreshDockDot()
         applyKeysVisibility()
     }
+
+    private fun iconView(resId: Int, sizeDp: Int, tint: Int): ImageView =
+        ImageView(activity).apply {
+            setImageResource(resId)
+            imageTintList = ColorStateList.valueOf(tint)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+        }
 
     /* ------------------------------------------------------------------ */
     /* Public state updates                                                */
@@ -459,6 +594,7 @@ class ShellOverlay(
         sessionRunning = running
         sessionStopping = stopping
         refreshQuickChips()
+        refreshOskChips()
         refreshDockDot()
         refreshKeyboardHandleVisibility()
     }
@@ -466,6 +602,7 @@ class ShellOverlay(
     fun setKeyboardVisible(visible: Boolean) {
         keyboardVisible = visible
         refreshQuickChips()
+        refreshOskChips()
         refreshKeyboardHandleVisibility()
     }
 
@@ -476,9 +613,7 @@ class ShellOverlay(
         refreshQuickChips()
         if (visible) {
             keysPanel.post {
-                keysPanel.measure(
-                    View.MeasureSpec.makeMeasureSpec(root.width, View.MeasureSpec.AT_MOST),
-                    View.MeasureSpec.makeMeasureSpec(root.height, View.MeasureSpec.AT_MOST))
+                measureKeysPanel()
                 positionKeysPanel()
                 updateGestureExclusion()
             }
@@ -515,9 +650,7 @@ class ShellOverlay(
 
     fun setOutputText(text: String) {
         outputView.text = text
-        if (outputCard.visibility == View.VISIBLE) {
-            outputScroll.scrollTo(0, 0)
-        }
+        if (outputCard.visibility == View.VISIBLE) outputScroll.scrollTo(0, 0)
     }
 
     fun hideOutput() {
@@ -528,9 +661,7 @@ class ShellOverlay(
     fun onDisplayChanged() {
         closeMenu()
         keysPanel.post {
-            keysPanel.measure(
-                View.MeasureSpec.makeMeasureSpec(root.width, View.MeasureSpec.AT_MOST),
-                View.MeasureSpec.makeMeasureSpec(root.height, View.MeasureSpec.AT_MOST))
+            measureKeysPanel()
             positionKeysPanel()
             layoutOverlay()
         }
@@ -556,13 +687,56 @@ class ShellOverlay(
     }
 
     /* ------------------------------------------------------------------ */
+    /* Keyboard config gating & hint toast                                 */
+    /* ------------------------------------------------------------------ */
+
+    private fun keyboardConfigAllowed(): Boolean = sessionRunning && keyboardVisible
+
+    private fun showKeyboardHint() {
+        val message = if (!sessionRunning) {
+            "Start the session and enable the keyboard to change these settings."
+        } else {
+            "Enable the keyboard to change these settings."
+        }
+        showHint(message)
+    }
+
+    private fun showHint(message: String) {
+        Log.i(ImageManager.TAG, "hint: $message")
+        hintHideRunnable?.let { uiHandler.removeCallbacks(it) }
+        hintToast.animate().cancel()
+        hintToast.text = message
+        hintToast.visibility = View.VISIBLE
+        hintToast.alpha = 0f
+        hintToast.translationY = dp(12).toFloat()
+        hintToast.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(180)
+            .start()
+        val hide = Runnable {
+            hintToast.animate()
+                .alpha(0f)
+                .translationY(dp(8).toFloat())
+                .setDuration(220)
+                .withEndAction { hintToast.visibility = View.GONE }
+                .start()
+        }
+        hintHideRunnable = hide
+        uiHandler.postDelayed(hide, 2000)
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Layout & positioning                                                */
     /* ------------------------------------------------------------------ */
 
     private fun layoutOverlay() {
         if (root.width == 0 || root.height == 0) return
         positionDock()
-        positionKeysPanel()
+        if (keysVisible) {
+            measureKeysPanel()
+            positionKeysPanel()
+        }
         positionKeyboardHandle()
         positionOutputCard()
         if (menuOpen) positionMenu()
@@ -638,8 +812,7 @@ class ShellOverlay(
                         val w = dockButton.width
                         val h = dockButton.height
                         val lp = dockButton.layoutParams as FrameLayout.LayoutParams
-                        lp.leftMargin = (dockStartLeft + dx.toInt())
-                            .coerceIn(0, max(0, root.width - w))
+                        lp.leftMargin = (dockStartLeft + dx.toInt()).coerceIn(0, max(0, root.width - w))
                         lp.topMargin = (dockStartTop + dy.toInt())
                             .coerceIn(dp(4), max(dp(4), root.height - h - dp(4)))
                         dockButton.layoutParams = lp
@@ -663,10 +836,6 @@ class ShellOverlay(
                             .apply()
                         positionDock()
                         updateGestureExclusion()
-                        if (ev.actionMasked == MotionEvent.ACTION_UP &&
-                            SystemClock.uptimeMillis() - dockDownTime < 250) {
-                            // No click on a drag.
-                        }
                     } else if (ev.actionMasked == MotionEvent.ACTION_UP) {
                         dockButton.performClick()
                         toggleMenu()
@@ -683,7 +852,7 @@ class ShellOverlay(
         val parentH = root.height
         if (parentW == 0 || parentH == 0) return
         val cardW = min(dp(380), parentW - dp(24))
-        val maxH = (parentH * 0.86f).toInt()
+        val maxH = (parentH * 0.88f).toInt()
         val dockLp = dockButton.layoutParams as FrameLayout.LayoutParams
         val dockCenterY = dockLp.topMargin + dockButton.height / 2
         val specW = View.MeasureSpec.makeMeasureSpec(cardW, View.MeasureSpec.EXACTLY)
@@ -707,29 +876,32 @@ class ShellOverlay(
         menuScroll.layoutParams = lp
     }
 
+    private fun keysPanelWidth(): Int = min(dp(320), max(dp(180), root.width - dp(16)))
+
+    private fun measureKeysPanel() {
+        if (root.width == 0) return
+        val panelW = keysPanelWidth()
+        keysPanel.measure(
+            View.MeasureSpec.makeMeasureSpec(panelW, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(root.height, View.MeasureSpec.AT_MOST))
+    }
+
     private fun positionKeysPanel() {
         val parentW = root.width
         val parentH = root.height
         if (parentW == 0 || parentH == 0) return
-        val maxW = max(dp(80), parentW - dp(16))
-        val pw = if (keysPanel.measuredWidth > 0) min(keysPanel.measuredWidth, maxW)
-        else ViewGroup.LayoutParams.WRAP_CONTENT
-        val ph = if (keysPanel.measuredHeight > 0) keysPanel.measuredHeight else dp(56)
+        val panelW = keysPanelWidth()
+        val panelH = if (keysPanel.measuredHeight > 0) keysPanel.measuredHeight else dp(280)
         val lp = keysPanel.layoutParams as FrameLayout.LayoutParams
-        if (pw != ViewGroup.LayoutParams.WRAP_CONTENT) {
-            lp.width = pw
-        }
+        lp.width = panelW
+        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
         lp.gravity = Gravity.TOP or Gravity.START
         val xFrac = prefs.getFloat("keys_x_frac", -1f)
         val yFrac = prefs.getFloat("keys_y_frac", -1f)
-        val x = if (xFrac < 0f) {
-            (parentW - (if (pw == ViewGroup.LayoutParams.WRAP_CONTENT) dp(800) else pw)) / 2
-        } else {
-            (parentW * xFrac).roundToInt()
-        }
+        val x = if (xFrac < 0f) (parentW - panelW) / 2 else (parentW * xFrac).roundToInt()
         val y = if (yFrac < 0f) dp(12) else (parentH * yFrac).roundToInt()
-        lp.leftMargin = x.coerceIn(0, max(0, parentW - max(dp(40), if (pw == ViewGroup.LayoutParams.WRAP_CONTENT) dp(400) else pw)))
-        lp.topMargin = y.coerceIn(0, max(0, parentH - ph))
+        lp.leftMargin = x.coerceIn(0, max(0, parentW - panelW))
+        lp.topMargin = y.coerceIn(0, max(0, parentH - panelH))
         keysPanel.layoutParams = lp
     }
 
@@ -751,10 +923,8 @@ class ShellOverlay(
                     val lp = keysPanel.layoutParams as FrameLayout.LayoutParams
                     val dx = (ev.rawX - keysDownRawX).toInt()
                     val dy = (ev.rawY - keysDownRawY).toInt()
-                    lp.leftMargin = (keysStartLeft + dx)
-                        .coerceIn(0, max(0, root.width - keysPanel.width))
-                    lp.topMargin = (keysStartTop + dy)
-                        .coerceIn(0, max(0, root.height - keysPanel.height))
+                    lp.leftMargin = (keysStartLeft + dx).coerceIn(0, max(0, root.width - keysPanel.width))
+                    lp.topMargin = (keysStartTop + dy).coerceIn(0, max(0, root.height - keysPanel.height))
                     keysPanel.layoutParams = lp
                     updateGestureExclusion()
                     true
@@ -777,23 +947,31 @@ class ShellOverlay(
 
     private fun positionKeyboardHandle() {
         if (kbGeomW <= 0 || kbGeomH <= 0) return
-        val hw = dp(56)
-        val hh = dp(30)
-        val cx = kbGeomX + kbGeomW / 2
-        val x = (cx - hw / 2).coerceIn(0, max(0, root.width - hw))
-        val y = (kbGeomY - hh / 2).coerceIn(0, max(0, root.height - hh))
+        val floatingNow = oskFloating
+        kbMoveBtn.visibility = if (floatingNow) View.VISIBLE else View.GONE
+        val pillW = if (floatingNow) dp(88) else dp(44)
+        val pillH = dp(38)
+        val x: Int
+        val y: Int
+        if (floatingNow) {
+            x = kbGeomX + kbGeomW / 2 - pillW / 2
+            // Fully above the keyboard top edge, not overlapping the keys.
+            y = kbGeomY - pillH - dp(4)
+        } else {
+            x = kbGeomX + kbGeomW - pillW - dp(8)
+            y = kbGeomY - pillH - dp(4)
+        }
         val lp = kbHandle.layoutParams as FrameLayout.LayoutParams
-        lp.width = hw
-        lp.height = hh
+        lp.width = pillW
+        lp.height = pillH
         lp.gravity = Gravity.TOP or Gravity.START
-        lp.leftMargin = x
-        lp.topMargin = y
+        lp.leftMargin = x.coerceIn(0, max(0, root.width - pillW))
+        lp.topMargin = y.coerceIn(0, max(0, root.height - pillH))
         kbHandle.layoutParams = lp
     }
 
     private fun refreshKeyboardHandleVisibility() {
-        val show = keyboardVisible && oskFloating && sessionRunning && kbGeomW > 0
-        kbHandleVisible = show
+        val show = keyboardVisible && sessionRunning && kbGeomW > 0
         kbHandle.visibility = if (show) View.VISIBLE else View.GONE
         if (show) positionKeyboardHandle()
         updateGestureExclusion()
@@ -803,7 +981,7 @@ class ShellOverlay(
         handle.setOnTouchListener { _, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    if (kbGeomW <= 0 || root.width == 0) return@setOnTouchListener false
+                    if (kbGeomW <= 0 || root.width == 0 || !oskFloating) return@setOnTouchListener false
                     kbHandleDragging = true
                     kbDownRawX = ev.rawX
                     kbDownRawY = ev.rawY
@@ -870,6 +1048,7 @@ class ShellOverlay(
             sessionRunning -> "Stop"
             else -> "Start"
         }
+        startStopChip.setIcon(if (sessionRunning || sessionStopping) R.drawable.ic_stop else R.drawable.ic_play)
         startStopChip.setFilled(
             when {
                 sessionStopping -> warning
@@ -883,10 +1062,27 @@ class ShellOverlay(
     }
 
     private fun refreshOskChips() {
-        for ((mode, chip) in modeChips) chip.setActive(mode == oskMode)
-        for ((size, chip) in sizeChips) chip.setActive(size == oskSize)
+        val allowed = keyboardConfigAllowed()
+        val dim = !allowed
+        for ((mode, chip) in modeChips) {
+            chip.setActive(mode == oskMode)
+            chip.setDimmed(dim)
+        }
+        for ((size, chip) in sizeChips) {
+            chip.setActive(size == oskSize)
+            chip.setDimmed(dim)
+        }
         placementDockedChip.setActive(!oskFloating)
+        placementDockedChip.setDimmed(dim)
         placementFloatingChip.setActive(oskFloating)
+        placementFloatingChip.setDimmed(dim)
+        splitRow.visibility = if (oskMode == "split") View.VISIBLE else View.GONE
+        updatingSplitSeek = true
+        splitSeek.progress = (oskSplitGap - 8).coerceIn(0, splitSeek.max)
+        updatingSplitSeek = false
+        splitValue.text = "$oskSplitGap%"
+        splitRow.alpha = if (dim) 0.5f else 1f
+        splitSeek.isEnabled = allowed
     }
 
     private fun refreshDockDot() {
@@ -913,45 +1109,64 @@ class ShellOverlay(
 
     private fun hintLabel(text: String): TextView = TextView(activity).apply {
         this.text = text
-        textSize = 10.5f
+        textSize = 10f
         setTextColor(textSecondary)
         setPadding(dp(4), dp(8), dp(4), 0)
     }
 
-    private fun actionRow(label: String, dangerText: Boolean = false, onClick: () -> Unit): TextView =
-        TextView(activity).apply {
-            text = label
-            textSize = 13.5f
-            setTextColor(if (dangerText) 0xFFFF8A8A.toInt() else textPrimary)
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, dp(10), 0)
-            minHeight = dp(42)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(42)).apply {
-                topMargin = dp(2)
-            }
-            background = ripple(rounded(0x14FFFFFF, 10f))
-            setOnClickListener { onClick() }
-        }
+    private fun actionRow(
+        label: String,
+        iconRes: Int,
+        dangerText: Boolean = false,
+        onClick: () -> Unit,
+    ): TextView = TextView(activity).apply {
+        text = label
+        textSize = 13f
+        val fg = if (dangerText) 0xFFFF8A8A.toInt() else textPrimary
+        setTextColor(fg)
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(10), 0, dp(10), 0)
+        minHeight = dp(42)
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(42)).apply { topMargin = dp(2) }
+        setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0)
+        compoundDrawablePadding = dp(12)
+        compoundDrawableTintList = ColorStateList.valueOf(fg)
+        background = ripple(rounded(0x14FFFFFF, 10f))
+        setOnClickListener { onClick() }
+    }
 
     /** Create a styled extra-keys button for the floating keys panel. */
     fun createKeyButton(label: String): TextView = TextView(activity).apply {
         text = label
-        textSize = 13f
+        textSize = 12.5f
         setTextColor(0xFFE8EDF6.toInt())
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         isAllCaps = false
         gravity = Gravity.CENTER
-        minWidth = dp(40)
-        minHeight = dp(40)
-        setPadding(dp(10), 0, dp(10), 0)
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply {
-            marginStart = dp(2)
-            marginEnd = dp(2)
-        }
+        minWidth = 0
+        minimumWidth = 0
+        includeFontPadding = false
+        setPadding(dp(4), 0, dp(4), 0)
         background = ripple(rounded(keyIdle, 10f, keyBorder, 1f))
+    }
+
+    /** Add one grid row of keys to the floating extra-keys panel. */
+    fun addKeysRow(keys: List<TextView>, weights: List<Float>? = null) {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        keys.forEachIndexed { i, b ->
+            val weight = weights?.getOrNull(i) ?: 1f
+            val lp = LinearLayout.LayoutParams(0, dp(40), weight)
+            lp.setMargins(dp(3), dp(3), dp(3), dp(3))
+            b.layoutParams = lp
+            row.addView(b)
+        }
+        keysBody.addView(row, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     fun styleKeyButton(button: TextView, active: Boolean) {
@@ -992,10 +1207,12 @@ class ShellOverlay(
         label: String,
         small: Boolean = false,
         compact: Boolean = false,
+        private var iconRes: Int? = null,
     ) : TextView(context) {
         private var active = false
         private var filledColor: Int? = null
         private var enabledState = true
+        private var dimmed = false
 
         init {
             text = label
@@ -1013,8 +1230,10 @@ class ShellOverlay(
             minimumWidth = 0
             includeFontPadding = false
             if (compact) {
-                setPadding(dp(10), 0, dp(10), 0)
+                setPadding(dp(5), 0, dp(5), 0)
                 layoutParams = LinearLayout.LayoutParams(dp(32), dp(30))
+            } else if (small) {
+                setPadding(dp(5), 0, dp(5), 0)
             } else {
                 setPadding(dp(8), 0, dp(8), 0)
             }
@@ -1031,8 +1250,17 @@ class ShellOverlay(
             filledColor = color
             enabledState = enabled
             this.isEnabled = enabled
-            alpha = if (enabled) 1f else 0.7f
             active = false
+            style()
+        }
+
+        fun setDimmed(value: Boolean) {
+            dimmed = value
+            style()
+        }
+
+        fun setIcon(resId: Int?) {
+            iconRes = resId
             style()
         }
 
@@ -1049,6 +1277,19 @@ class ShellOverlay(
             }
             background = ripple(rounded(bgColor, 12f, if (filledColor != null) null else 0x22FFFFFF, 1f))
             setTextColor(fg)
+            val icon = iconRes
+            if (icon != null) {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+                compoundDrawablePadding = if (text.isNullOrEmpty()) 0 else dp(4)
+                compoundDrawableTintList = ColorStateList.valueOf(fg)
+            } else {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+            }
+            alpha = when {
+                dimmed -> 0.42f
+                !enabledState -> 0.7f
+                else -> 1f
+            }
         }
     }
 
@@ -1058,7 +1299,7 @@ class ShellOverlay(
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFE8EDF6.toInt()
             style = Paint.Style.STROKE
-            strokeWidth = 1.9f * density
+            strokeWidth = 1.8f * density
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -1071,11 +1312,10 @@ class ShellOverlay(
         override fun onDraw(canvas: Canvas) {
             val cx = width / 2f
             val cy = height / 2f
-            val arm = 4.2f * density
-            val arrow = 3.0f * density
+            val arm = 3.8f * density
+            val arrow = 2.8f * density
             canvas.drawLine(cx - arm, cy, cx + arm, cy, paint)
             canvas.drawLine(cx, cy - arm, cx, cy + arm, paint)
-            // Arrow heads.
             path.reset()
             path.moveTo(cx + arm + arrow, cy)
             path.lineTo(cx + arm - arrow * 0.3f, cy - arrow)

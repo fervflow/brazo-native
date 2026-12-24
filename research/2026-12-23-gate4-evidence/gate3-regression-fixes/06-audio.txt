@@ -1,0 +1,4 @@
+Server Name: pulseaudio
+Default Sink: brazo
+0	brazo	module-pipe-sink.c	s16le 2ch 48000Hz	IDLE
+paplay_rc=0
