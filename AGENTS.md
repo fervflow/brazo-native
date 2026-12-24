@@ -103,6 +103,13 @@ to a polished launcher, app catalogue, optional apps or the full desktop image.
   hardening, release. The original Gate 4 editor comparison is superseded by
   Zed as the v1 editor unless Zed fails Gate 3.
 
+**Gate branches are not merged automatically.** Keep all gate work and
+iteration fixes on the gate branch. **Do not squash-merge a gate into `main`
+until the owner explicitly says the gate is considered done.** When you believe
+a gate is ready, present the evidence and wait for the owner's approval; never
+merge it on your own. Any owner-requested fixes after review stay on the same
+gate branch and become part of that gate before the final squash merge.
+
 ## 5. Hard technical constraints and traps
 
 1. **Target:** `targetSdk 36`, `minSdk` chosen deliberately (plan targets Android

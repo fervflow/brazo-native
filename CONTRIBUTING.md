@@ -53,7 +53,12 @@ living documents (`PLAN.md`, `SETUP.md`, `AGENTS.md`, `decisions/gate-0.md`,
   - features/fixes: `feat/<short-name>`, `fix/<short-name>`,
     `docs/<short-name>`, `chore/<short-name>`
 - Make Conventional Commits on the branch as work progresses.
-- Periodically (and at gate/stable milestones) squash-merge the branch into
+- **Do not squash-merge a gate automatically.** Only squash-merge a gate branch
+  into `main` after the owner has explicitly reviewed it and stated that the
+  gate is considered done. Iteration fixes requested by the owner stay on the
+  same gate branch and are included before the final merge; do not merge a gate
+  merely because its tests pass.
+- After the owner approves the gate as done, squash-merge the branch into
   `main` with a single Conventional Commit:
   ```bash
   git switch main
