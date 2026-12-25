@@ -2,8 +2,9 @@
 
 **Status:** WP0, **Gate 1 (native userland)**, **Gate 2 (app-hosted Wayland
 display + nested Hyprland)**, **Gate 3 (daily-driver MVP)**, **Gate 4
-(floating shell UX + keyboard controls)** and **Gate 4.1 (live display
-resolution & scale)** are implemented and verified on the Redmi. Gate 3
+(floating shell UX + keyboard controls)**, **Gate 4.1 (live display
+resolution & scale)** and **Gate 4.2 (nested Wayland/SHM presentation sync
+fix)** are implemented and verified on the Redmi. Gate 3
 completes the fixed stack:
 Zed 1.33.0 (Vulkan/Turnip Wayland + portals/Secret Service), Firefox 162.0.1,
 Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
@@ -33,6 +34,18 @@ and keyboard-handle mapping, and persist across session restarts. Functional
 checks: **22/22 PASS** (Gate 4.1), **31/31 PASS** (Gate 4 regression) and
 **30/30 PASS** (Gate 3 regression); see the
 [`Gate 4.1 report`](research/2026-12-24T020642Z-gate41-display-mode.md).
+
+Gate 4.2 (image `gate4.2-20261225a`, APK unchanged `0.6.0-gate4.1`) fixes the
+nested Wayland/SHM presentation path with a local Hyprland patch layer
+(`image/gate2/patches/hyprland-shm-buffer-fix.patch`) applied after the
+verbatim Omnihome patch. It keeps rendered non-DMABUF buffers in
+`CMonitorState::ensureBufferPresent()` instead of presenting the other swapchain
+buffer, so fuzzel input/display, Kitty typing echo and the first floating wvkbd
+frame stay in sync. Presentation-sync checks: **4/4 PASS** on the fixed image
+(and **3/4 FAIL** as expected before the fix); Gate 4 regression **31/31**,
+Gate 4.1 display **22/22**, Gate 3 regression **30/30**, ScreenCast **1/1**;
+see the
+[`Gate 4.2 report`](research/2026-12-25T055553Z-gate4-presentation-sync.md).
 
 A follow-up on the same day switched the prompt from Oh My Posh to Starship
 1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
@@ -186,6 +199,9 @@ tools/device-gate4-screencast.sh     # full ScreenCast portal handshake probe
 
 # Gate 4.1 live display resolution & scale
 tools/device-gate41-display.sh       # resolution/scale presets, touch/wvkbd mapping, persistence
+
+# Gate 4.2 nested Wayland/SHM presentation sync fix
+tools/device-gate4-presentation-sync.sh  # fuzzel sync, Kitty immediate echo, floating OSK first frame
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -261,6 +277,11 @@ research/       Dated reports and Gate 1–4.1 evidence
 - [`research/2026-12-23T233946Z-firefox-seccomp-experiment.md`](research/2026-12-23T233946Z-firefox-seccomp-experiment.md)
   — negative result: unsetting `MOZ_DISABLE_CONTENT_SANDBOX` loads pages but
   installs no seccomp filter because the hook returns `ENOSYS` for `seccomp()`.
+- [`research/2026-12-25T055553Z-gate4-presentation-sync.md`](research/2026-12-25T055553Z-gate4-presentation-sync.md)
+  — Gate 4.2: root cause and fix for the nested Wayland/SHM one-frame-late
+  presentation (fuzzel sync, Kitty typing echo, floating wvkbd first frame),
+  local Hyprland patch-layer provenance, upstream/version research and
+  unsubmitted upstream PR candidate; evidence for `gate4.2-20261225a`.
 
 ## Ground rules for this workspace
 

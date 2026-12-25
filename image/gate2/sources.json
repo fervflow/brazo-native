@@ -10,6 +10,9 @@
       "sha256": "645d6def782975b8d99c3400e3b72576e084dcc33d0458a4a17f3fe536340d9e",
       "patch": "patches/hyprland.patch",
       "patch_sha256": "b3502111b76b6713ef3e4daa60f7fcf56a5aeb9c6f20711c94228adab68d2ec8",
+      "local_patch": "patches/hyprland-shm-buffer-fix.patch",
+      "local_patch_sha256": "9d934bf2af334370bb2d3e15be9c38431d0b35b27c2114e769c92c0dc7c2e186",
+      "local_patch_note": "Keep rendered non-DMABUF/SHM buffers in CMonitorState::ensureBufferPresent() instead of presenting the other swapchain buffer; upstream PR candidate, not submitted.",
       "patched_sha": "7cbca81a6eb5f81c0867d29ed59886b50e82b584",
       "license": "BSD-3-Clause",
       "source_url": "https://github.com/hyprwm/Hyprland"

@@ -1,0 +1,32 @@
+PASS Gate 4 image active (gate4.2-20261225a, previous gate4.1-20261224b) and APK 0.6.0-gate4.1
+PASS session ready
+PASS SurfaceView is full-screen [0,0][2560,1600]
+PASS no permanent top bar or bottom keys bar; only the edge dock control is visible
+PASS floating menu shows image status, session, keyboard controls and all image actions directly
+PASS no nested Menu button
+PASS floating extra-keys panel shows grid keys, move handle and close button
+PASS extra-keys panel drag handle moves the floating panel
+PASS extra-keys close button hides the floating panel
+PASS docked full normal keyboard geometry (full-screen output, no bars)
+PASS one-handed left/right layouts use narrow 32% width keys (819px)
+PASS split layout retains full width with a wider 32% default center gap
+PASS split gap slider adjusts the gap live without restarting wvkbd (gap=20%)
+PASS keyboard height presets still work in the floating menu (compact 200)
+PASS floating keyboard geometry (72% width at saved position, exclusive zone 0)
+PASS floating keyboard runs translucent (--alpha 180) with control FIFO and geometry reporting
+PASS floating keyboard does not reserve desktop space (Kitty stays 2550,1590; docked was 2550,1340)
+PASS floating keyboard move+close handle sits above the keyboard top edge
+PASS dragging the handle moves the floating keyboard live and persists its position (121,749)
+PASS touch on floating transparent keyboard types into Kitty (diff=63.3216 px)
+PASS sticky Super + floating wvkbd letter reaches Hyprland bindings (fuzzel launched)
+PASS Docked switch restores docked geometry, hides move handle and shows keyboard close button
+PASS keyboard close button hides wvkbd and its handle bar
+PASS keyboard config controls are disabled when keyboard is hidden and show a hint toast
+PASS Storage and images opens the floating output card with active/previous info
+PASS output card closes
+PASS dock drags and snaps to the left screen edge
+PASS menu opens inward from the left-side dock
+PASS menu Stop ends the session and flips the control to Start
+PASS menu Rollback switches to the previous image (gate4.1-20261224b)
+PASS rollback back to Gate 4 works and persistent home marker is preserved
+PASS=31 FAIL=0

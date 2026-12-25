@@ -21,7 +21,7 @@ STAGE_DIR="$WORK/rootfs-stage"
 ARTIFACTS="$WORK/artifacts"
 OUT="$ROOT/out/gate4"
 IMAGE_TAG="brazo-native-gate4-rootfs"
-IMAGE_ID="gate4.1-20261224b"
+IMAGE_ID="gate4.2-20261225a"
 UBUNTU_IMAGE="ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
 SNAPSHOT="20261217T000000Z"
 CORTEX_COMMIT="47190a58589dd6b774296a819ad738d71b2add84"
@@ -277,7 +277,9 @@ The image bundles or links the following components:
   (https://github.com/omacom-org/omnihome at
   4371cde0a4f186649c1f20d696ff24eeffcf41ae, MIT); see
   omnihome-graphics-NOTICE.md. Our additional libstdc++ 15 compatibility patch
-  is recorded in image/gate2/patches/hyprland-ubuntu-compat.patch.
+  is recorded in image/gate2/patches/hyprland-ubuntu-compat.patch; our local
+  SHM presentation fix is recorded in
+  image/gate2/patches/hyprland-shm-buffer-fix.patch.
 - hyprutils 0.14.4, hyprgraphics 0.7.0, hyprcursor 0.1.14,
   hyprwayland-scanner 0.4.6, hyprwire 0.3.1, hyprland-protocols 0.8.0
   (BSD-3-Clause), glaze 9.1.0 (MIT), wayland-protocols 1.50 (MIT),
@@ -442,7 +444,7 @@ g4 = sources["components"]
 manifest = {
     "format": 1,
     "image_id": image_id,
-    "human_version": "Brazo Native Gate 4.1 image (Ubuntu 26.04.1 LTS arm64, Hyprland 0.57.2 + Aquamarine 0.16.0 Android patch, Mesa 27.0.0-devel kgsl, Zed 1.33.0, Firefox 162.0.1, Luciole 1.2.0, floating wvkbd controls, live output resolution/scale)",
+    "human_version": "Brazo Native Gate 4.2 image (Ubuntu 26.04.1 LTS arm64, Hyprland 0.57.2 + Aquamarine 0.16.0 Android patch + local SHM presentation fix, Mesa 27.0.0-devel kgsl, Zed 1.33.0, Firefox 162.0.1, Luciole 1.2.0, floating wvkbd controls, live output resolution/scale)",
     "build_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "architecture": "arm64-v8a",
     "runtime_abi": 1,
@@ -474,6 +476,7 @@ manifest = {
         "hyprland": g2["hyprland"]["version"],
         "hyprland_upstream_sha": g2["hyprland"]["upstream_sha"],
         "hyprland_patch_sha256": g2["hyprland"]["patch_sha256"],
+        "hyprland_local_patch_sha256": g2["hyprland"]["local_patch_sha256"],
         "aquamarine": g2["aquamarine"]["version"],
         "aquamarine_patch_sha256": g2["aquamarine"]["patch_sha256"],
         "mesa": g2["mesa-android"],
@@ -532,6 +535,7 @@ manifest = {
         "hyprland_omnihome_android": "image/gate2/patches/hyprland.patch",
         "aquamarine_omnihome_android": "image/gate2/patches/aquamarine.patch",
         "hyprland_libstdcxx_compat": "image/gate2/patches/hyprland-ubuntu-compat.patch",
+        "hyprland_shm_buffer_fix": "image/gate2/patches/hyprland-shm-buffer-fix.patch",
         "graphics_build_script": "image/gate2/build-graphics.sh",
         "gate2_sources_pins": "image/gate2/sources.json",
         "gate3_build_script": "image/gate3/build-image.sh",

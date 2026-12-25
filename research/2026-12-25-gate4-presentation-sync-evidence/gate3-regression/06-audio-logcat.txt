@@ -1,0 +1,3 @@
+--------- beginning of main
+12-25 02:29:07.449 31397 31478 I BrazoAudio: opened audio FIFO /data/user/0/dev.fervflow.brazonative/files/run/brazo-audio.fifo
+12-25 02:29:07.538 31397 31478 I BrazoAudio: AAudio stream started: 48000 Hz, 2 ch

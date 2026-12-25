@@ -1,0 +1,13 @@
+killed_xdph=13655
+pipewire_socket=ok
+create_response=0
+session=/org/freedesktop/portal/desktop/session/1_27/g4probes18199
+select_response=0
+start_response=0
+streams=1
+stream0_node=43
+stream0_size=2560x1600
+close=ok
+SCREENCAST_OK
+probe_rc=0
+killed_xdph=18208

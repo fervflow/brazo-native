@@ -118,7 +118,7 @@ PREVIOUS="$(adb shell "run-as $PKG cat files/state/previous_image.txt" | tr -d '
 VERSION="$(adb shell dumpsys package $PKG | grep -m1 versionName | tr -d '\r' | awk '{print $1}')"
 EXPECT_VERSION="${EXPECT_APK_VERSION:-0.6.0-gate4.1}"
 echo "active=$ACTIVE previous=$PREVIOUS apk=$VERSION" | tee -a "$LOG"
-if [[ "$ACTIVE" == gate4.1-* && "$VERSION" == "versionName=$EXPECT_VERSION" ]]; then
+if [[ "$ACTIVE" == gate4.1-* || "$ACTIVE" == gate4.2-* ]] && [[ "$VERSION" == "versionName=$EXPECT_VERSION" ]]; then
     pass "Gate 4.1 image active ($ACTIVE, previous $PREVIOUS) and APK $EXPECT_VERSION"
 else
     fail "expected gate4.1-* image and APK $EXPECT_VERSION (got active=$ACTIVE apk=$VERSION)"

@@ -126,7 +126,9 @@ The image bundles or links the following components:
   (https://github.com/omacom-org/omnihome at
   4371cde0a4f186649c1f20d696ff24eeffcf41ae, MIT); see
   omnihome-graphics-NOTICE.md. Our additional libstdc++ 15 compatibility patch
-  is recorded in image/gate2/patches/hyprland-ubuntu-compat.patch.
+  is recorded in image/gate2/patches/hyprland-ubuntu-compat.patch; our local
+  SHM presentation fix is recorded in
+  image/gate2/patches/hyprland-shm-buffer-fix.patch.
 - hyprutils 0.14.4, hyprgraphics 0.7.0, hyprcursor 0.1.14,
   hyprwayland-scanner 0.4.6, hyprwire 0.3.1, hyprland-protocols 0.8.0
   (BSD-3-Clause), glaze 9.1.0 (MIT), wayland-protocols 1.50 (MIT),
@@ -269,6 +271,7 @@ manifest = {
         "hyprland": components["hyprland"]["version"],
         "hyprland_upstream_sha": components["hyprland"]["upstream_sha"],
         "hyprland_patch_sha256": components["hyprland"]["patch_sha256"],
+        "hyprland_local_patch_sha256": components["hyprland"]["local_patch_sha256"],
         "aquamarine": components["aquamarine"]["version"],
         "aquamarine_patch_sha256": components["aquamarine"]["patch_sha256"],
         "mesa": components["mesa-android"],
@@ -301,6 +304,7 @@ manifest = {
         "hyprland_omnihome_android": "image/gate2/patches/hyprland.patch",
         "aquamarine_omnihome_android": "image/gate2/patches/aquamarine.patch",
         "hyprland_libstdcxx_compat": "image/gate2/patches/hyprland-ubuntu-compat.patch",
+        "hyprland_shm_buffer_fix": "image/gate2/patches/hyprland-shm-buffer-fix.patch",
         "graphics_build_script": "image/gate2/build-graphics.sh",
         "sources_pins": "image/gate2/sources.json",
     },

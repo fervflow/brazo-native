@@ -1,0 +1,3 @@
+default_res=2560x1600 default_scale=1 display_conf=[WIDTH=2560
+HEIGHT=1600
+SCALE=1.0]

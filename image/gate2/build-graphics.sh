@@ -259,7 +259,8 @@ extract_tar udis86-5336633.tar.gz "$SRC/hyprland/subprojects/udis86"
 extract_tar tracy-05cceee.tar.gz "$SRC/hyprland/subprojects/tracy"
 ( cd "$SRC/hyprland" && \
   git apply --whitespace=nowarn "$PATCHES/hyprland.patch" && \
-  git apply --whitespace=nowarn "$PATCHES/hyprland-ubuntu-compat.patch" )
+  git apply --whitespace=nowarn "$PATCHES/hyprland-ubuntu-compat.patch" && \
+  git apply --whitespace=nowarn "$PATCHES/hyprland-shm-buffer-fix.patch" )
 chmod +x "$SRC/hyprland/scripts/generateShaderIncludes.sh"
 GIT_COMMIT_HASH="11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947" \
 GIT_BRANCH="v0.57.2" GIT_TAG="v0.57.2" GIT_DIRTY="clean" GIT_COMMITS="1" GIT_COMMIT_DATE="2026-11-09" GIT_COMMIT_MESSAGE="bump to 0.57.2" \

@@ -1,0 +1,3 @@
+kitty_geom=5 5 2550 1590
+active_window=SYNC_KITTY | kitty
+kitty_x_diff=0 kitty_y_diff=101 crop=1400x220+15+15

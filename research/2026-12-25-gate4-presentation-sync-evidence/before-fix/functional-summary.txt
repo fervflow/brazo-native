@@ -1,0 +1,5 @@
+PASS session ready
+FAIL fuzzel display stayed stale after filter key (list dark ratio 0.999357 -> 0.0129112, window mean 0.946795)
+FAIL Kitty display did not show a typed key immediately (diff x=0 px, y=101 px)
+FAIL floating keyboard first show was stale/blank (stddev=0.00120515, diff vs extra frame=29223 of 460750 px)
+PASS=1 FAIL=3

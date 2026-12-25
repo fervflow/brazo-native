@@ -20,3 +20,21 @@ licence files are included in the built stage/image and source pins are in
 [`image/gate2/sources.json`](../../image/gate2/sources.json). Brazo Native is
 GPL-3.0; these permissive components are compatible and their notices are
 preserved.
+
+## Brazo Native local patch
+
+In addition to the verbatim Omnihome patches above, Brazo Native applies one
+local Hyprland fix:
+
+- `image/gate2/patches/hyprland-shm-buffer-fix.patch` (SHA-256
+  `9d934bf2af334370bb2d3e15be9c38431d0b35b27c2114e769c92c0dc7c2e186`) —
+  keeps rendered non-DMABUF/SHM output buffers in
+  `CMonitorState::ensureBufferPresent()` instead of replacing them with the
+  next swapchain buffer, which presented every frame one render late on the
+  nested Wayland/SHM path. It also skips the fallback when the swapchain has
+  no free buffer.
+
+This is a small candidate fix for upstream Hyprland (not submitted yet; see
+[`research/2026-12-25T055553Z-gate4-presentation-sync.md`](../../research/2026-12-25T055553Z-gate4-presentation-sync.md)).
+The Omnihome patch files themselves are unchanged so their SHA-256 provenance
+stays exact.

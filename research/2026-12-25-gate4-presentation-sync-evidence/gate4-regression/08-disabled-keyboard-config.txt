@@ -1,0 +1,6 @@
+disabled_hint_log=1 conf=MODE=full
+SIZE=normal
+FLOAT=0
+FLOAT_X=121
+FLOAT_Y=749
+SPLIT_GAP=20

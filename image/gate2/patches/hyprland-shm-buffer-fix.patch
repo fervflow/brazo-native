@@ -1,0 +1,40 @@
+From: Brazo Native <brazo-native@localhost>
+Subject: [PATCH] output: keep present non-DMABUF buffers in ensureBufferPresent
+
+CMonitorState::ensureBufferPresent() only accepts the current buffer when
+dmabuf() succeeds and matches m_drmFormat. SHM buffers (such as the
+patched nested Wayland backend's output buffers) always fail that check,
+so every commit replaces the buffer that was just rendered with
+swapchain->next() and presents the other swapchain buffer, i.e. the
+previous frame. The display then lags by one frame until an extra render
+occurs (stale fuzzel highlight, delayed Kitty echo, blank first OSK frame).
+
+Treat non-DMABUF buffers as presentable, and do not clobber the pending
+buffer when the fallback swapchain has no free buffer to attach.
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2594,15 +2594,21 @@
+     }
+ 
+     if (STATE.buffer) {
+-        if (const auto params = STATE.buffer->dmabuf(); params.success && params.format == m_owner->m_drmFormat)
++        // Non-DMABUF buffers (e.g. SHM on the nested Wayland backend) are
++        // already presentable. Replacing the rendered buffer here would commit
++        // the other swapchain buffer and present the previous frame.
++        const auto params = STATE.buffer->dmabuf();
++        if (!params.success || params.format == m_owner->m_drmFormat)
+             return;
+     }
+ 
+     // this is required for modesetting being possible and might be missing in case of first tests in the renderer
+     // where we test modes and buffers
+     LOG(Log::DEBUG, "CMonitorState::ensureBufferPresent: no buffer or mismatched format, attaching one from the swapchain for modeset being possible");
+-    m_owner->m_output->state->setBuffer(m_owner->m_output->swapchain->next(nullptr));
+-    m_owner->m_output->swapchain->rollback(); // restore the counter, don't advance the swapchain
++    if (const auto BUFFER = m_owner->m_output->swapchain->next(nullptr)) {
++        m_owner->m_output->state->setBuffer(BUFFER);
++        m_owner->m_output->swapchain->rollback(); // restore the counter, don't advance the swapchain
++    }
+ }
+ 
+ bool CMonitorState::commit() {

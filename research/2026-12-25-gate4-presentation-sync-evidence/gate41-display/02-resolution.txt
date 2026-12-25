@@ -1,0 +1,11 @@
+after_res_1920: res=1920x1200 scale=1 conf=[WIDTH=1920
+HEIGHT=1200
+SCALE=1.0]
+1920_geom=x=0
+y=950
+w=1920
+h=250
+float=0
+1920_layer=		Layer 5572154480: xywh: 0 950 1920 250, a: 1, namespace: wlroots, pid: 12105
+close_pill_at_1920=2460 1187 2540 1255
+touch_scaled_typing_diff=106.674
