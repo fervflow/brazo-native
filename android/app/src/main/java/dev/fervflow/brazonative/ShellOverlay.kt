@@ -60,6 +60,8 @@ class ShellOverlay(
         fun onShowStorage()
         fun onEraseHome()
         fun onKeyboardMoved(x: Int, y: Int, finished: Boolean)
+        fun onKeysLockChanged(locked: Boolean)
+        fun onRequestKeyCaptureSetup()
     }
 
     private val density = activity.resources.displayMetrics.density
@@ -76,6 +78,7 @@ class ShellOverlay(
     private val textSecondary = 0xFF9AA6BA.toInt()
     private val panelColor = 0xD9141720.toInt()
     private val keysPanelColor = 0x99141720.toInt()
+    private val shortcutsPanelColor = 0x59141720.toInt()
     private val panelBorder = 0x33FFFFFF.toInt()
     private val chipIdle = 0x26FFFFFF.toInt()
     private val keyIdle = 0x9E242A36.toInt()
@@ -98,6 +101,11 @@ class ShellOverlay(
     private var sessionStopping = false
     private var keyboardVisible = false
     private var keysVisible = prefs.getBoolean("keys_visible", false)
+    private var keysLocked = prefs.getBoolean("keys_locked", true)
+    private var keyCaptureNative = false
+    private var keyCaptureServiceEnabled = false
+    private var keyCaptureActive = false
+    private var shortcutsVisible = false
 
     // Dock state.
     private var dockSide = prefs.getInt("dock_side", 1) // 0 = left, 1 = right
@@ -144,6 +152,9 @@ class ShellOverlay(
     private val startStopChip: ChipButton
     private val keyboardChip: ChipButton
     private val keysChip: ChipButton
+    private val lockKeysChip: ChipButton
+    private val shortcutsChip: ChipButton
+    private val keyCaptureStatus: TextView
     private val modeChips = linkedMapOf<String, ChipButton>()
     private val sizeChips = linkedMapOf<String, ChipButton>()
     private val placementDockedChip: ChipButton
@@ -164,6 +175,9 @@ class ShellOverlay(
     private val outputCard: LinearLayout
     private val outputView: TextView
     private val outputScroll: ScrollView
+
+    private val shortcutsPanel: ScrollView
+    private val shortcutsContent: LinearLayout
 
     private val hintToast: TextView
 
@@ -293,6 +307,26 @@ class ShellOverlay(
         root.addView(outputCard, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        // ---- Centered translucent keyboard-shortcut sheet ---------------
+        shortcutsPanel = ScrollView(activity).apply {
+            background = rounded(shortcutsPanelColor, 22f, 0x44FFFFFF.toInt(), 1f)
+            elevation = dp(18).toFloat()
+            isVerticalScrollBarEnabled = false
+            clipToOutline = true
+            visibility = View.GONE
+            isClickable = true
+            setOnClickListener {}
+        }
+        shortcutsContent = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+        }
+        shortcutsPanel.addView(shortcutsContent, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        buildShortcutsPanel()
+        root.addView(shortcutsPanel, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
         // ---- Floating menu --------------------------------------------
         menuLayer = FrameLayout(activity).apply { visibility = View.GONE }
         menuScrim = View(activity).apply {
@@ -305,7 +339,7 @@ class ShellOverlay(
 
         menuCard = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(12))
+            setPadding(dp(16), dp(10), dp(16), dp(8))
         }
         menuScroll = ScrollView(activity).apply {
             background = rounded(panelColor, 20f, panelBorder, 1f)
@@ -348,20 +382,20 @@ class ShellOverlay(
         val quickRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(12), 0, dp(2))
+            setPadding(0, dp(8), 0, dp(2))
         }
         startStopChip = ChipButton(activity, "Start", iconRes = R.drawable.ic_play).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginEnd = dp(4) }
             setOnClickListener { listener.onStartStop() }
         }
         keyboardChip = ChipButton(activity, "Keyboard", iconRes = R.drawable.ic_keyboard).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply {
                 marginStart = dp(4); marginEnd = dp(4)
             }
             setOnClickListener { listener.onToggleKeyboard() }
         }
         keysChip = ChipButton(activity, "Keys", iconRes = R.drawable.ic_keys).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(4) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginStart = dp(4) }
             setOnClickListener { setKeysVisible(!keysVisible) }
         }
         quickRow.addView(startStopChip)
@@ -369,11 +403,46 @@ class ShellOverlay(
         quickRow.addView(keysChip)
         menuCard.addView(quickRow)
 
+        val captureRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, dp(1))
+        }
+        lockKeysChip = ChipButton(activity, "Lock keys", iconRes = R.drawable.ic_lock).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginEnd = dp(4) }
+            setOnClickListener {
+                keysLocked = !keysLocked
+                prefs.edit().putBoolean("keys_locked", keysLocked).apply()
+                refreshKeyCaptureStatus()
+                listener.onKeysLockChanged(keysLocked)
+            }
+        }
+        shortcutsChip = ChipButton(activity, "Shortcuts", iconRes = R.drawable.ic_shortcuts).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginStart = dp(4) }
+            contentDescription = "Show keyboard shortcuts"
+            setOnClickListener { toggleShortcuts() }
+        }
+        captureRow.addView(lockKeysChip)
+        captureRow.addView(shortcutsChip)
+        menuCard.addView(captureRow)
+
+        keyCaptureStatus = TextView(activity).apply {
+            textSize = 10f
+            maxLines = 2
+            setLineSpacing(0f, 1.08f)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setOnClickListener { listener.onRequestKeyCaptureSetup() }
+        }
+        menuCard.addView(keyCaptureStatus, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(4)
+        })
+
         // Keyboard options.
         menuCard.addView(sectionLabel("KEYBOARD"))
         val modeRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(4), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         }
         for ((mode, label, icon) in listOf(
             Triple("full", "Full", R.drawable.ic_layout_full),
@@ -381,7 +450,7 @@ class ShellOverlay(
             Triple("right", "Right", R.drawable.ic_layout_right),
             Triple("split", "Split", R.drawable.ic_layout_split))) {
             val chip = ChipButton(activity, label, small = true, iconRes = icon).apply {
-                layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
                     marginEnd = dp(4); marginStart = dp(4)
                 }
                 setOnClickListener {
@@ -398,14 +467,14 @@ class ShellOverlay(
 
         val sizeRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(6), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         }
         for ((size, label, icon) in listOf(
             Triple("compact", "Compact", R.drawable.ic_height_compact),
             Triple("normal", "Normal", R.drawable.ic_height_normal),
             Triple("large", "Large", R.drawable.ic_height_large))) {
             val chip = ChipButton(activity, label, small = true, iconRes = icon).apply {
-                layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
                     marginEnd = dp(4); marginStart = dp(4)
                 }
                 setOnClickListener {
@@ -422,10 +491,10 @@ class ShellOverlay(
 
         val placementRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(6), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         }
         placementDockedChip = ChipButton(activity, "Docked", small = true, iconRes = R.drawable.ic_docked).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
                 marginEnd = dp(4); marginStart = dp(4)
             }
             setOnClickListener {
@@ -438,7 +507,7 @@ class ShellOverlay(
             }
         }
         placementFloatingChip = ChipButton(activity, "Floating", small = true, iconRes = R.drawable.ic_floating).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
                 marginEnd = dp(4); marginStart = dp(4)
             }
             setOnClickListener {
@@ -517,7 +586,7 @@ class ShellOverlay(
         menuCard.addView(splitRow)
 
         menuCard.addView(hintLabel(
-            "Enable the keyboard to use these controls. Floating keyboard moves by its top handle."))
+            "Enable the keyboard to configure these controls."))
 
         // Display configuration.
         menuCard.addView(sectionLabel("DISPLAY"))
@@ -547,7 +616,7 @@ class ShellOverlay(
                 val chip = ChipButton(activity, "$w×$h", small = true).apply {
                     textSize = 10.5f
                     setPadding(dp(3), 0, dp(3), 0)
-                    layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(28), 1f).apply {
                         marginStart = dp(3); marginEnd = dp(3)
                     }
                     setOnClickListener {
@@ -587,7 +656,7 @@ class ShellOverlay(
             val chip = ChipButton(activity, "$pct%", small = true).apply {
                 textSize = 10.5f
                 setPadding(dp(3), 0, dp(3), 0)
-                layoutParams = LinearLayout.LayoutParams(0, dp(30), 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(28), 1f).apply {
                     marginStart = dp(3); marginEnd = dp(3)
                 }
                 setOnClickListener {
@@ -664,8 +733,152 @@ class ShellOverlay(
         refreshOskChips()
         refreshDisplayChips()
         refreshQuickChips()
+        refreshKeyCaptureStatus()
         refreshDockDot()
         applyKeysVisibility()
+    }
+
+    private fun buildShortcutsPanel() {
+        // Header.
+        val headerRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        headerRow.addView(TextView(activity).apply {
+            text = "Keyboard shortcuts"
+            textSize = 16f
+            setTextColor(textPrimary)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        headerRow.addView(ChipButton(activity, "", compact = true, iconRes = R.drawable.ic_close).apply {
+            contentDescription = "Close shortcuts"
+            setOnClickListener { hideShortcuts() }
+        })
+        shortcutsContent.addView(headerRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        shortcutsContent.addView(TextView(activity).apply {
+            text = "Super = Windows / Meta key · Left Alt also acts as Super"
+            textSize = 10.5f
+            setTextColor(textSecondary)
+            setPadding(0, dp(3), 0, dp(2))
+        })
+
+        val columns = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            setPadding(0, dp(4), 0, 0)
+        }
+        val leftColumn = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(10)
+            }
+        }
+        val rightColumn = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(10)
+            }
+        }
+
+        addShortcutSection(leftColumn, "APPS", listOf(
+            ShortcutSpec(listOf("Super", "R"), "Open app launcher (fuzzel)"),
+            ShortcutSpec(listOf("Super", "Return"), "Open terminal (Kitty)"),
+            ShortcutSpec(listOf("Super", "B"), "Open Firefox"),
+            ShortcutSpec(listOf("Super", "E"), "Open Files (Luciole)"),
+            ShortcutSpec(listOf("Super", "Z"), "Open Zed editor"),
+        ))
+        addShortcutSection(leftColumn, "WINDOWS", listOf(
+            ShortcutSpec(listOf("Super", "Q"), "Close focused window"),
+            ShortcutSpec(listOf("Super", "V"), "Toggle floating window"),
+            ShortcutSpec(listOf("Super", "← ↑ ↓ →"), "Focus window in direction"),
+            ShortcutSpec(listOf("Super", "Shift", "left-drag"), "Move focused window"),
+            ShortcutSpec(listOf("Super", "Shift", "right-drag"), "Resize focused window"),
+        ))
+
+        addShortcutSection(rightColumn, "WORKSPACES", listOf(
+            ShortcutSpec(listOf("Super", "1 … 0"), "Switch to workspace 1–10"),
+            ShortcutSpec(listOf("Super", "Shift", "1 … 0"), "Move window to workspace 1–10"),
+            ShortcutSpec(listOf("Super", "wheel"), "Previous / next workspace"),
+        ))
+        addShortcutSection(rightColumn, "SESSION", listOf(
+            ShortcutSpec(listOf("Super", "Shift", "M"), "Exit the Linux session"),
+            ShortcutSpec(listOf("Left Alt", "any key"), "Acts as the Super / Meta key"),
+        ))
+
+        columns.addView(leftColumn)
+        columns.addView(rightColumn)
+        shortcutsContent.addView(columns, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        shortcutsContent.addView(TextView(activity).apply {
+            text = "Lock keys (on by default) captures physical keys for Linux before " +
+                "Android shortcuts. Turn it off in the Brazo controls menu to give " +
+                "system shortcuts back to Android. Touch: tap = click, drag = pointer drag."
+            textSize = 10f
+            setTextColor(textSecondary)
+            setLineSpacing(dp(2).toFloat(), 1.12f)
+            setPadding(dp(2), dp(10), dp(2), 0)
+        })
+    }
+
+    private fun addShortcutSection(column: LinearLayout, title: String, rows: List<ShortcutSpec>) {
+        column.addView(TextView(activity).apply {
+            text = title
+            textSize = 9.5f
+            letterSpacing = 0.1f
+            setTextColor(0xFF9FC0FF.toInt())
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(dp(2), dp(8), dp(2), dp(3))
+        })
+        for (row in rows) {
+            val rowView = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(2), dp(2), dp(2), dp(2))
+                contentDescription = row.keys.joinToString(" plus ") + ": " + row.label
+            }
+            val keysBox = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(dp(164), ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            row.keys.forEachIndexed { i, key ->
+                if (i > 0) {
+                    keysBox.addView(TextView(activity).apply {
+                        text = "+"
+                        textSize = 9f
+                        setTextColor(textSecondary)
+                        setPadding(dp(2), 0, dp(2), 0)
+                    })
+                }
+                keysBox.addView(keycapView(key))
+            }
+            rowView.addView(keysBox)
+            rowView.addView(TextView(activity).apply {
+                text = row.label
+                textSize = 10.5f
+                setTextColor(textPrimary)
+                setLineSpacing(0f, 1.08f)
+                maxLines = 2
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            column.addView(rowView, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    private fun keycapView(text: String): TextView = TextView(activity).apply {
+        this.text = text
+        textSize = 9.5f
+        setTextColor(0xFFF2F5FA.toInt())
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setPadding(dp(5), dp(3), dp(5), dp(3))
+        background = rounded(0x3DFFFFFF, 6f, 0x59FFFFFF, 1f)
     }
 
     private fun iconView(resId: Int, sizeDp: Int, tint: Int): ImageView =
@@ -725,6 +938,19 @@ class ShellOverlay(
         refreshKeyboardHandleVisibility()
     }
 
+    fun setKeyCaptureState(
+        locked: Boolean,
+        nativeCapture: Boolean,
+        serviceEnabled: Boolean,
+        captureActive: Boolean,
+    ) {
+        keysLocked = locked
+        keyCaptureNative = nativeCapture
+        keyCaptureServiceEnabled = serviceEnabled
+        keyCaptureActive = captureActive
+        refreshKeyCaptureStatus()
+    }
+
     /** Geometry (output pixels) reported by the guest wvkbd. */
     fun updateKeyboardGeometry(x: Int, y: Int, w: Int, h: Int) {
         kbGeomX = x
@@ -755,6 +981,7 @@ class ShellOverlay(
 
     fun onDisplayChanged() {
         closeMenu()
+        hideShortcuts()
         onDisplayMetricsChanged()
     }
 
@@ -770,10 +997,33 @@ class ShellOverlay(
 
     fun openMenu() {
         if (root.width == 0 || root.height == 0) return
+        hideShortcuts()
         menuOpen = true
         menuLayer.visibility = View.VISIBLE
         positionMenu()
         updateGestureExclusion()
+    }
+
+    fun openShortcuts() {
+        if (root.width == 0 || root.height == 0) return
+        closeMenu()
+        shortcutsVisible = true
+        shortcutsPanel.visibility = View.VISIBLE
+        shortcutsPanel.post {
+            positionShortcutsPanel()
+            updateGestureExclusion()
+        }
+    }
+
+    fun hideShortcuts() {
+        if (!shortcutsVisible) return
+        shortcutsVisible = false
+        shortcutsPanel.visibility = View.GONE
+        updateGestureExclusion()
+    }
+
+    private fun toggleShortcuts() {
+        if (shortcutsVisible) hideShortcuts() else openShortcuts()
     }
 
     fun closeMenu() {
@@ -840,6 +1090,7 @@ class ShellOverlay(
         }
         positionKeyboardHandle()
         positionOutputCard()
+        if (shortcutsVisible) positionShortcutsPanel()
         if (menuOpen) positionMenu()
         updateGestureExclusion()
     }
@@ -860,6 +1111,7 @@ class ShellOverlay(
         add(keysPanel)
         add(kbHandle)
         add(outputCard)
+        if (shortcutsVisible) add(shortcutsPanel)
         if (menuOpen) add(menuScroll)
         try {
             activity.window?.setSystemGestureExclusionRects(rects)
@@ -1127,6 +1379,23 @@ class ShellOverlay(
         }
     }
 
+    private fun positionShortcutsPanel() {
+        if (!shortcutsVisible || root.width == 0 || root.height == 0) return
+        val cardW = min(dp(900), root.width - dp(32))
+        val maxH = (root.height * 0.9f).toInt()
+        shortcutsPanel.measure(
+            View.MeasureSpec.makeMeasureSpec(cardW, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+        val h = shortcutsPanel.measuredHeight.coerceIn(dp(160), maxH)
+        val lp = shortcutsPanel.layoutParams as FrameLayout.LayoutParams
+        lp.width = cardW
+        lp.height = h
+        lp.gravity = Gravity.CENTER
+        lp.leftMargin = 0
+        lp.topMargin = 0
+        shortcutsPanel.layoutParams = lp
+    }
+
     private fun positionOutputCard() {
         if (outputCard.visibility != View.VISIBLE) return
         val parentW = root.width
@@ -1167,6 +1436,49 @@ class ShellOverlay(
         )
         keyboardChip.setActive(keyboardVisible)
         keysChip.setActive(keysVisible)
+        lockKeysChip.setActive(keysLocked)
+        lockKeysChip.contentDescription = if (keysLocked) {
+            "Lock keys: locked to Linux"
+        } else {
+            "Lock keys: Android shortcuts enabled"
+        }
+        refreshKeyCaptureStatus()
+    }
+
+    private fun refreshKeyCaptureStatus() {
+        lockKeysChip.setActive(keysLocked)
+        lockKeysChip.contentDescription = if (keysLocked) {
+            "Lock keys: locked to Linux"
+        } else {
+            "Lock keys: Android shortcuts enabled"
+        }
+        when {
+            !keysLocked -> {
+                keyCaptureStatus.text = "Lock keys off — Android keeps its system shortcuts."
+                keyCaptureStatus.setTextColor(textSecondary)
+                keyCaptureStatus.background = null
+                keyCaptureStatus.isClickable = false
+                keyCaptureStatus.setOnClickListener(null)
+            }
+            keyCaptureActive || keyCaptureNative || keyCaptureServiceEnabled -> {
+                val via = if (keyCaptureNative) "window capture" else "accessibility capture"
+                keyCaptureStatus.text = "Physical keyboard captured for Linux ($via)."
+                keyCaptureStatus.setTextColor(0xFF9FE3C0.toInt())
+                keyCaptureStatus.background = rounded(0x2612A36A, 10f, 0x3312A36A, 1f)
+                keyCaptureStatus.isClickable = false
+                keyCaptureStatus.setOnClickListener(null)
+            }
+            else -> {
+                keyCaptureStatus.text =
+                    "Keyboard capture off — tap to enable in Accessibility."
+                keyCaptureStatus.setTextColor(0xFFFFD08A.toInt())
+                keyCaptureStatus.background = ripple(
+                    rounded(0x33F5A524, 10f, 0x66F5A524, 1f),
+                )
+                keyCaptureStatus.isClickable = true
+                keyCaptureStatus.setOnClickListener { listener.onRequestKeyCaptureSetup() }
+            }
+        }
     }
 
     private fun refreshOskChips() {
@@ -1238,14 +1550,14 @@ class ShellOverlay(
         letterSpacing = 0.08f
         setTextColor(textSecondary)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        setPadding(0, dp(14), 0, dp(2))
+        setPadding(0, dp(9), 0, dp(2))
     }
 
     private fun hintLabel(text: String): TextView = TextView(activity).apply {
         this.text = text
         textSize = 10f
         setTextColor(textSecondary)
-        setPadding(dp(4), dp(8), dp(4), 0)
+        setPadding(dp(4), dp(5), dp(4), 0)
     }
 
     private fun actionRow(
@@ -1261,9 +1573,9 @@ class ShellOverlay(
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(10), 0, dp(10), 0)
-        minHeight = dp(42)
+        minHeight = dp(36)
         layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(42)).apply { topMargin = dp(2) }
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(36)).apply { topMargin = dp(1) }
         setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0)
         compoundDrawablePadding = dp(12)
         compoundDrawableTintList = ColorStateList.valueOf(fg)
@@ -1498,6 +1810,8 @@ class ShellOverlay(
         }
     }
 }
+
+private data class ShortcutSpec(val keys: List<String>, val label: String)
 
 internal fun normalizeDisplayScalePct(pct: Int): Int {
     val allowed = listOf(100, 125, 133, 160, 200)

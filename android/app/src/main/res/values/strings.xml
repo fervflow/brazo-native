@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Brazo Native</string>
     <string name="wp0_placeholder">Brazo Native\nWP0 empty scaffold</string>
+    <string name="key_service_label">Brazo key capture</string>
+    <string name="key_service_description">Sends physical keyboard keys to the Brazo Linux session while it is on screen and key locking is enabled.</string>
+    <string name="key_service_summary">Capture physical keyboard shortcuts for the Linux session</string>
 </resources>

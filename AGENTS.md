@@ -178,6 +178,26 @@ Full details in `SETUP.md`. Summary:
   owner acceptance** (or explicit authorization to accept them) before
   `sdkmanager` installs platform 36, build-tools and NDK.
 
+### Tablet display rule (owner, 2026-12-25)
+
+Before starting work on the tablet, keep the screen awake and dim it for the
+session:
+
+```bash
+adb shell settings put system screen_off_timeout 2147483647   # never sleep
+adb shell settings put system screen_brightness_mode 0
+adb shell settings put system screen_brightness 51            # ~20%
+```
+
+When the work is finished or paused, restore the 2-minute screen timeout (and
+the tablet's original brightness if it was changed):
+
+```bash
+adb shell settings put system screen_brightness_mode 1
+adb shell settings put system screen_brightness 86
+adb shell settings put system screen_off_timeout 120000
+```
+
 ## 7. Toolchain conventions
 
 - Put Android SDK/NDK and project tools under `brazo-native/.toolchain/`

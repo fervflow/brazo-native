@@ -1,0 +1,17 @@
+configured_conf=[MODE=full
+SIZE=normal
+FLOAT=1
+FLOAT_X=358
+FLOAT_Y=1088
+SPLIT_GAP=32]
+first_show_geom=[x=358
+y=1088
+w=1843
+h=250
+float=1]
+first_show_layer=		Layer 5582c10280: xywh: 358 1088 1843 250, a: 1, namespace: wlroots, pid: 21614
+first_show_xywh=358 1088 1843 250
+first_show_stddev=0.0419115 extra_stddev=0.0419115 diff_vs_extra=0 total_px=460750
+ocr_first=Esc  Ctr  Cmp  Enter  Tab 
+ocr_extra=Esc  Ctr  Cmp  On-screen keyboard shown  Enter  Tab 
+ocr_keyboard_crop=Esc  Ctr  Cmp  Enter  Tab 

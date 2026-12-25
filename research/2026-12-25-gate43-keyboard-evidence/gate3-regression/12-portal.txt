@@ -1,0 +1,11 @@
+(objectpath '/org/freedesktop/portal/desktop/request/1_56/gate3func',)
+Window 556963ef30 -> bash:
+	class: kitty
+	title: bash
+Window 556a0477a0 -> files - Luciole:
+	class: dev.noctalia.luciole
+	title: files - Luciole
+Window 556a0a40f0 -> :
+	class: xdg-desktop-portal-gtk
+	title: 
+portal_windows_after_escape=0

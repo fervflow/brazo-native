@@ -1,0 +1,32 @@
+1920_scale125: res=1920x1200 scale=1.25 geom=[x=0
+y=710
+w=1536
+h=250
+float=0] layer=		Layer 5564c84db0: xywh: 0 710 1536 250, a: 1, namespace: wlroots, pid: 21239
+native_scale_125%: res=2560x1600 scale=1.25 geom_w=2048 geom_y=1030 layer=[		Layer 5564c84db0: xywh: 0 1030 2048 250, a: 1, namespace: wlroots, pid: 21239]
+native_scale_133%: res=2560x1600 scale=1.3333334 geom_w=1920 geom_y=950 layer=[		Layer 5564c84db0: xywh: 0 950 1920 250, a: 1, namespace: wlroots, pid: 21239]
+native_scale_160%: res=2560x1600 scale=1.6 geom_w=1600 geom_y=750 layer=[		Layer 5564c84db0: xywh: 0 750 1600 250, a: 1, namespace: wlroots, pid: 21239]
+native_scale_200%: res=2560x1600 scale=2 geom_w=1280 geom_y=550 layer=[		Layer 5564c84db0: xywh: 0 550 1280 250, a: 1, namespace: wlroots, pid: 21239]
+native_scale_100%: res=2560x1600 scale=1 geom_w=2560 geom_y=1350 layer=[		Layer 5564c84db0: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 21239]
+res_2560×1600: res=2560x1600 scale=1.25 geom_w=2048 geom_y=1030 layer=[		Layer 5564c84db0: xywh: 0 1030 2048 250, a: 1, namespace: wlroots, pid: 21239]
+res_2240×1400: res=2240x1400 scale=1.25 geom_w=1792 geom_y=870 layer=[		Layer 5564c84db0: xywh: 0 870 1792 250, a: 1, namespace: wlroots, pid: 21239]
+res_1920×1200: res=1920x1200 scale=1.25 geom_w=1536 geom_y=710 layer=[		Layer 5564c84db0: xywh: 0 710 1536 250, a: 1, namespace: wlroots, pid: 21239]
+res_1600×1000: res=1600x1000 scale=1.25 geom_w=1280 geom_y=550 layer=[		Layer 5564c84db0: xywh: 0 550 1280 250, a: 1, namespace: wlroots, pid: 21239]
+res_1280×800: res=1280x800 scale=1.25 geom_w=1024 geom_y=390 layer=[		Layer 5564c84db0: xywh: 0 390 1024 250, a: 1, namespace: wlroots, pid: 21239]
+res_960×600: res=960x600 scale=1.25 geom_w=768 geom_y=230 layer=[		Layer 5564c84db0: xywh: 0 230 768 250, a: 1, namespace: wlroots, pid: 21239]
+1920_scale125: res=1920x1200 scale=1.25 geom=[x=0
+y=710
+w=1536
+h=250
+float=0] layer=		Layer 558d732a30: xywh: 0 710 1536 250, a: 1, namespace: wlroots, pid: 8422
+native_scale_125%: res=2560x1600 scale=1.25 geom_w=2048 geom_y=1030 layer=[		Layer 558d732a30: xywh: 0 1030 2048 250, a: 1, namespace: wlroots, pid: 8422]
+native_scale_133%: res=2560x1600 scale=1.3333334 geom_w=1920 geom_y=950 layer=[		Layer 558d732a30: xywh: 0 950 1920 250, a: 1, namespace: wlroots, pid: 8422]
+native_scale_160%: res=2560x1600 scale=1.6 geom_w=1600 geom_y=750 layer=[		Layer 558d732a30: xywh: 0 750 1600 250, a: 1, namespace: wlroots, pid: 8422]
+native_scale_200%: res=2560x1600 scale=2 geom_w=1280 geom_y=550 layer=[		Layer 558d732a30: xywh: 0 550 1280 250, a: 1, namespace: wlroots, pid: 8422]
+native_scale_100%: res=2560x1600 scale=1 geom_w=2560 geom_y=1350 layer=[		Layer 558d732a30: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 8422]
+res_2560×1600: res=2560x1600 scale=1.25 geom_w=2048 geom_y=1030 layer=[		Layer 558d732a30: xywh: 0 1030 2048 250, a: 1, namespace: wlroots, pid: 8422]
+res_2240×1400: res=2240x1400 scale=1.25 geom_w=1792 geom_y=870 layer=[		Layer 558d732a30: xywh: 0 870 1792 250, a: 1, namespace: wlroots, pid: 8422]
+res_1920×1200: res=1920x1200 scale=1.25 geom_w=1536 geom_y=710 layer=[		Layer 558d732a30: xywh: 0 710 1536 250, a: 1, namespace: wlroots, pid: 8422]
+res_1600×1000: res=1600x1000 scale=1.25 geom_w=1280 geom_y=550 layer=[		Layer 558d732a30: xywh: 0 550 1280 250, a: 1, namespace: wlroots, pid: 8422]
+res_1280×800: res=1280x800 scale=1.25 geom_w=1024 geom_y=390 layer=[		Layer 558d732a30: xywh: 0 390 1024 250, a: 1, namespace: wlroots, pid: 8422]
+res_960×600: res=960x600 scale=1.25 geom_w=768 geom_y=230 layer=[		Layer 558d732a30: xywh: 0 230 768 250, a: 1, namespace: wlroots, pid: 8422]

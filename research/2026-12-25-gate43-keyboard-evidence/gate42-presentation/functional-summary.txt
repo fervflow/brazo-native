@@ -1,0 +1,5 @@
+PASS session ready
+PASS fuzzel filter updates visually on the key frame (list dark ratio 0.0127638 -> 0.00108486, window mean 0.953593)
+PASS Kitty shows each typed key on the same frame (diff x=101 px, y=109 px)
+PASS floating keyboard first show already renders keys (stddev=0.0419115, diff vs extra frame=0 px)
+PASS=4 FAIL=0

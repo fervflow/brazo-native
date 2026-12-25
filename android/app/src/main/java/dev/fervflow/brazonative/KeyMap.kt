@@ -55,6 +55,7 @@ object KeyMap {
     const val KEY_LEFTMETA = 125
     const val KEY_RIGHTMETA = 126
     const val KEY_COMPOSE = 127
+    const val KEY_SYSRQ = 99
 
     private val charToEvdev = mapOf(
         'q' to 16, 'w' to 17, 'e' to 18, 'r' to 19, 't' to 20, 'y' to 21,
@@ -70,9 +71,16 @@ object KeyMap {
         '\n' to 28, '\t' to 15,
     )
 
-    fun evdevFromKeyEvent(event: KeyEvent): Int? {
-        if (event.scanCode > 0) return event.scanCode
-        return fromAndroidKeyCode(event.keyCode, event.unicodeChar)
+    /**
+     * Left Alt is the Brazo modifier convention carried over from the original
+     * Brazo desktop: the Linux session binds Super, so a physical left Alt is
+     * translated to Meta/Super while right Alt remains AltGr. Set
+     * [leftAltAsMeta] to false for raw Alt behaviour (for example diagnostics).
+     */
+    fun evdevFromKeyEvent(event: KeyEvent, leftAltAsMeta: Boolean = true): Int? {
+        val code = if (event.scanCode > 0) event.scanCode
+        else fromAndroidKeyCode(event.keyCode, event.unicodeChar)
+        return if (leftAltAsMeta && code == KEY_LEFTALT) KEY_LEFTMETA else code
     }
 
     private fun fromAndroidKeyCode(keyCode: Int, unicode: Int): Int? {
@@ -102,6 +110,17 @@ object KeyMap {
             KeyEvent.KEYCODE_META_RIGHT -> return KEY_RIGHTMETA
             KeyEvent.KEYCODE_CAPS_LOCK -> return KEY_CAPSLOCK
             KeyEvent.KEYCODE_BACK -> return KEY_ESC
+            KeyEvent.KEYCODE_MINUS -> return KEY_MINUS
+            KeyEvent.KEYCODE_EQUALS -> return KEY_EQUAL
+            KeyEvent.KEYCODE_LEFT_BRACKET -> return KEY_LEFTBRACE
+            KeyEvent.KEYCODE_RIGHT_BRACKET -> return KEY_RIGHTBRACE
+            KeyEvent.KEYCODE_BACKSLASH -> return KEY_BACKSLASH
+            KeyEvent.KEYCODE_SEMICOLON -> return KEY_SEMICOLON
+            KeyEvent.KEYCODE_APOSTROPHE -> return KEY_APOSTROPHE
+            KeyEvent.KEYCODE_GRAVE -> return KEY_GRAVE
+            KeyEvent.KEYCODE_COMMA -> return KEY_COMMA
+            KeyEvent.KEYCODE_PERIOD -> return KEY_DOT
+            KeyEvent.KEYCODE_SLASH -> return KEY_SLASH
             KeyEvent.KEYCODE_F1 -> return KEY_F1
             KeyEvent.KEYCODE_F2 -> return 60
             KeyEvent.KEYCODE_F3 -> return 61
@@ -114,6 +133,7 @@ object KeyMap {
             KeyEvent.KEYCODE_F10 -> return KEY_F10
             KeyEvent.KEYCODE_F11 -> return KEY_F11
             KeyEvent.KEYCODE_F12 -> return KEY_F12
+            KeyEvent.KEYCODE_SYSRQ -> return KEY_SYSRQ
         }
         if (keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z) {
             val ch = ('a' + (keyCode - KeyEvent.KEYCODE_A))

@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.system.Os
 import android.util.Log
 import android.view.Gravity
@@ -79,6 +80,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var oskFloating = false
     private var oskSplitGap = 32
     private var oskVisible = false
+    private var keysLocked = true
+    private var keyServiceEnabled = false
     private var oskCtlChannel: FileChannel? = null
     private var outputW = 2560
     private var outputH = 1600
@@ -105,12 +108,30 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         manager.recoverInterruptedUpdate()?.let { Log.i(ImageManager.TAG, it) }
 
         buildUi()
+        KeyCapture.attachWindow(window)
+        KeyCapture.serviceStateListener = {
+            mainHandler.post { if (!isFinishing) updateKeyCaptureState() }
+        }
+        keyServiceEnabled = isKeyServiceEnabled()
+        KeyCapture.updateState(keysLocked, sessionRunning, false, keyServiceEnabled)
+        updateKeyCaptureState()
         startDisplayServer()
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboardManager?.addPrimaryClipChangedListener(clipboardListener)
         startClipboardWatcher()
         refreshStatus()
         handleIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        autoEnableKeyServiceIfAllowed()
+        updateKeyCaptureState()
+    }
+
+    override fun onPause() {
+        KeyCapture.updateState(keysLocked, sessionRunning, false, keyServiceEnabled)
+        super.onPause()
     }
 
     /* ------------------------------------------------------------------ */
@@ -123,6 +144,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         oskSize = prefs.getString("osk_size", "normal") ?: "normal"
         oskFloating = prefs.getBoolean("osk_float", false)
         oskSplitGap = prefs.getInt("osk_split_gap", 32).coerceIn(8, 48)
+        keysLocked = prefs.getBoolean("keys_locked", true)
         displayResW = prefs.getInt("display_res_w", 2560)
         displayResH = prefs.getInt("display_res_h", 1600)
         displayScalePct = normalizeDisplayScalePct(prefs.getInt("display_scale_pct", 100))
@@ -216,12 +238,120 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     worker.execute { writeOskConfFile(oskMode, oskSize, oskFloating, x, y, oskSplitGap) }
                 }
             }
+            override fun onKeysLockChanged(locked: Boolean) {
+                keysLocked = locked
+                prefs.edit().putBoolean("keys_locked", locked).apply()
+                if (locked) {
+                    enableKeyServiceIfPossible(openSettingsIfNeeded = true)
+                }
+                updateKeyCaptureState()
+            }
+            override fun onRequestKeyCaptureSetup() {
+                enableKeyServiceIfPossible(openSettingsIfNeeded = true)
+            }
         })
         overlay.setOskConfig(oskMode, oskSize, oskFloating)
         overlay.setDisplayState(displayResW, displayResH, displayScalePct)
         overlay.setStatusText(getString(R.string.wp0_placeholder))
         buildExtraKeys()
         setContentView(root)
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Physical keyboard capture                                           */
+    /* ------------------------------------------------------------------ */
+
+    private fun keyServiceComponent(): String = "$packageName/${BrazoKeyService::class.java.name}"
+
+    private fun enabledAccessibilityServices(): String =
+        Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+
+    private fun isKeyServiceEnabled(): Boolean {
+        val enabled = enabledAccessibilityServices()
+        val full = keyServiceComponent()
+        val short = "$packageName/.${BrazoKeyService::class.java.simpleName}"
+        val listed = enabled.split(':').any { it == full || it == short }
+        val accessibilityOn = Settings.Secure.getInt(
+            contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0,
+        ) == 1
+        return listed && accessibilityOn
+    }
+
+    private fun autoEnableKeyServiceIfAllowed() {
+        keyServiceEnabled = isKeyServiceEnabled()
+        if (!keysLocked || KeyCapture.nativeSupported || keyServiceEnabled) return
+        if (writeKeyServiceEnabled()) {
+            keyServiceEnabled = isKeyServiceEnabled()
+            Log.i(ImageManager.TAG, "key capture accessibility service auto-enabled")
+        }
+    }
+
+    private fun enableKeyServiceIfPossible(openSettingsIfNeeded: Boolean): Boolean {
+        keyServiceEnabled = isKeyServiceEnabled()
+        if (KeyCapture.nativeSupported || keyServiceEnabled) {
+            updateKeyCaptureState()
+            return true
+        }
+        if (writeKeyServiceEnabled()) {
+            keyServiceEnabled = isKeyServiceEnabled()
+            Log.i(ImageManager.TAG, "key capture accessibility service enabled via WRITE_SECURE_SETTINGS")
+            updateKeyCaptureState()
+            return true
+        }
+        updateKeyCaptureState()
+        if (openSettingsIfNeeded) {
+            Toast.makeText(
+                this,
+                "Enable Brazo key capture under Accessibility settings",
+                Toast.LENGTH_LONG,
+            ).show()
+            try {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } catch (e: Exception) {
+                Log.w(ImageManager.TAG, "cannot open Accessibility settings: ${e.message}")
+            }
+        }
+        return false
+    }
+
+    private fun writeKeyServiceEnabled(): Boolean {
+        return try {
+            val full = keyServiceComponent()
+            val short = "$packageName/.${BrazoKeyService::class.java.simpleName}"
+            val current = enabledAccessibilityServices()
+            val entries = current.split(':').filter { it.isNotBlank() }.toMutableList()
+            if (entries.none { it == full || it == short }) entries.add(full)
+            val updated = entries.joinToString(":")
+            if (updated != current) {
+                Settings.Secure.putString(
+                    contentResolver,
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                    updated,
+                )
+            }
+            Settings.Secure.putString(contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, "1")
+            true
+        } catch (e: SecurityException) {
+            Log.i(ImageManager.TAG, "WRITE_SECURE_SETTINGS not granted; use Accessibility settings")
+            false
+        } catch (e: Exception) {
+            Log.w(ImageManager.TAG, "enabling key capture service failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun updateKeyCaptureState() {
+        keyServiceEnabled = isKeyServiceEnabled()
+        val focused = hasWindowFocus() && !isFinishing
+        KeyCapture.updateState(keysLocked, sessionRunning, focused, keyServiceEnabled)
+        if (::overlay.isInitialized) {
+            overlay.setKeyCaptureState(
+                locked = keysLocked,
+                nativeCapture = KeyCapture.nativeSupported,
+                serviceEnabled = keyServiceEnabled,
+                captureActive = KeyCapture.captureActive,
+            )
+        }
     }
 
     private fun buildExtraKeys() {
@@ -759,6 +889,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) showSystemBarsImmersive()
+        if (::overlay.isInitialized) updateKeyCaptureState()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -882,7 +1013,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             keyCode == KeyEvent.KEYCODE_POWER) {
             return super.dispatchKeyEvent(event)
         }
-        val evdev = KeyMap.evdevFromKeyEvent(event) ?: return super.dispatchKeyEvent(event)
+        val evdev = KeyMap.evdevFromKeyEvent(event, leftAltAsMeta = true)
+            ?: return super.dispatchKeyEvent(event)
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {
                 if (event.repeatCount == 0) {
@@ -950,6 +1082,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 sessionHandle = null
                 SessionService.stop(this)
                 stopAudioBridge()
+                updateKeyCaptureState()
                 releaseAllStickyModifiers()
                 oskVisible = false
                 overlay.setRunning(false)
@@ -970,6 +1103,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         sessionHandle = handle
         sessionRunning = true
+        updateKeyCaptureState()
         startAudioBridge()
         oskVisible = false
         overlay.setRunning(true)
@@ -1021,6 +1155,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 // stop script and have its new session killed by the old cleanup.
                 sessionRunning = false
                 sessionStopping = false
+                updateKeyCaptureState()
                 oskVisible = false
                 overlay.setRunning(false)
                 overlay.setKeyboardVisible(false)
@@ -1034,6 +1169,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onDestroy() {
         clipboardPolling = false
         clipboardManager?.removePrimaryClipChangedListener(clipboardListener)
+        KeyCapture.serviceStateListener = null
+        KeyCapture.detachWindow()
         val handle = sessionHandle
         sessionHandle = null
         sessionRunning = false

@@ -1,0 +1,857 @@
+  PID  PPID NAME                        ARGS                       
+    1     0 init                        init second_stage
+    2     0 [kthreadd]                  [kthreadd]
+    3     2 [rcu_gp]                    [rcu_gp]
+    4     2 [slub_flushwq]              [slub_flushwq]
+    5     2 [netns]                     [netns]
+    9     2 [mm_percpu_wq]              [mm_percpu_wq]
+   11     2 [rcu_tasks_kthread]         [rcu_tasks_kthread]
+   12     2 [rcu_tasks_trace_kthread]   [rcu_tasks_trace_kthread]
+   13     2 [ksoftirqd/0]               [ksoftirqd/0]
+   14     2 [rcu_preempt]               [rcu_preempt]
+   15     2 [rcuog/0]                   [rcuog/0]
+   16     2 [rcuop/0]                   [rcuop/0]
+   17     2 [rcub/0]                    [rcub/0]
+   18     2 [rcu_exp_gp_kthread_worker] [rcu_exp_gp_kthread_worker]
+   19     2 [rcu_exp_par_gp_kthread_worker] [rcu_exp_par_gp_kthread_worker]
+   20     2 [migration/0]               [migration/0]
+   21     2 [idle_inject/0]             [idle_inject/0]
+   23     2 [cpuhp/0]                   [cpuhp/0]
+   24     2 [cpuhp/1]                   [cpuhp/1]
+   25     2 [idle_inject/1]             [idle_inject/1]
+   26     2 [migration/1]               [migration/1]
+   27     2 [ksoftirqd/1]               [ksoftirqd/1]
+   30     2 [rcuop/1]                   [rcuop/1]
+   31     2 [cpuhp/2]                   [cpuhp/2]
+   32     2 [idle_inject/2]             [idle_inject/2]
+   33     2 [migration/2]               [migration/2]
+   34     2 [ksoftirqd/2]               [ksoftirqd/2]
+   37     2 [rcuop/2]                   [rcuop/2]
+   38     2 [cpuhp/3]                   [cpuhp/3]
+   39     2 [idle_inject/3]             [idle_inject/3]
+   40     2 [migration/3]               [migration/3]
+   41     2 [ksoftirqd/3]               [ksoftirqd/3]
+   44     2 [rcuop/3]                   [rcuop/3]
+   45     2 [cpuhp/4]                   [cpuhp/4]
+   46     2 [idle_inject/4]             [idle_inject/4]
+   47     2 [migration/4]               [migration/4]
+   48     2 [ksoftirqd/4]               [ksoftirqd/4]
+   51     2 [rcuog/4]                   [rcuog/4]
+   52     2 [rcuop/4]                   [rcuop/4]
+   53     2 [cpuhp/5]                   [cpuhp/5]
+   54     2 [idle_inject/5]             [idle_inject/5]
+   55     2 [migration/5]               [migration/5]
+   56     2 [ksoftirqd/5]               [ksoftirqd/5]
+   59     2 [rcuop/5]                   [rcuop/5]
+   60     2 [cpuhp/6]                   [cpuhp/6]
+   61     2 [idle_inject/6]             [idle_inject/6]
+   62     2 [migration/6]               [migration/6]
+   63     2 [ksoftirqd/6]               [ksoftirqd/6]
+   66     2 [rcuop/6]                   [rcuop/6]
+   67     2 [cpuhp/7]                   [cpuhp/7]
+   68     2 [idle_inject/7]             [idle_inject/7]
+   69     2 [migration/7]               [migration/7]
+   70     2 [ksoftirqd/7]               [ksoftirqd/7]
+   73     2 [rcuop/7]                   [rcuop/7]
+   74     2 [inet_frag_wq]              [inet_frag_wq]
+   75     2 [kauditd]                   [kauditd]
+   76     2 [khungtaskd]                [khungtaskd]
+   77     2 [oom_reaper]                [oom_reaper]
+   78     2 [writeback]                 [writeback]
+   79     2 [kcompactd0]                [kcompactd0]
+   80     2 [khugepaged]                [khugepaged]
+   81     2 [kblockd]                   [kblockd]
+   82     2 [blkcg_punt_bio]            [blkcg_punt_bio]
+   83     2 [edac-poller]               [edac-poller]
+   84     2 [devfreq_wq]                [devfreq_wq]
+   85     2 [watchdogd]                 [watchdogd]
+   91     2 [kswapd0]                   [kswapd0]
+   93     2 [erofs_worker/0]            [erofs_worker/0]
+   94     2 [erofs_worker/1]            [erofs_worker/1]
+   95     2 [erofs_worker/2]            [erofs_worker/2]
+   96     2 [erofs_worker/3]            [erofs_worker/3]
+   97     2 [erofs_worker/4]            [erofs_worker/4]
+   98     2 [erofs_worker/5]            [erofs_worker/5]
+   99     2 [erofs_worker/6]            [erofs_worker/6]
+  100     2 [erofs_worker/7]            [erofs_worker/7]
+  101     2 [kthrotld]                  [kthrotld]
+  103     2 [dmabuf-deferred-free-worker] [dmabuf-deferred-free-worker]
+  104     2 [nvme-wq]                   [nvme-wq]
+  105     2 [nvme-reset-wq]             [nvme-reset-wq]
+  106     2 [nvme-delete-wq]            [nvme-delete-wq]
+  107     2 [uas]                       [uas]
+  108     2 [dm_bufio_cache]            [dm_bufio_cache]
+  109     2 [hwrng]                     [hwrng]
+  110     2 [irq/16-gh_msgq_rx]         [irq/16-gh_msgq_rx]
+  112     2 [mld]                       [mld]
+  114     2 [ipv6_addrconf]             [ipv6_addrconf]
+  130     2 [g_reclaim_thread]          [g_reclaim_thread]
+  132     2 [lb:g_manager]              [lb:g_manager]
+  133     2 [miev_workqueue]            [miev_workqueue]
+  146     2 [fboost_thread]             [fboost_thread]
+  163     2 [qcom,system-pool-refill-thread] [qcom,system-pool-refill-thread]
+  174     2 [irq/24-bcl-lvl0]           [irq/24-bcl-lvl0]
+  175     2 [irq/25-bcl-lvl1]           [irq/25-bcl-lvl1]
+  176     2 [irq/27-bcl-lvl2]           [irq/27-bcl-lvl2]
+  177     2 [qrtr_ns]                   [qrtr_ns]
+  178     2 [irq/28-bcl-lvl0]           [irq/28-bcl-lvl0]
+  179     2 [irq/29-bcl-lvl1]           [irq/29-bcl-lvl1]
+  180     2 [irq/30-bcl-lvl2]           [irq/30-bcl-lvl2]
+  189     2 [gh-watchdog]               [gh-watchdog]
+  190     2 [irq/33-qcom,qmp-tme]       [irq/33-qcom,qmp-tme]
+  191     2 [mem_buf_trusted_vm_rcvr]   [mem_buf_trusted_vm_rcvr]
+  192     2 [irq/34-c228000.tsens0]     [irq/34-c228000.tsens0]
+  193     2 [irq/35-c228000.tsens0]     [irq/35-c228000.tsens0]
+  194     2 [irq/36-c229000.tsens1]     [irq/36-c229000.tsens1]
+  195     2 [irq/37-c229000.tsens1]     [irq/37-c229000.tsens1]
+  204     2 [migt_thread]               [migt_thread]
+  221     2 [irq/39-dcvsh-irq-0]        [irq/39-dcvsh-irq-0]
+  222     2 [irq/40-dcvsh-irq-4]        [irq/40-dcvsh-irq-4]
+  223     2 [irq/41-dcvsh-irq-7]        [irq/41-dcvsh-irq-7]
+  225     2 [halt_drain_rqs]            [halt_drain_rqs]
+  226     2 [core_ctl]                  [core_ctl]
+  228     2 [irq/43-arm-smmu-context-fault] [irq/43-arm-smmu-context-fault]
+  231     2 [irq/44-arm-smmu-context-fault] [irq/44-arm-smmu-context-fault]
+  235     2 [scsi_eh_0]                 [scsi_eh_0]
+  236     2 [scsi_tmf_0]                [scsi_tmf_0]
+  242     2 [qc_ufs_qos_swq]            [qc_ufs_qos_swq]
+  243     2 [ufs_eh_wq_0]               [ufs_eh_wq_0]
+  244     2 [ufs_clk_gating_]           [ufs_clk_gating_]
+  245     2 [irq/45-arm-smmu-context-fault] [irq/45-arm-smmu-context-fault]
+  246     2 [irq/47-arm-smmu-context-fault] [irq/47-arm-smmu-context-fault]
+  247     2 [irq/142-8804000.sdhci]     [irq/142-8804000.sdhci]
+  248     2 [sdhci_msm_gener]           [sdhci_msm_gener]
+  249     2 [sdhci]                     [sdhci]
+  250     2 [irq/140-mmc1]              [irq/140-mmc1]
+  251     2 [irq/143-8804000.sdhci cd]  [irq/143-8804000.sdhci cd]
+  253     2 [f2fs_ckpt-8:9]             [f2fs_ckpt-8:9]
+  254     2 [f2fs_flush-8:9]            [f2fs_flush-8:9]
+  255     2 [f2fs_discard-8:9]          [f2fs_discard-8:9]
+  256     2 [f2fs_gc-8:9]               [f2fs_gc-8:9]
+  257     2 [kdmflush/254:0]            [kdmflush/254:0]
+  258     2 [kdmflush/254:1]            [kdmflush/254:1]
+  259     2 [kdmflush/254:2]            [kdmflush/254:2]
+  260     2 [kdmflush/254:3]            [kdmflush/254:3]
+  261     2 [kdmflush/254:4]            [kdmflush/254:4]
+  262     2 [kdmflush/254:5]            [kdmflush/254:5]
+  263     2 [kdmflush/254:6]            [kdmflush/254:6]
+  264     2 [kdmflush/254:7]            [kdmflush/254:7]
+  265     2 [kdmflush/254:8]            [kdmflush/254:8]
+  266     2 [kdmflush/254:9]            [kdmflush/254:9]
+  267     2 [kdmflush/254:10]           [kdmflush/254:10]
+  268     2 [kdmflush/254:11]           [kdmflush/254:11]
+  269     2 [kdmflush/254:12]           [kdmflush/254:12]
+  270     2 [kdmflush/254:13]           [kdmflush/254:13]
+  271     2 [kdmflush/254:14]           [kdmflush/254:14]
+  272     2 [kdmflush/254:15]           [kdmflush/254:15]
+  273     2 [kdmflush/254:16]           [kdmflush/254:16]
+  274     2 [kverityd]                  [kverityd]
+  275     2 [kdmflush/254:17]           [kdmflush/254:17]
+  276     2 [kverityd]                  [kverityd]
+  277     2 [kdmflush/254:18]           [kdmflush/254:18]
+  278     2 [kverityd]                  [kverityd]
+  280     2 [kdmflush/254:19]           [kdmflush/254:19]
+  281     2 [kverityd]                  [kverityd]
+  282     2 [kdmflush/254:20]           [kdmflush/254:20]
+  283     2 [kverityd]                  [kverityd]
+  284     2 [kdmflush/254:21]           [kdmflush/254:21]
+  285     2 [kverityd]                  [kverityd]
+  286     2 [kdmflush/254:22]           [kdmflush/254:22]
+  287     2 [kverityd]                  [kverityd]
+  288     2 [kdmflush/254:23]           [kdmflush/254:23]
+  289     2 [kverityd]                  [kverityd]
+  294     1 init                        init subcontext u:r:vendor_init:s0 18
+  295     1 ueventd                     ueventd
+  342     2 [kdmflush/254:24]           [kdmflush/254:24]
+  343     2 [kdmflush/254:25]           [kdmflush/254:25]
+  344     2 [kdmflush/254:26]           [kdmflush/254:26]
+  345     2 [kdmflush/254:27]           [kdmflush/254:27]
+  346     2 [kdmflush/254:28]           [kdmflush/254:28]
+  347     2 [kdmflush/254:29]           [kdmflush/254:29]
+  348     2 [kdmflush/254:30]           [kdmflush/254:30]
+  349     2 [kdmflush/254:31]           [kdmflush/254:31]
+  350     2 [kdmflush/254:32]           [kdmflush/254:32]
+  351     2 [kdmflush/254:33]           [kdmflush/254:33]
+  352     2 [kdmflush/254:34]           [kdmflush/254:34]
+  353     2 [kdmflush/254:35]           [kdmflush/254:35]
+  355     2 [kdmflush/254:37]           [kdmflush/254:37]
+  356     2 [kdmflush/254:38]           [kdmflush/254:38]
+  357     2 [kdmflush/254:39]           [kdmflush/254:39]
+  358     2 [kdmflush/254:40]           [kdmflush/254:40]
+  359     2 [kdmflush/254:41]           [kdmflush/254:41]
+  363     2 [kdmflush/254:45]           [kdmflush/254:45]
+  364     2 [kdmflush/254:46]           [kdmflush/254:46]
+  365     2 [kdmflush/254:47]           [kdmflush/254:47]
+  367     2 [kdmflush/254:49]           [kdmflush/254:49]
+  368     2 [kdmflush/254:50]           [kdmflush/254:50]
+  369     2 [kdmflush/254:51]           [kdmflush/254:51]
+  370     2 [kdmflush/254:52]           [kdmflush/254:52]
+  371     2 [kdmflush/254:53]           [kdmflush/254:53]
+  372     2 [kdmflush/254:54]           [kdmflush/254:54]
+  374     2 [kdmflush/254:56]           [kdmflush/254:56]
+  376     2 [kdmflush/254:58]           [kdmflush/254:58]
+  384     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+  385     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+  386     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+  388     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+  389     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+  402  1758 com.google.android.googlequicksearchbox:search com.google.android.googlequicksearchbox:search
+  455  1180 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  460     2 [krfcommd]                  [krfcommd]
+  463     1 prng_seeder                 prng_seeder
+  487     1 audioadsprpcd               audioadsprpcd audiopd
+  538     2 [irq/48-arm-smmu-context-fault] [irq/48-arm-smmu-context-fault]
+  542     2 [irq/145-qcom,smp2p-adsp]   [irq/145-qcom,smp2p-adsp]
+  546     2 [irq/49-arm-smmu-context-fault] [irq/49-arm-smmu-context-fault]
+  553     2 [irq/152-qcom,smp2p-cdsp]   [irq/152-qcom,smp2p-cdsp]
+  554     2 [irq/159-qcom,smp2p-modem]  [irq/159-qcom,smp2p-modem]
+  555     2 [irq/160-qcom,smp2p-wpss]   [irq/160-qcom,smp2p-wpss]
+  569     2 [msm_perf:events_notify]    [msm_perf:events_notify]
+  573     2 [kworker/1:3H-kblockd]      [kworker/1:3H-kblockd]
+  577     2 [bwmon_wq]                  [bwmon_wq]
+  578     2 [irq/161-24091000.qcom,bwmon-ddr] [irq/161-24091000.qcom,bwmon-ddr]
+  597     2 [cpucp_wq]                  [cpucp_wq]
+  795     2 [memlat_wq]                 [memlat_wq]
+  798     2 [khvcd]                     [khvcd]
+  801     2 [cfg80211]                  [cfg80211]
+  802     2 [sipa_0]                    [sipa_0]
+  803     2 [sipa_1]                    [sipa_1]
+  804     2 [sipa_2]                    [sipa_2]
+  805     2 [sipa_3]                    [sipa_3]
+  806     2 [mpcie_wq]                  [mpcie_wq]
+  807     2 [cdsprm-wq]                 [cdsprm-wq]
+  808     2 [cdsprm-wq-delay]           [cdsprm-wq-delay]
+  809     2 [smcinvoke_shmbridge_postprocess] [smcinvoke_shmbridge_postprocess]
+  810     2 [uaudio_svc]                [uaudio_svc]
+  811     2 [irq/195-q6v5 wdog]         [irq/195-q6v5 wdog]
+  812     2 [irq/50-arm-smmu-context-fault] [irq/50-arm-smmu-context-fault]
+  814     2 [smcinvoke_object_postprocess] [smcinvoke_object_postprocess]
+  815     2 [smcinvoke_adci_thread]     [smcinvoke_adci_thread]
+  817     2 [irq/196-regulator-ocp]     [irq/196-regulator-ocp]
+  818     1 logd                        logd
+  821     2 [mi_mempool]                [mi_mempool]
+  822     2 [irq/51-arm-smmu-context-fault] [irq/51-arm-smmu-context-fault]
+  824     1 lmkd                        lmkd
+  825     2 [irq/204-pmic_pwrkey]       [irq/204-pmic_pwrkey]
+  827     2 [spi0]                      [spi0]
+  838     2 [irq/232-pmic_resin]        [irq/232-pmic_resin]
+  841     2 [irq/231-qcom,temp-alarm]   [irq/231-qcom,temp-alarm]
+  842     2 [irq/233-q6v5 wdog]         [irq/233-q6v5 wdog]
+  845     2 [irq/241-q6v5 wdog]         [irq/241-q6v5 wdog]
+  849     2 [irq/242-pmic_pwrkey_bark]  [irq/242-pmic_pwrkey_bark]
+  854     2 [irq/243-pmic_pwrkey_resin_bark] [irq/243-pmic_pwrkey_resin_bark]
+  856     2 [soc:frsm_amp]              [soc:frsm_amp]
+  867     2 [qcrypto_seq_res]           [qcrypto_seq_res]
+  868     2 [irq/52-arm-smmu-context-fault] [irq/52-arm-smmu-context-fault]
+  869     1 servicemanager              servicemanager
+  870     2 [pmic_glink_rx]             [pmic_glink_rx]
+  872     2 [pdr_notifier_wq]           [pdr_notifier_wq]
+  873     2 [pmic_glink_rx]             [pmic_glink_rx]
+  875     2 [pdr_notifier_wq]           [pdr_notifier_wq]
+  876     2 [7-0034]                    [7-0034]
+  877     2 [ngd_master]                [ngd_master]
+  878     2 [7-0035]                    [7-0035]
+  879     2 [7-0036]                    [7-0036]
+  883     2 [7-0037]                    [7-0037]
+  884     2 [irq/53-arm-smmu-context-fault] [irq/53-arm-smmu-context-fault]
+  887     1 hwservicemanager            hwservicemanager
+  890     2 [pm_workq]                  [pm_workq]
+  892     1 vndservicemanager           vndservicemanager /dev/vndbinder
+  893     2 [batch_workq]               [batch_workq]
+  895     2 [irq/253-msm-vidc]          [irq/253-msm-vidc]
+  896     2 [adspsleepmon-worker]       [adspsleepmon-worker]
+  897     2 [pdr_notifier_wq]           [pdr_notifier_wq]
+  898     2 [irq/54-arm-smmu-context-fault] [irq/54-arm-smmu-context-fault]
+  899     2 [irq/55-arm-smmu-context-fault] [irq/55-arm-smmu-context-fault]
+  902     2 [irq/56-arm-smmu-context-fault] [irq/56-arm-smmu-context-fault]
+  903     2 [irq/57-arm-smmu-context-fault] [irq/57-arm-smmu-context-fault]
+  904     2 [pdr_notifier_wq]           [pdr_notifier_wq]
+  906     2 [irq/58-arm-smmu-context-fault] [irq/58-arm-smmu-context-fault]
+  908     2 [irq/59-arm-smmu-context-fault] [irq/59-arm-smmu-context-fault]
+  909     2 [irq/60-arm-smmu-context-fault] [irq/60-arm-smmu-context-fault]
+  910     2 [irq/61-arm-smmu-context-fault] [irq/61-arm-smmu-context-fault]
+  911     2 [kgsl-workqueue]            [kgsl-workqueue]
+  912     2 [irq/62-arm-smmu-context-fault] [irq/62-arm-smmu-context-fault]
+  913     2 [kgsl-lockless-w]           [kgsl-lockless-w]
+  915     2 [irq/63-arm-smmu-context-fault] [irq/63-arm-smmu-context-fault]
+  916     2 [irq/256-pwr_event_irq]     [irq/256-pwr_event_irq]
+  917     2 [irq/64-arm-smmu-context-fault] [irq/64-arm-smmu-context-fault]
+  918     2 [irq/257-dp_hs_phy_irq]     [irq/257-dp_hs_phy_irq]
+  920     2 [irq/258-dm_hs_phy_irq]     [irq/258-dm_hs_phy_irq]
+  922     2 [irq/259-ss_phy_irq]        [irq/259-ss_phy_irq]
+  924     2 [irq/65-arm-smmu-context-fault] [irq/65-arm-smmu-context-fault]
+  929     2 [irq/66-arm-smmu-context-fault] [irq/66-arm-smmu-context-fault]
+  930     2 [irq/67-arm-smmu-context-fault] [irq/67-arm-smmu-context-fault]
+  931     2 [irq/68-arm-smmu-context-fault] [irq/68-arm-smmu-context-fault]
+  932     2 [irq/69-arm-smmu-context-fault] [irq/69-arm-smmu-context-fault]
+  933     2 [irq/70-arm-smmu-context-fault] [irq/70-arm-smmu-context-fault]
+  935     2 [cds_recovery_wo]           [cds_recovery_wo]
+  936     2 [wlan_logging_thread]       [wlan_logging_thread]
+  937     2 [irq/71-arm-smmu-context-fault] [irq/71-arm-smmu-context-fault]
+  938     2 [irq/261-qcom,temp-alarm]   [irq/261-qcom,temp-alarm]
+  939     2 [irq/72-arm-smmu-context-fault] [irq/72-arm-smmu-context-fault]
+  940     2 [irq/73-arm-smmu-context-fault] [irq/73-arm-smmu-context-fault]
+  941     2 [irq/74-arm-smmu-context-fault] [irq/74-arm-smmu-context-fault]
+  942     2 [irq/262-pm8550vs-c-temp-alarm] [irq/262-pm8550vs-c-temp-alarm]
+  945     2 [irq/75-arm-smmu-context-fault] [irq/75-arm-smmu-context-fault]
+  947     2 [irq/76-arm-smmu-context-fault] [irq/76-arm-smmu-context-fault]
+  948     2 [irq/263-pmxr2230-temp-alarm] [irq/263-pmxr2230-temp-alarm]
+  950     2 [irq/165-arm-smmu-context-fault] [irq/165-arm-smmu-context-fault]
+  952     2 [irq/167-arm-smmu-context-fault] [irq/167-arm-smmu-context-fault]
+  955     2 [irq/168-arm-smmu-context-fault] [irq/168-arm-smmu-context-fault]
+  957     2 [irq/77-arm-smmu-context-fault] [irq/77-arm-smmu-context-fault]
+  959     2 [byte-cntr]                 [byte-cntr]
+  960     2 [irq/78-arm-smmu-context-fault] [irq/78-arm-smmu-context-fault]
+  961     2 [kgsl-events]               [kgsl-events]
+  963     2 [psimon]                    [psimon]
+  964     2 [kgsl_devfreq_wq]           [kgsl_devfreq_wq]
+  966     2 [kgsl_hwsched]              [kgsl_hwsched]
+  967     2 [irq/46-arm-smmu-context-fault] [irq/46-arm-smmu-context-fault]
+  968     2 [irq/79-arm-smmu-context-fault] [irq/79-arm-smmu-context-fault]
+  969     1 android.hardware.security.keymint-service-qti android.hardware.security.keymint-service-qti
+  971     1 qseecomd                    qseecomd
+  972     2 [dsi_post_cmd_tx]           [dsi_post_cmd_tx]
+  973     1 vendor.qti.hardware.qseecom@1.0-service vendor.qti.hardware.qseecom@1.0-service
+  977     2 [drm_dp]                    [drm_dp]
+  978     2 [disp_feature:0]            [disp_feature:0]
+  980     2 [irq/270-NVT-ts]            [irq/270-NVT-ts]
+  981     1 vold                        vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+  982     2 [nvt_fwu_wq]                [nvt_fwu_wq]
+  983     2 [irq/271-esd_err_irq]       [irq/271-esd_err_irq]
+  984     2 [irq/272-esd_err_irq_second] [irq/272-esd_err_irq_second]
+  985     2 [nvt_esd_check_w]           [nvt_esd_check_w]
+  986     2 [sdm_dp_audio_no]           [sdm_dp_audio_no]
+  987     2 [hdcp_1x_1]                 [hdcp_1x_1]
+  988     2 [hdcp_2x]                   [hdcp_2x]
+  989     2 [dp_hdcp2p2]                [dp_hdcp2p2]
+  990     2 [crtc_commit:144]           [crtc_commit:144]
+  991     2 [crtc_event:144]            [crtc_event:144]
+  992     2 [crtc_commit:208]           [crtc_commit:208]
+  993     2 [crtc_event:208]            [crtc_event:208]
+  994     2 [crtc_commit:217]           [crtc_commit:217]
+  995     2 [crtc_event:217]            [crtc_event:217]
+  996     2 [pp_event]                  [pp_event]
+  997     2 [card0-crtc0]               [card0-crtc0]
+  998     2 [card0-crtc1]               [card0-crtc1]
+  999     2 [card0-crtc2]               [card0-crtc2]
+ 1005     2 [jbd2/sdf6-8]               [jbd2/sdf6-8]
+ 1006     2 [kdmflush/254:61]           [kdmflush/254:61]
+ 1008     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1011     2 [jbd2/sde9-8]               [jbd2/sde9-8]
+ 1012     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1016     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1022  1758 com.google.android.apps.messaging com.google.android.apps.messaging
+ 1030     2 [screen_state_wq]           [screen_state_wq]
+ 1031     2 [irq/277-flash_all_ramp_up] [irq/277-flash_all_ramp_up]
+ 1032     2 [irq/278-flash_all_ramp_down] [irq/278-flash_all_ramp_down]
+ 1033     2 [irq/279-flash_fault]       [irq/279-flash_fault]
+ 1036     2 [irq/80-arm-smmu-context-fault] [irq/80-arm-smmu-context-fault]
+ 1037     2 [irq/81-arm-smmu-context-fault] [irq/81-arm-smmu-context-fault]
+ 1038     2 [irq/82-arm-smmu-context-fault] [irq/82-arm-smmu-context-fault]
+ 1039     2 [irq/83-arm-smmu-context-fault] [irq/83-arm-smmu-context-fault]
+ 1040     2 [cam-cpas]                  [cam-cpas]
+ 1041     2 [qcom,cam_virtua]           [qcom,cam_virtua]
+ 1042     2 [rt-cdm0_0]                 [rt-cdm0_0]
+ 1043     2 [rt-cdm0_1]                 [rt-cdm0_1]
+ 1044     2 [rt-cdm0_2]                 [rt-cdm0_2]
+ 1045     2 [rt-cdm0_3]                 [rt-cdm0_3]
+ 1046     2 [rt-cdm1_0]                 [rt-cdm1_0]
+ 1047     2 [rt-cdm1_1]                 [rt-cdm1_1]
+ 1048     2 [rt-cdm1_2]                 [rt-cdm1_2]
+ 1049     2 [rt-cdm1_3]                 [rt-cdm1_3]
+ 1050     2 [irq/289-CCI0]              [irq/289-CCI0]
+ 1051     2 [cam_cci_wq]                [cam_cci_wq]
+ 1052     2 [cam_cci_wq]                [cam_cci_wq]
+ 1053     2 [irq/290-CCI1]              [irq/290-CCI1]
+ 1054     2 [cam_cci_wq]                [cam_cci_wq]
+ 1055     2 [cam_cci_wq]                [cam_cci_wq]
+ 1103     1 hypsys_system               hypsys_system
+ 1106     1 android.system.suspend-service android.system.suspend-service
+ 1107     1 keystore2                   keystore2 /data/misc/keystore
+ 1108     1 android.hardware.boot-service.qti android.hardware.boot-service.qti
+ 1109     1 sscrpcd                     sscrpcd sensorspd
+ 1136     1 hypsys_vendor               hypsys_vendor
+ 1169     2 [f2fs_flush-254:61]         [f2fs_flush-254:61]
+ 1170     2 [f2fs_discard-254:61]       [f2fs_discard-254:61]
+ 1174     2 [f2fs_gc-254:61]            [f2fs_gc-254:61]
+ 1180  1758 webview_zygote              webview_zygote
+ 1200     1 tombstoned                  tombstoned
+ 1251     2 [kverityd]                  [kverityd]
+ 1252     2 [kverityd]                  [kverityd]
+ 1253     2 [kverityd]                  [kverityd]
+ 1254     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1255     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1256     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1257     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1258     2 [kverityd]                  [kverityd]
+ 1259     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1260     2 [kverityd]                  [kverityd]
+ 1261     2 [kverityd]                  [kverityd]
+ 1262     2 [kverityd]                  [kverityd]
+ 1263     2 [kverityd]                  [kverityd]
+ 1264     2 [kverityd]                  [kverityd]
+ 1265     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1266     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1267     2 [kverityd]                  [kverityd]
+ 1269     2 [kverityd]                  [kverityd]
+ 1270     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1271     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1272     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1273     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1274     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1275     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1276     2 [kverityd]                  [kverityd]
+ 1277     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1278     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1279     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1280     2 [kverityd]                  [kverityd]
+ 1281     2 [kverityd]                  [kverityd]
+ 1282     2 [kverityd]                  [kverityd]
+ 1283     2 [kverityd]                  [kverityd]
+ 1284     2 [kverityd]                  [kverityd]
+ 1285     2 [kverityd]                  [kverityd]
+ 1286     2 [kverityd]                  [kverityd]
+ 1287     2 [kverityd]                  [kverityd]
+ 1288     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1289     2 [kverityd]                  [kverityd]
+ 1290     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1291     2 [kverityd]                  [kverityd]
+ 1292     2 [kverityd]                  [kverityd]
+ 1293     2 [kverityd]                  [kverityd]
+ 1295     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1297     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1298     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1299     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1300     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1301     2 [kverityd]                  [kverityd]
+ 1302     2 [kverityd]                  [kverityd]
+ 1303     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1304     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1305     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1306     2 [kverityd]                  [kverityd]
+ 1307     2 [kverityd]                  [kverityd]
+ 1308     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1309     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1310     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1311     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1312     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1314     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1315     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1316     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1317     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1318     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1319     2 [ext4-rsv-conver]           [ext4-rsv-conver]
+ 1353     2 [kworker/7:3H-kverityd]     [kworker/7:3H-kverityd]
+ 1354     2 [kworker/7:5H-kverityd]     [kworker/7:5H-kverityd]
+ 1366     2 [kworker/4:4H-kverityd]     [kworker/4:4H-kverityd]
+ 1370     2 [kworker/7:6H-kverityd]     [kworker/7:6H-kverityd]
+ 1405     1 ipacm                       ipacm
+ 1421     1 qsap_voiceui                qsap_voiceui
+ 1433  1758 dev.fervflow.brazonative    dev.fervflow.brazonative
+ 1501     2 [kworker/1:4H-kverityd]     [kworker/1:4H-kverityd]
+ 1524  1433 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 dbus-run-session /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/dbus-run-session -- bash -c ?set -u?RT="$XDG_RUNTIME_DIR"?HOST_RUN="$BRAZO_HOST_RUN"?HOME_DIR="$HOME"?SESSION_LOG="$HOME/brazo-session.log"??# Host audio bridge reads raw S16LE 48 kHz stereo PCM from this FIFO. The app?# may already have opened it, so never unlink/recreate an existing FIFO.?FIFO="$HOST_RUN/brazo-audio.fifo"?if [ ! -p "$FIFO" ]; then?    mkfifo -m 600 "$FIFO"?fi?chmod 600 "$FIFO" 2>/dev/null || true??cat > "$HOST_RUN/session-env.sh" <<EOF?export DBUS_SESSION_BUS_ADDRESS=$(printf %q "$DBUS_SESSION_BUS_ADDRESS")?export PULSE_SERVER=unix:$RT/pulse/native?export XDG_RUNTIME_DIR=$RT?export BRAZO_HOST_RUN=$HOST_RUN?export WAYLAND
+ 1574  1524 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 dbus-daemon /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/dbus-daemon --nofork --print-address 4 --session
+ 1575  1524 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/bin/start-hyprland /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/start-hyprland --path /usr/bin/Hyprland -- --config /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/etc/brazo/hypr/hyprland.lua
+ 1585  1575 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 pipewire /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/pipewire
+ 1586  1575 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wireplumber /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/wireplumber
+ 1599  1575 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 pulseaudio /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/pulseaudio -n -F /tmp/brazo-run/pulseaudio.pa --daemonize=no --exit-idle-time=-1 --log-target=stderr
+ 1603     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/gvfs:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/gvfsd /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/gvfsd
+ 1604     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/gnome-keyring/devel:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 gnome-keyring-daemon /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/gnome-keyring-daemon --unlock --components=secrets
+ 1632     2 [kworker/7:7H-kblockd]      [kworker/7:7H-kblockd]
+ 1633  1575 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/bin/Hyprland /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/Hyprland --watchdog-fd 4 --config /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/etc/brazo/hypr/hyprland.lua
+ 1638  1633 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/bin/Hyprland /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/Hyprland --watchdog-fd 4 --config /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/etc/brazo/hypr/hyprland.lua
+ 1651     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/dconf-service /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/dconf-service
+ 1657  1633 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 Xwayland /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/Xwayland :0 -rootless -core -listenfd 31 -listenfd 32 -displayfd 44 -wm 41
+ 1659  1633 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /bin/sh /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/bin/dash -c kitty
+ 1660  1633 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /bin/sh /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/bin/dash -c /usr/local/bin/brazo-clipboard-bridge
+ 1664  1659 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 kitty /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/kitty
+ 1668  1660 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /bin/bash /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/bin/bash /usr/local/bin/brazo-clipboard-bridge
+ 1677  1668 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wl-paste /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/wl-paste --watch /usr/local/bin/brazo-clipboard-bridge --export
+ 1683     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/xdg-desktop-portal /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/xdg-desktop-portal
+ 1706     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/xdg-permission-store /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/xdg-permission-store
+ 1711     1 time_daemon                 time_daemon
+ 1713     1 vendor.xiaomi.hardware.mimd@2.0-service vendor.xiaomi.hardware.mimd@2.0-service
+ 1747     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/xdg-desktop-portal-gtk /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/xdg-desktop-portal-gtk
+ 1751     2 [kdmflush/254:62]           [kdmflush/254:62]
+ 1752     2 [kdmflush/254:63]           [kdmflush/254:63]
+ 1753     2 [kverityd]                  [kverityd]
+ 1755     1 netd                        netd
+ 1757     1 statsd                      statsd
+ 1758     1 zygote64                    zygote64
+ 1759     2 [at_usb0]                   [at_usb0]
+ 1760     2 [at_usb1]                   [at_usb1]
+ 1761     2 [at_usb2]                   [at_usb2]
+ 1762     2 [qdss]                      [qdss]
+ 1763     2 [qdss_mdm]                  [qdss_mdm]
+ 1764     2 [qdss_sw]                   [qdss_sw]
+ 1797     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/at-spi-bus-launcher /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/at-spi-bus-launcher
+ 1805  1797 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/bin/dbus-daemon /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 11 --address=unix:path=/tmp/brazo-run/at-spi/bus_0
+ 1806  1664 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/bin/kitten /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/kitten __atexit__
+ 1813  1664 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 zsh /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/zsh
+ 1821     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/at-spi2-registryd /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/at-spi2-registryd --use-gnome-session
+ 1831     1 pd-mapper                   pd-mapper
+ 1832     1 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 /usr/libexec/xdg-desktop-portal-hyprland /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/libexec/xdg-desktop-portal-hyprland
+ 1849     1 ssgtzd                      ssgtzd
+ 1851     2 [glink_wpss]                [glink_wpss]
+ 1853     2 [glink_adsp]                [glink_adsp]
+ 1855     1 android.hidl.allocator@1.0-service android.hidl.allocator@1.0-service
+ 1856     1 qccsyshal@1.2-service       qccsyshal@1.2-service
+ 1858     1 android.hardware.audio.service_64 android.hardware.audio.service_64
+ 1859     1 android.hardware.bluetooth@1.1-service-qti android.hardware.bluetooth@1.1-service-qti
+ 1862     1 android.hardware.drm-service.clearkey android.hardware.drm-service.clearkey
+ 1868     2 [glink_cdsp]                [glink_cdsp]
+ 1870     1 android.hardware.health-service.qti android.hardware.health-service.qti
+ 1873     1 android.hardware.power-service android.hardware.power-service
+ 1874     1 android.hardware.sensors-service.multihal android.hardware.sensors-service.multihal
+ 1876     1 android.hardware.thermal-service.qti android.hardware.thermal-service.qti
+ 1878     1 android.hardware.usb-service.qti android.hardware.usb-service.qti
+ 1883     1 android.hardware.usb.gadget-service.qti android.hardware.usb.gadget-service.qti
+ 1888     1 android.hardware.wifi-service android.hardware.wifi-service
+ 1890     1 android.hardware.cas-service.example android.hardware.cas-service.example
+ 1894     1 vendor.qti.hardware.memtrack-service vendor.qti.hardware.memtrack-service
+ 1932     1 mifaced                     mifaced
+ 1934     1 poweropt-service            poweropt-service
+ 1937     1 qesdk-manager               qesdk-manager
+ 1943     1 qesdk-secmanager            qesdk-secmanager
+ 1946     1 vendor.dolby.hardware.dms@2.0-service vendor.dolby.hardware.dms@2.0-service
+ 1949     1 vendor.dolby.media.c2@1.0-service-vision vendor.dolby.media.c2@1.0-service-vision
+ 1957     1 vendor.dolby.media.c2@1.0-service vendor.dolby.media.c2@1.0-service
+ 1958  1758 com.google.android.gms.unstable com.google.android.gms.unstable
+ 1965     1 vendor.qti.camera.provider-service_64 vendor.qti.camera.provider-service_64
+ 1969     1 vendor.qti.hardware.capabilityconfigstore@1.0-service vendor.qti.hardware.capabilityconfigstore@1.0-service
+ 1974     1 vendor.qti.hardware.display.allocator-service vendor.qti.hardware.display.allocator-service
+ 1978     1 vendor.qti.hardware.display.composer-service vendor.qti.hardware.display.composer-service
+ 1986     1 dspservice                  dspservice
+ 1988     1 vendor.qti.hardware.lights.service vendor.qti.hardware.lights.service
+ 1990     1 vendor.qti.hardware.limits@1.2-service vendor.qti.hardware.limits@1.2-service
+ 1991     1 vendor.qti.hardware.perf2-hal-service vendor.qti.hardware.perf2-hal-service
+ 2005     1 vendor.qti.hardware.secureprocessor vendor.qti.hardware.secureprocessor
+ 2007     2 [irq/299-glink-native-wpss] [irq/299-glink-native-wpss]
+ 2009     1 vendor.qti.hardware.secureprocessor@1.0 vendor.qti.hardware.secureprocessor@1.0
+ 2010     2 [qrtr_rx]                   [qrtr_rx]
+ 2011     1 vendor.qti.hardware.sensorscalibrate-service vendor.qti.hardware.sensorscalibrate-service
+ 2014     1 vendor.qti.hardware.servicetrackeraidl-service vendor.qti.hardware.servicetrackeraidl-service
+ 2015     1 vendor.qti.hardware.trustedui-aidl-service-qti vendor.qti.hardware.trustedui-aidl-service-qti
+ 2018     1 media.hwcodec               media.hwcodec /vendor.qti.media.c2@1.0-service
+ 2019     1 media.audio.qc.codec        media.audio.qc.codec .qti.media.c2audio@1.0-service
+ 2022     1 vendor.qti.qspa-service     vendor.qti.qspa-service
+ 2023     1 vendor.qti.qspmhal-service  vendor.qti.qspmhal-service
+ 2025     1 vendor.xiaomi.hardware.batteryantiaging-service vendor.xiaomi.hardware.batteryantiaging-service
+ 2027     1 vendor.xiaomi.hardware.cld_aidl-service vendor.xiaomi.hardware.cld_aidl-service
+ 2031     1 vendor.xiaomi.hardware.displayfeature_aidl-service vendor.xiaomi.hardware.displayfeature_aidl-service
+ 2032     1 vendor.xiaomi.hardware.micharge-service vendor.xiaomi.hardware.micharge-service
+ 2033     2 [irq/300-glink-native-cdsp] [irq/300-glink-native-cdsp]
+ 2035     2 [qrtr_rx]                   [qrtr_rx]
+ 2037     1 vendor.xiaomi.hw.touchfeature@1.0-service vendor.xiaomi.hw.touchfeature@1.0-service
+ 2039     1 mrmd                        mrmd
+ 2041     1 mtd                         mtd
+ 2050     1 vendor.xiaomi.hardware.otrpagent@2.0-service vendor.xiaomi.hardware.otrpagent@2.0-service
+ 2055     1 android.hardware.drm-service.widevine android.hardware.drm-service.widevine
+ 2075     2 [gmu_f2h]                   [gmu_f2h]
+ 2081     1 audioserver                 audioserver
+ 2086     1 credstore                   credstore /data/misc/credstore
+ 2089     1 gpuservice                  gpuservice
+ 2106     1 surfaceflinger              surfaceflinger
+ 2107     1 qsap_sensors                qsap_sensors
+ 2109     1 rmt_storage                 rmt_storage
+ 2116     1 tftp_server                 tftp_server
+ 2117     1 sensors.qti                 sensors.qti
+ 2152  1758 com.google.android.rkpdapp  com.google.android.rkpdapp
+ 2178     2 [kdmflush/254:64]           [kdmflush/254:64]
+ 2221     2 [irq/304-glink-native-adsp] [irq/304-glink-native-adsp]
+ 2222     2 [qrtr_rx]                   [qrtr_rx]
+ 2227     2 [pdr_notifier_wq]           [pdr_notifier_wq]
+ 2249     2 [irq/84-arm-smmu-context-fault] [irq/84-arm-smmu-context-fault]
+ 2274     2 [irq/305-swr_master_irq]    [irq/305-swr_master_irq]
+ 2278     2 [irq/306-swr_master_irq]    [irq/306-swr_master_irq]
+ 2305     2 [irq/320-swr_wake_irq]      [irq/320-swr_wake_irq]
+ 2324     1 mi_thermald                 mi_thermald
+ 2325     1 qwesd                       qwesd
+ 2386     1 diag-router                 diag-router
+ 2406     1 subsystem_ramdump           subsystem_ramdump
+ 2410  1758 system_server               system_server
+ 2428     1 drmserver64                 drmserver64
+ 2437     1 traced_probes               traced_probes
+ 2445     1 traced                      traced
+ 2477     1 tcmd                        tcmd
+ 2498     1 android.hardware.gatekeeper-service-qti android.hardware.gatekeeper-service-qti
+ 2508     1 vendor.dpmd                 vendor.dpmd
+ 2511     1 cnss_diag                   cnss_diag -q -f -t HELIUM
+ 2517     1 cameraserver                cameraserver
+ 2525     1 incidentd                   incidentd
+ 2528     1 installd                    installd
+ 2531     1 media.extractor             media.extractor aextractor
+ 2534     1 media.metrics               media.metrics diametrics
+ 2536     1 mediaserver64               mediaserver64
+ 2538     1 storaged                    storaged
+ 2539     1 wificond                    wificond
+ 2545     1 misight                     misight
+ 2549     1 fdpp                        fdpp daemon
+ 2550     1 shelld                      shelld
+ 2552     1 miuibooster                 miuibooster
+ 2553     1 perfservice                 perfservice
+ 2555     1 wfdhdcphalservice           wfdhdcphalservice
+ 2563     1 wifidisplayhalservice       wifidisplayhalservice
+ 2565     1 qsap_dcfd                   qsap_dcfd
+ 2570     1 ipacm-diag                  ipacm-diag
+ 2572     1 nicmd                       nicmd
+ 2581     1 tlpd                        tlpd boot
+ 2582     1 qsap_qapeservice            qsap_qapeservice
+ 2583     1 adsprpcd                    adsprpcd
+ 2584     1 cdsprpcd                    cdsprpcd
+ 2585     1 wfdvndservice               wfdvndservice
+ 2586     1 media.swcodec               media.swcodec oid.media.swcodec/bin/mediaswcodec
+ 2591     1 cnss-daemon                 cnss-daemon -n -l
+ 2593     1 ssgqmigd                    ssgqmigd
+ 2606     1 mlid                        mlid
+ 2619     1 gatekeeperd                 gatekeeperd /data/misc/gatekeeper
+ 2623     1 update_engine               update_engine --logtostderr --logtofile --foreground
+ 2629     1 qsguard                     qsguard
+ 2632     1 interfaces.factoryInterface@1.0-service interfaces.factoryInterface@1.0-service
+ 2633     1 feature_enabler_client      feature_enabler_client
+ 2637     1 trusteduilistener           trusteduilistener
+ 2645     1 vendor.qti.hardware.soter-service vendor.qti.hardware.soter-service
+ 2658     1 displayfeature              displayfeature
+ 2662     1 vendor.xiaomi.sensor.citsensorservice.aidl vendor.xiaomi.sensor.citsensorservice.aidl
+ 2674  1758 com.google.android.verifier com.google.android.verifier
+ 2742     2 [soc:qcom,pmic_g]           [soc:qcom,pmic_g]
+ 2752     2 [irq/85-arm-smmu-context-fault] [irq/85-arm-smmu-context-fault]
+ 2953     2 [kworker/5:2-mm_percpu_wq]  [kworker/5:2-mm_percpu_wq]
+ 2963  1668 ld-linux-aarch64.so.1       ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 sleep /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/gnusleep 0.25
+ 2964 22618 ps                          ps -A -o PID,PPID,NAME,ARGS
+ 3165     2 [kworker/6:0-events]        [kworker/6:0-events]
+ 3418     1 millet_monitor              millet_monitor BINDER
+ 3419     1 millet_monitor              millet_monitor PKG
+ 3422     1 millet_monitor              millet_monitor SIG
+ 3563  1758 com.termux                  com.termux
+ 3762     2 [scheduler_thread]          [scheduler_thread]
+ 3765     2 [dp_refill_thread]          [dp_refill_thread]
+ 3766     2 [dp_rx_thread_0]            [dp_rx_thread_0]
+ 3767     2 [dp_rx_thread_1]            [dp_rx_thread_1]
+ 3768     2 [dp_rx_thread_2]            [dp_rx_thread_2]
+ 3769     2 [dp_rx_thread_3]            [dp_rx_thread_3]
+ 3787     1 wpa_supplicant              wpa_supplicant -O/data/vendor/wifi/wpa/sockets -puse_p2p_group_interface=1 -dd -g@android:wpa_wlan0
+ 3984     2 [kworker/1:2-events]        [kworker/1:2-events]
+ 4018  1758 com.android.networkstack.process com.android.networkstack.process
+ 4049  1758 .dataservices               .dataservices
+ 4068  1758 .qtidataservices            .qtidataservices
+ 4079  1758 .qms                        .qms
+ 4093  1758 org.codeaurora.ims          org.codeaurora.ims
+ 4106  1758 com.android.se              com.android.se
+ 4110  1758 vendor.qti.frameworks.utils vendor.qti.frameworks.utils
+ 4125  1758 com.android.phone           com.android.phone
+ 4144  1758 vendor.qti.bluetooth.xpan   vendor.qti.bluetooth.xpan
+ 4157  1758 com.android.systemui        com.android.systemui
+ 4215  1758 com.miui.home               com.miui.home
+ 4436  1758 com.xiaomi.mirror           com.xiaomi.mirror
+ 4491  1758 com.qti.qcc                 com.qti.qcc
+ 4700  1755 iptables-restore            iptables-restore --noflush -w -v
+ 4714  1755 ip6tables-restore           ip6tables-restore --noflush -w -v
+ 4811  1758 com.xiaomi.bluetooth        com.xiaomi.bluetooth
+ 5267     2 [f2fs_ckpt-254:61]          [f2fs_ckpt-254:61]
+ 5283  1758 com.google.android.ext.services com.google.android.ext.services
+ 5301  1758 com.miui.securitycore.remote com.miui.securitycore.remote
+ 5331     1 mcd                         mcd
+ 5342     1 qspmsvc                     qspmsvc
+ 5346     1 batterysecret               batterysecret
+ 5350     1 charge_logger               charge_logger
+ 5354     1 qlm-service                 qlm-service
+ 5357     1 MI_RIC                      MI_RIC -r
+ 5775     2 [kworker/4:0H-kblockd]      [kworker/4:0H-kblockd]
+ 5903     1 vendor.qti.hardware.alarm-service vendor.qti.hardware.alarm-service
+ 5956     2 [kworker/2:3-mm_percpu_wq]  [kworker/2:3-mm_percpu_wq]
+ 6419  1758 com.google.android.providers.media.module com.google.android.providers.media.module
+ 6465  1758 com.miui.daemon             com.miui.daemon
+ 6495  1758 com.xiaomi.touchservice     com.xiaomi.touchservice
+ 6535  1758 com.qualcomm.qti.services.systemhelper:systemhelper_service com.qualcomm.qti.services.systemhelper:systemhelper_service
+ 6550  1758 com.xiaomi.xmsfkeeper       com.xiaomi.xmsfkeeper
+ 6565  1758 com.qualcomm.location       com.qualcomm.location
+ 6892  1758 com.miui.msa.global         com.miui.msa.global
+ 6967     2 [kworker/6:0H-fsverity_read_queue] [kworker/6:0H-fsverity_read_queue]
+ 6975     2 [kworker/4:1H-kverityd]     [kworker/4:1H-kverityd]
+ 6991     2 [kworker/1:0H-kblockd]      [kworker/1:0H-kblockd]
+ 6996     2 [kworker/4:2H-kverityd]     [kworker/4:2H-kverityd]
+ 7091     2 [kworker/u16:3-memlat_wq]   [kworker/u16:3-memlat_wq]
+ 7132     2 [kworker/7:4H-kblockd]      [kworker/7:4H-kblockd]
+ 7177  1758 android.process.media       android.process.media
+ 7367     2 [kworker/7:1-events_power_efficient] [kworker/7:1-events_power_efficient]
+ 7675     2 [kworker/7:8H-kverityd]     [kworker/7:8H-kverityd]
+ 7731     2 [kworker/7:2]               [kworker/7:2]
+ 7792     2 [kworker/0:2-events]        [kworker/0:2-events]
+ 7932  1758 com.android.htmlviewer:remote com.android.htmlviewer:remote
+ 7967     2 [irq/260-dwc3]              [irq/260-dwc3]
+ 8083     2 [kworker/u17:2-hal_register_write_wq] [kworker/u17:2-hal_register_write_wq]
+ 8203  1758 com.miui.misightservice     com.miui.misightservice
+ 8250  1758 com.android.vending:background com.android.vending:background
+ 8263  1758 app.morphe.android.gms      app.morphe.android.gms
+ 8284  1758 com.miui.guardprovider      com.miui.guardprovider
+ 8339  1758 com.milink.crossdeviceservice com.milink.crossdeviceservice
+ 8352  1758 com.android.vending:background com.android.vending:background
+ 8584  1758 com.miui.powerkeeper        com.miui.powerkeeper
+ 8767     2 [kworker/5:0-mm_percpu_wq]  [kworker/5:0-mm_percpu_wq]
+ 8823  1758 com.miui.securitycenter.remote com.miui.securitycenter.remote
+ 8944     2 [kworker/3:2-events]        [kworker/3:2-events]
+ 9049  1758 com.xiaomi.mi_connect_service com.xiaomi.mi_connect_service
+ 9150     2 [dsi_err_workq]             [dsi_err_workq]
+ 9215  1758 com.miui.home               com.miui.home
+ 9228  1758 com.google.android.ext.services com.google.android.ext.services
+ 9241  1758 com.xiaomi.xmsf             com.xiaomi.xmsf
+ 9277  1758 com.miui.miwallpaper        com.miui.miwallpaper
+ 9344     2 [kworker/u17:0-hal_register_write_wq] [kworker/u17:0-hal_register_write_wq]
+ 9612  1758 com.google.android.gms      com.google.android.gms
+ 9676  1758 com.lbe.security.miui       com.lbe.security.miui
+ 9802  1758 com.google.android.providers.media.module com.google.android.providers.media.module
+ 9893  1758 com.miui.weather2           com.miui.weather2
+10059  1758 com.miui.analytics          com.miui.analytics
+10090  1758 com.milink.service          com.milink.service
+10263  1758 com.xiaomi.bluetooth        com.xiaomi.bluetooth
+10309  1758 com.xiaomi.joyose           com.xiaomi.joyose
+10341  1758 com.milink.crossdeviceservice com.milink.crossdeviceservice
+10624     2 [kworker/3:4H-kverityd]     [kworker/3:4H-kverityd]
+10678  1758 com.xiaomi.mi_connect_service com.xiaomi.mi_connect_service
+10750  1758 com.lbe.security.miui       com.lbe.security.miui
+10850  1758 com.google.android.apps.messaging com.google.android.apps.messaging
+11036  1758 com.google.android.permissioncontroller com.google.android.permissioncontroller
+11113  1758 com.xiaomi.discover         com.xiaomi.discover
+11119  1758 app.morphe.android.apps.youtube.music app.morphe.android.apps.youtube.music
+11387  1758 com.android.vending         com.android.vending
+11402  1758 com.miui.securitycenter.remote com.miui.securitycenter.remote
+11505  1758 com.google.android.googlequicksearchbox:googleapp com.google.android.googlequicksearchbox:googleapp
+11606  1758 com.google.android.googlequicksearchbox:search com.google.android.googlequicksearchbox:search
+11661  1758 com.google.android.googlequicksearchbox:interactor com.google.android.googlequicksearchbox:interactor
+11818  1758 com.android.vending         com.android.vending
+11939  1758 com.google.android.inputmethod.latin com.google.android.inputmethod.latin
+11987  1758 com.google.android.apps.chromecast.app:systemcontrol com.google.android.apps.chromecast.app:systemcontrol
+12238     2 [kworker/4:1-pm]            [kworker/4:1-pm]
+12328  1758 com.google.android.as       com.google.android.as
+12339  1758 com.miui.powerkeeper        com.miui.powerkeeper
+12986  1758 com.google.android.apps.youtube.music com.google.android.apps.youtube.music
+13371 22618 abb                         abb
+13519  1758 com.xiaomi.aicr:cognitionService com.xiaomi.aicr:cognitionService
+13618     2 [kworker/5:0H-fsverity_read_queue] [kworker/5:0H-fsverity_read_queue]
+13657  1758 com.android.camera          com.android.camera
+13752  1758 com.google.android.partnersetup com.google.android.partnersetup
+13755  1758 com.google.android.partnersetup com.google.android.partnersetup
+13843  1758 com.android.chrome          com.android.chrome
+14318     2 [kworker/0:0H-fsverity_read_queue] [kworker/0:0H-fsverity_read_queue]
+14593  1758 com.google.android.gms      com.google.android.gms
+14992     2 [kworker/6:4H-kverityd]     [kworker/6:4H-kverityd]
+15124  1758 com.android.managedprovisioning com.android.managedprovisioning
+15811  1758 com.google.android.apps.tachyon com.google.android.apps.tachyon
+15899     2 [kworker/2:0H-kverityd]     [kworker/2:0H-kverityd]
+16091  1758 com.milink.service:audio    com.milink.service:audio
+16095     2 [kworker/u16:5-memlat_wq]   [kworker/u16:5-memlat_wq]
+16174  1758 com.xiaomi.trustservice     com.xiaomi.trustservice
+16178  1758 com.miui.analytics          com.miui.analytics
+16302     2 [kworker/1:1-pm]            [kworker/1:1-pm]
+16471     2 [kworker/6:2-events]        [kworker/6:2-events]
+16714  1758 com.android.camera          com.android.camera
+16777  1758 org.telegram.messenger      org.telegram.messenger
+16802  1758 system                      system
+16912  1758 com.miui.miwallpaper        com.miui.miwallpaper
+17114     2 [kworker/2:3H-kverityd]     [kworker/2:3H-kverityd]
+17149     2 [kworker/0:7H-kverityd]     [kworker/0:7H-kverityd]
+17692  1758 com.miui.msa.global         com.miui.msa.global
+18304  1758 com.android.smspush         com.android.smspush
+18338  1758 com.miui.misound            com.miui.misound
+18360     2 [kworker/u16:1-memlat_wq]   [kworker/u16:1-memlat_wq]
+18415  1758 com.miui.misound            com.miui.misound
+19031     2 [kworker/2:1-mm_percpu_wq]  [kworker/2:1-mm_percpu_wq]
+19405  1758 com.miui.weather2           com.miui.weather2
+19407  1758 com.instagram.android       com.instagram.android
+19410  1758 com.facebook.katana         com.facebook.katana
+19560  1758 net.mm2d.android.orientationfaker net.mm2d.android.orientationfaker
+19789     1 mdnsd                       mdnsd
+20003     2 [kworker/u16:2-kgsl-lockless-work] [kworker/u16:2-kgsl-lockless-work]
+20181  1758 com.google.android.permissioncontroller com.google.android.permissioncontroller
+20421     2 [kworker/u16:4-wmi_rx_diag_event_work_] [kworker/u16:4-wmi_rx_diag_event_work_]
+20613     2 [kworker/1:6H-fsverity_read_queue] [kworker/1:6H-fsverity_read_queue]
+20614     2 [kworker/1:7H-kverityd]     [kworker/1:7H-kverityd]
+20782  1758 com.milink.service          com.milink.service
+20952     2 [kworker/2:2-pm]            [kworker/2:2-pm]
+21307     2 [kworker/0:0-events]        [kworker/0:0-events]
+21738     2 [kworker/5:1H-fsverity_read_queue] [kworker/5:1H-fsverity_read_queue]
+21753     2 [kworker/u17:3-hal_register_write_wq] [kworker/u17:3-hal_register_write_wq]
+22166  1758 com.reddit.frontpage        com.reddit.frontpage
+22167     2 [kworker/2:4H-kverityd]     [kworker/2:4H-kverityd]
+22273     2 [kworker/6:7H-kblockd]      [kworker/6:7H-kblockd]
+22446     2 [kworker/2:6H-kverityd]     [kworker/2:6H-kverityd]
+22516     2 [kworker/2:7H-kverityd]     [kworker/2:7H-kverityd]
+22618     1 adbd                        adbd --root_seclabel=u:r:su:s0 --tim_seclabel=u:r:adbd_tradeinmode:s0
+22755     1 FboNativeService            FboNativeService
+22977     2 [kworker/6:14H-fsverity_read_queue] [kworker/6:14H-fsverity_read_queue]
+23056     2 [kworker/1:10H-fsverity_read_queue] [kworker/1:10H-fsverity_read_queue]
+23092  1758 com.xiaomi.discover         com.xiaomi.discover
+23108     2 [kworker/4:16H-kverityd]    [kworker/4:16H-kverityd]
+23109     2 [kworker/4:17H-kverityd]    [kworker/4:17H-kverityd]
+23115     2 [kworker/4:25H-kverityd]    [kworker/4:25H-kverityd]
+23305     2 [kworker/5:2H-fsverity_read_queue] [kworker/5:2H-fsverity_read_queue]
+23351     2 [kworker/3:23H-kverityd]    [kworker/3:23H-kverityd]
+23852  1758 com.google.android.as       com.google.android.as
+24236     2 [kworker/3:0]               [kworker/3:0]
+24638     2 [kworker/2:0-pm]            [kworker/2:0-pm]
+24853  1758 com.miui.securitycenter     com.miui.securitycenter
+25065  1758 com.android.keychain        com.android.keychain
+25084  1180 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
+25085  1758 com.android.keychain        com.android.keychain
+25137  1758 com.android.htmlviewer:remote com.android.htmlviewer:remote
+25261  1758 com.qti.phone               com.qti.phone
+25328  1758 android.process.acore       android.process.acore
+25370  1758 app.revanced.android.gms    app.revanced.android.gms
+25391  1758 .qtidataservices            .qtidataservices
+25493  1758 android.process.acore       android.process.acore
+26063     2 [kworker/0:1-events]        [kworker/0:1-events]
+26395  1758 com.xiaomi.xmsf             com.xiaomi.xmsf
+26929     2 [kworker/6:1-pm]            [kworker/6:1-pm]
+26949     2 [kworker/5:1-events]        [kworker/5:1-events]
+27264     2 [kworker/3:1-events]        [kworker/3:1-events]
+27397     1 adb                         adb -L tcp:5037 fork-server server --reply-fd 4
+27620     2 [kworker/3:0H-kverityd]     [kworker/3:0H-kverityd]
+27621     2 [kworker/3:1H-kverityd]     [kworker/3:1H-kverityd]
+27622     2 [kworker/3:2H-kverityd]     [kworker/3:2H-kverityd]
+27623     2 [kworker/3:3H-kverityd]     [kworker/3:3H-kverityd]
+27624     2 [kworker/3:5H-kverityd]     [kworker/3:5H-kverityd]
+27626     2 [kworker/3:6H-kverityd]     [kworker/3:6H-kverityd]
+27628     2 [kworker/3:7H-kblockd]      [kworker/3:7H-kblockd]
+27629     2 [kworker/3:8H-kverityd]     [kworker/3:8H-kverityd]
+27864     2 [kworker/2:1H-kblockd]      [kworker/2:1H-kblockd]
+27987  1758 com.twitter.android         com.twitter.android
+28063     2 [kworker/6:1H-kverityd]     [kworker/6:1H-kverityd]
+28071  1758 com.xiaomi.miralink         com.xiaomi.miralink
+28131     2 [kworker/5:3H-fsverity_read_queue] [kworker/5:3H-fsverity_read_queue]
+28132     2 [kworker/5:4H-fsverity_read_queue] [kworker/5:4H-fsverity_read_queue]
+28133     2 [kworker/5:5H-fsverity_read_queue] [kworker/5:5H-fsverity_read_queue]
+28134     2 [kworker/5:6H-kverityd]     [kworker/5:6H-kverityd]
+28135     2 [kworker/5:7H-kblockd]      [kworker/5:7H-kblockd]
+28136     2 [kworker/5:8H-kblockd]      [kworker/5:8H-kblockd]
+28137     2 [kworker/5:9H]              [kworker/5:9H]
+28177  1758 com.x8bit.bitwarden         com.x8bit.bitwarden
+28501  1758 com.google.android.gm       com.google.android.gm
+28667  1758 app.morphe.android.youtube  app.morphe.android.youtube
+28862     2 [kworker/6:2H-fsverity_read_queue] [kworker/6:2H-fsverity_read_queue]
+29013     2 [kworker/0:2H-fsverity_read_queue] [kworker/0:2H-fsverity_read_queue]
+29351     2 [kworker/1:0-events]        [kworker/1:0-events]
+30624  1758 android.process.media       android.process.media
+30798  1758 org.telegram.messenger      org.telegram.messenger
+30831     2 [kworker/u16:0-memlat_wq]   [kworker/u16:0-memlat_wq]
+30905  1758 com.android.bluetooth       com.android.bluetooth
+31204     2 [kworker/0:1H-fsverity_read_queue] [kworker/0:1H-fsverity_read_queue]
+31207     2 [kworker/0:3H-fsverity_read_queue] [kworker/0:3H-fsverity_read_queue]
+31208     2 [kworker/0:4H-fsverity_read_queue] [kworker/0:4H-fsverity_read_queue]
+31212     2 [kworker/4:3H-kverityd]     [kworker/4:3H-kverityd]
+31220  1758 com.google.android.videos   com.google.android.videos
+31221     2 [kworker/6:3H-kverityd]     [kworker/6:3H-kverityd]
+31310     2 [kworker/7:0H-kverityd]     [kworker/7:0H-kverityd]
+31311     2 [kworker/7:1H-kverityd]     [kworker/7:1H-kverityd]
+31436     2 [kworker/4:0-events_power_efficient] [kworker/4:0-events_power_efficient]
+31524     2 [kworker/0:5H-kblockd]      [kworker/0:5H-kblockd]
+31762  1758 com.miui.calculator         com.miui.calculator
+31804     2 [kworker/1:1H-fsverity_read_queue] [kworker/1:1H-fsverity_read_queue]
+31811     2 [kworker/6:5H-kverityd]     [kworker/6:5H-kverityd]
+31816     2 [kworker/6:6H-kverityd]     [kworker/6:6H-kverityd]
+31915     2 [kworker/3:9H-kblockd]      [kworker/3:9H-kblockd]
+32067     2 [kworker/1:2H-fsverity_read_queue] [kworker/1:2H-fsverity_read_queue]
+32124     2 [kworker/4:2-events]        [kworker/4:2-events]
+32164     2 [kworker/7:2H-kverityd]     [kworker/7:2H-kverityd]
+32398  1758 com.google.android.adservices.api com.google.android.adservices.api
+32726  1758 com.google.android.googlequicksearchbox:googleapp com.google.android.googlequicksearchbox:googleapp

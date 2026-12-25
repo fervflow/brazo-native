@@ -1,0 +1,48 @@
+docked_full_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+docked_full_layer=		Layer 55823ca3f0: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 27266
+docked_left_layer=		Layer 55823ca3f0: xywh: 0 1350 819 250, a: 1, namespace: wlroots, pid: 27755
+docked_right_layer=		Layer 55823ca3f0: xywh: 1741 1350 819 250, a: 1, namespace: wlroots, pid: 28196
+docked_split_layer=		Layer 55823ca3f0: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 28634
+docked_split_cmd=/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wvkbd-mobintl /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/wvkbd-mobintl --split --split-gap-percent 32 --ctl-file /data/user/0/dev.fervflow.brazonative/files/run/osk.ctl --geom-file /data/user/0/dev.fervflow.brazonative/files/run/osk.geom
+docked_split_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+split_slider_pid_before=pid: 28634 after=pid: 28634 gap=20
+docked_full_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+docked_full_layer=		Layer 555be57550: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 10864
+docked_left_layer=		Layer 555be57550: xywh: 0 1350 819 250, a: 1, namespace: wlroots, pid: 11676
+docked_right_layer=		Layer 555be57550: xywh: 1741 1350 819 250, a: 1, namespace: wlroots, pid: 12292
+docked_split_layer=		Layer 555be57550: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 12666
+docked_split_cmd=/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wvkbd-mobintl /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/wvkbd-mobintl --split --split-gap-percent 32 --ctl-file /data/user/0/dev.fervflow.brazonative/files/run/osk.ctl --geom-file /data/user/0/dev.fervflow.brazonative/files/run/osk.geom
+docked_split_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+split_slider_pid_before=pid: 12666 after=pid: 12666 gap=20
+docked_full_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+docked_full_layer=		Layer 5590bcb410: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 26818
+docked_left_layer=		Layer 5590bcb410: xywh: 0 1350 819 250, a: 1, namespace: wlroots, pid: 27290
+docked_right_layer=		Layer 5590bcb410: xywh: 1741 1350 819 250, a: 1, namespace: wlroots, pid: 27723
+docked_split_layer=		Layer 5590bcb410: xywh: 0 1350 2560 250, a: 1, namespace: wlroots, pid: 28153
+docked_split_cmd=/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 --preload /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/libbrazo-hook.so --library-path /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/opt/brazo/mesa/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/local/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/samba:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/pulseaudio:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/libproxy:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/aarch64-linux-gnu/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/lib/arm-linux-gnueabihf/systemd:/data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/lib/arm-linux-gnueabihf/systemd --argv0 wvkbd-mobintl /data/user/0/dev.fervflow.brazonative/files/images/gate4.2-20261225a/rootfs/usr/bin/wvkbd-mobintl --split --split-gap-percent 32 --ctl-file /data/user/0/dev.fervflow.brazonative/files/run/osk.ctl --geom-file /data/user/0/dev.fervflow.brazonative/files/run/osk.geom
+docked_split_geom=x=0
+y=1350
+w=2560
+h=250
+float=0
+split_slider_pid_before=pid: 28153 after=pid: 28153 gap=20

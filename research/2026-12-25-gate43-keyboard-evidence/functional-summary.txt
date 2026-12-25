@@ -1,0 +1,22 @@
+PASS Gate 4 image active (gate4.2-20261225a) and APK 0.7.0-gate4.3
+PASS key capture service auto-enabled and existing accessibility services preserved
+PASS auto-enable logged (WRITE_SECURE_SETTINGS)
+PASS fresh prefs default key lock ON (keys_locked implicit true)
+PASS session ready
+PASS key capture active: 12-25 13:39:02.368 21252 21252 I BrazoKeyCapture: capture state locked=true session=true focused=true native=false serviceEnabled=true serviceConnected=true active=true
+PASS menu shows Lock keys default ON, capture status and Shortcuts button
+PASS Super+R via input filter launches fuzzel
+PASS HyperOS reports application accessibility service handled the captured key
+PASS Left Alt+R via input filter launches fuzzel
+PASS Super+2 switches to workspace 2
+PASS Super+1 switches back to workspace 1
+PASS Lock keys button toggled off with clear menu status
+PASS key filter released when lock is off: 12-25 13:39:49.932 21252 21252 I BrazoKeyCapture: capture state locked=false session=true focused=true native=false serviceEnabled=true serviceConnected=true active=false
+PASS Meta+R does not reach Linux while Lock keys is off
+PASS Lock keys back on re-enables capture: 12-25 13:40:04.878 21252 21252 I BrazoKeyCapture: capture state locked=true session=true focused=true native=false serviceEnabled=true serviceConnected=true active=true
+PASS Super+R works again after re-enabling lock
+PASS keys_locked=true persisted after toggle round trip
+PASS Shortcuts sheet lists all 15 Brazo key bindings and notes
+PASS Shortcuts sheet centered at 1280,799 (1800x789 px)
+PASS Shortcuts sheet closes with its X button
+passes=21 fails=0

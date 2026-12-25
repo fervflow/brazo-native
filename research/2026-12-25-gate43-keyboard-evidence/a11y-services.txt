@@ -1,0 +1,2 @@
+before=com.termux.x11/.utils.KeyInterceptor:dev.fervflow.brazonative/dev.fervflow.brazonative.BrazoKeyService
+after=com.termux.x11/.utils.KeyInterceptor:dev.fervflow.brazonative/dev.fervflow.brazonative.BrazoKeyService

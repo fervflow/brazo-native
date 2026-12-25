@@ -2,7 +2,23 @@
 
 The guest desktop is Hyprland, configured by
 `/etc/brazo/hypr/hyprland.lua`. **Super** is the Windows/Command/Meta key.
-On the tablet without a hardware keyboard, use the touch controls below.
+The physical keyboard's **left Alt** also acts as Super/Meta in the guest
+(right Alt stays AltGr). On the tablet without a hardware keyboard, use the
+touch controls below.
+
+## Physical keyboard capture
+
+The Android app captures physical keyboard keys before Android/HyperOS system
+shortcuts and forwards them to the guest while the session is on screen.
+**Lock keys** is ON by default; the floating menu shows its status and a
+**Shortcuts** button that opens a centered translucent sheet with all Brazo
+bindings. Turning **Lock keys** off returns Android's system shortcuts to
+Android while ordinary keys still reach the focused guest app.
+
+On Android 16 QPR2+ the app uses native window keyboard capture; on Android
+16.0/HyperOS it uses the **Brazo key capture** accessibility service (enable it
+from the menu status row or Android Accessibility settings). Power, volume,
+brightness, Home and Overview remain with Android.
 
 ## Open an app
 
@@ -63,6 +79,10 @@ Inside a guest terminal, `brazo-help` prints this help again. You can also run
 - **Keyboard** — show/hide the guest wvkbd on-screen keyboard. Keyboard
   configuration buttons are disabled until the keyboard is enabled.
 - **Keys** — show/hide the floating extra-keys panel.
+- **Lock keys** — ON by default: capture physical keyboard keys for Linux
+  before Android system shortcuts. Turn off to give Android shortcuts back.
+- **Shortcuts** — open/close the centered translucent keyboard-shortcut sheet
+  with every Brazo key binding.
 - **DISPLAY** — live guest output resolution and scale presets. Changing
   either one re-shapes the guest desktop and wvkbd immediately and persists
   across sessions.

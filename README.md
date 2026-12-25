@@ -3,8 +3,9 @@
 **Status:** WP0, **Gate 1 (native userland)**, **Gate 2 (app-hosted Wayland
 display + nested Hyprland)**, **Gate 3 (daily-driver MVP)**, **Gate 4
 (floating shell UX + keyboard controls)**, **Gate 4.1 (live display
-resolution & scale)** and **Gate 4.2 (nested Wayland/SHM presentation sync
-fix)** are implemented and verified on the Redmi. Gate 3
+resolution & scale)**, **Gate 4.2 (nested Wayland/SHM presentation sync
+fix)** and **Gate 4.3 (physical keyboard capture + shortcuts sheet)** are
+implemented and verified on the Redmi. Gate 3
 completes the fixed stack:
 Zed 1.33.0 (Vulkan/Turnip Wayland + portals/Secret Service), Firefox 162.0.1,
 Luciole 1.2.0, Kitty, fuzzel, wvkbd tablet layouts, zsh + external
@@ -46,6 +47,21 @@ frame stay in sync. Presentation-sync checks: **4/4 PASS** on the fixed image
 Gate 4.1 display **22/22**, Gate 3 regression **30/30**, ScreenCast **1/1**;
 see the
 [`Gate 4.2 report`](research/2026-12-25T055553Z-gate4-presentation-sync.md).
+
+Gate 4.3 (APK `0.7.0-gate4.3`, image unchanged `gate4.2-20261225a`) fixes
+physical-keyboard shortcuts: while **Lock keys** is on (the default), all
+physical keyboard keys are captured for the Linux session before Android/HyperOS
+system shortcuts (Meta/Super, Alt+Tab, Meta+R and the rest), using native
+window keyboard capture on Android 16 QPR2+ (API 36.1) and an
+AccessibilityService key filter on this tablet's Android 16.0 build. Physical
+**left Alt** is translated to Super/Meta (right Alt remains AltGr); power,
+volume, brightness, Home and Overview stay with Android. The floating menu now
+has a **Lock keys** toggle with live capture status and a **Shortcuts** button
+that opens a centered translucent sheet listing all 15 Brazo key bindings
+(background alpha 35 %, versus 60 % for the keys panel and 71 % for wvkbd).
+Checks: Gate 4.3 **21/21**, Gate 4 regression **31/31**, Gate 4.1 display
+**22/22**, Gate 4.2 presentation **4/4**, Gate 3 regression **30/30**; see the
+[`Gate 4.3 report`](research/2026-12-25T173742Z-gate43-keyboard-capture.md).
 
 A follow-up on the same day switched the prompt from Oh My Posh to Starship
 1.28.1, runs the cloned `~/dotfiles` directly from the guest (the hook, not
@@ -120,6 +136,19 @@ Inside the nested Hyprland session, **Super** is the Windows/Meta key:
 window, `Super+V` toggles floating, `Super+1…0` switches workspaces,
 `Super+Shift+1…0` moves a window, arrow keys with Super focus a direction,
 and `Super+Shift+M` exits the guest session.
+
+With a hardware keyboard, **left Alt** also acts as Super/Meta in the guest
+(right Alt stays AltGr). The app grabs physical keys before Android/HyperOS
+shortcuts while **Lock keys** is on (default): `Super+R` / `Left Alt+R`,
+`Super+2`, `Meta+Tab` and other combinations reach Hyprland instead of
+opening Android apps or system panels. Tap **Lock keys** in the floating menu
+to turn capture off and return Android's system shortcuts; tap **Shortcuts**
+to open the centered translucent sheet with all Brazo bindings. On Android
+16 QPR2+ the app uses native window keyboard capture; on this Android 16.0
+build it uses the **Brazo key capture** accessibility service, which is
+auto-added when `WRITE_SECURE_SETTINGS` is available (development
+`tools/install-debug.sh` grants it) and otherwise can be enabled from the
+warning row in the menu or Android Accessibility settings.
 
 On the tablet without a hardware keyboard: tap the small translucent **edge
 dock button** on the right or left screen edge to open the floating menu, then
@@ -202,6 +231,10 @@ tools/device-gate41-display.sh       # resolution/scale presets, touch/wvkbd map
 
 # Gate 4.2 nested Wayland/SHM presentation sync fix
 tools/device-gate4-presentation-sync.sh  # fuzzel sync, Kitty immediate echo, floating OSK first frame
+
+# Gate 4.3 physical keyboard capture + shortcuts sheet
+tools/device-gate43-keyboard.sh          # input-filter Super/Alt/workspace capture, lock toggle, shortcuts sheet
+tools/device-key-inject-filter.sh "META_LEFT:125:DOWN,R:19:DOWN,R:19:UP,META_LEFT:125:UP"  # dev injection helper
 ```
 
 `tools/toolchain.env.sh` exports `ANDROID_HOME`, `ANDROID_SDK_ROOT` and
@@ -224,12 +257,12 @@ native/audio/   App-hosted AAudio sink for guest PulseAudio (libbrazo-audio.so)
 image/          Gate 1 rootfs build/loader guard; image/gate2/ graphics pins and
                 patches; image/gate3/ daily-driver Dockerfile, overlay, sources;
                 image/gate4/ floating wvkbd controls, display mode, overlay scripts and pins
-tools/          Toolchain env, build/install/device helpers, Gate 1/2/3/4 harnesses
+tools/          Toolchain env, build/install/device helpers, Gate 1/2/3/4/4.3 harnesses
 tests/guest/    Matrix script, static C/Go/Rust + helper programs
 tests/bench/    Interleaved A/B benchmark harness + analysis
 tests/host/     Host tests (toolchain, loader guard, no-filter container)
 third_party/    Cortex Apache-2.0 and Omnihome-graphics notices/pins
-research/       Dated reports and Gate 1–4.1 evidence
+research/       Dated reports and Gate 1–4.3 evidence
 ```
 
 ## Research documents
@@ -282,6 +315,11 @@ research/       Dated reports and Gate 1–4.1 evidence
   presentation (fuzzel sync, Kitty typing echo, floating wvkbd first frame),
   local Hyprland patch-layer provenance, upstream/version research and
   unsubmitted upstream PR candidate; evidence for `gate4.2-20261225a`.
+- [`research/2026-12-25T173742Z-gate43-keyboard-capture.md`](research/2026-12-25T173742Z-gate43-keyboard-capture.md)
+  — Gate 4.3: physical keyboard capture via native window API (API 36.1+) or
+  AccessibilityService filter (Android 16.0/HyperOS), left Alt as Super/Meta,
+  Lock keys toggle, centered translucent Shortcuts sheet; 21/21 new checks and
+  all Gate 3/4 regressions green with APK `0.7.0-gate4.3`.
 
 ## Ground rules for this workspace
 

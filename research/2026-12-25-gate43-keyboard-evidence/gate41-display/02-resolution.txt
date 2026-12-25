@@ -1,0 +1,22 @@
+after_res_1920: res=1920x1200 scale=1 conf=[WIDTH=1920
+HEIGHT=1200
+SCALE=1.0]
+1920_geom=x=0
+y=950
+w=1920
+h=250
+float=0
+1920_layer=		Layer 5564c84db0: xywh: 0 950 1920 250, a: 1, namespace: wlroots, pid: 21239
+close_pill_at_1920=2460 1187 2540 1255
+touch_scaled_typing_diff=106.674
+after_res_1920: res=1920x1200 scale=1 conf=[WIDTH=1920
+HEIGHT=1200
+SCALE=1.0]
+1920_geom=x=0
+y=950
+w=1920
+h=250
+float=0
+1920_layer=		Layer 558d732a30: xywh: 0 950 1920 250, a: 1, namespace: wlroots, pid: 8422
+close_pill_at_1920=2460 1187 2540 1255
+touch_scaled_typing_diff=106.674

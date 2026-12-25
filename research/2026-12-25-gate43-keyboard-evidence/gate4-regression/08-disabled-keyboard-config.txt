@@ -1,0 +1,18 @@
+disabled_hint_log=1 conf=MODE=full
+SIZE=normal
+FLOAT=0
+FLOAT_X=120
+FLOAT_Y=747
+SPLIT_GAP=20
+disabled_hint_log=1 conf=MODE=full
+SIZE=normal
+FLOAT=0
+FLOAT_X=117
+FLOAT_Y=744
+SPLIT_GAP=20
+disabled_hint_log=1 conf=MODE=full
+SIZE=normal
+FLOAT=0
+FLOAT_X=119
+FLOAT_Y=746
+SPLIT_GAP=20

@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?
+<hierarchy rotation="1"
+<node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][2560,1600]" drawing-order="0" hint=""
+<node index="0" text="" resource-id="" class="android.widget.LinearLayout" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][2560,1600]" drawing-order="1" hint=""
+<node index="0" text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][2560,1600]" drawing-order="2" hint=""
+<node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][2560,1600]" drawing-order="1" hint=""
+<node index="0" text="" resource-id="" class="android.view.SurfaceView" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][2560,1600]" drawing-order="1" hint="" /
+<node index="1" text="" resource-id="" class="android.widget.FrameLayout" package="dev.fervflow.brazonative" content-desc="Brazo controls: Image gate4.2-20261225a. Session running." checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[2472,736][2560,864]" drawing-order="4" hint=""
+<node index="0" text="" resource-id="" class="android.view.View" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[2472,736][2560,864]" drawing-order="1" hint="" /
+<node index="1" text="" resource-id="" class="android.view.View" package="dev.fervflow.brazonative" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[2530,746][2550,766]" drawing-order="2" hint="" /
+</node
+</node
+</node
+</node
+</node
+</hierarchy

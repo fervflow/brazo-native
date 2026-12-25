@@ -20,6 +20,13 @@ if ! adb get-state >/dev/null 2>&1; then
 fi
 adb devices -l
 
+grant_key_capture_permission() {
+    # Development shortcut so the debug app can add its own accessibility key
+    # filter service on launch. Without it the in-app status row opens
+    # Android's Accessibility settings instead.
+    adb shell pm grant "$BRAZO_APPLICATION_ID" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
+}
+
 set +e
 INSTALL_OUT="$(adb install -r "$APK" 2>&1)"
 INSTALL_STATUS=$?
@@ -28,6 +35,7 @@ echo "$INSTALL_OUT"
 
 if [[ $INSTALL_STATUS -eq 0 ]]; then
     echo "Installed $APK via 'adb install -r'."
+    grant_key_capture_permission
     exit 0
 fi
 
@@ -43,6 +51,7 @@ if grep -q "INSTALL_FAILED_USER_RESTRICTED" <<<"$INSTALL_OUT"; then
     echo "$PM_OUT"
     if [[ $PM_STATUS -eq 0 ]] && grep -q "Success" <<<"$PM_OUT"; then
         echo "Installed $APK via on-device pm install ($REMOTE)."
+        grant_key_capture_permission
         exit 0
     fi
     echo "error: on-device pm install failed (exit $PM_STATUS). You may need to confirm the install on the tablet." >&2
